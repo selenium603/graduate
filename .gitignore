@@ -1,0 +1,5 @@
+/zhihu.local.js
+/.env
+/.env.*
+/.vercel/
+/dist/
