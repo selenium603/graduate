@@ -9,3 +9,24 @@ dialog{padding:0;background:#f6e5c4;color:var(--ink);border:3px solid #504335;wi
 .arrival{display:grid;place-items:center;padding:20px;background:linear-gradient(#192e3d99,#192e3dbb),url("像素海域地图.png") center/cover}.arrival-card{padding:40px;text-align:center;background:var(--paper);color:var(--ink);border:3px double #816b48}.arrival-card .sail{background-color:#355164;width:37px}.arrival-card h1{font-size:clamp(30px,5vw,56px);margin:10px}.arrival-card p{margin:12px}.arrival-card a{display:inline-block;margin-top:18px}
 @media(max-aspect-ratio:1/1){.ocean video{object-fit:contain;background:linear-gradient(#34435d 25%,#24445e 65%)}.deck{align-items:start;flex-direction:column}.deck h1{font-size:44px}.chart-ticket{font-size:19px;gap:14px}.mini-map{width:55px;height:38px}dialog{width:95vw}.pin{font-size:13px;padding:6px 8px}.chart-foot,.chart-head{padding:12px}.chart-foot{gap:4px}.log{margin-top:8px}}
 @media(max-height:520px) and (orientation:landscape){header{padding:8px 0}.deck{padding-bottom:12px}.deck h1{font-size:34px}.chart-head,.chart-foot{padding:4px 10px}.chart-head h2{font-size:18px}dialog{width:min(80vw,calc((100dvh - 104px)*1.5))}.pin{font-size:12px;padding:4px}}
+#bottles{position:absolute;inset:0;pointer-events:none}
+.bottle{position:absolute;pointer-events:auto;left:var(--shore);top:var(--water);width:var(--size);min-height:48px;padding:4px;border:0;background:transparent;animation:bottle-drift 30s linear infinite;animation-delay:var(--delay)}
+.bottle.near{--shore:11%;--water:65%;--size:clamp(58px,5vw,76px);--delay:-4s}
+.bottle.far{--shore:68%;--water:49%;--size:clamp(50px,4vw,62px);--delay:-19s}
+.bottle img{display:block;width:100%;image-rendering:pixelated;animation:bottle-bob 2.8s ease-in-out infinite alternate}
+@keyframes bottle-drift{
+  0%{visibility:visible;opacity:0;transform:translateX(0)}
+  5%,34%{opacity:1}
+  40%{visibility:visible;opacity:0;transform:translateX(13vw)}
+  40.01%,100%{visibility:hidden;opacity:0;transform:translateX(13vw)}
+}
+@keyframes bottle-bob{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+.paused .bottle,.paused .bottle img,.bottle:focus-visible,.bottle:focus-visible img{animation-play-state:paused}
+@media(hover:hover){.bottle:hover,.bottle:hover img{animation-play-state:paused}}
+#note{width:min(86vw,380px);padding:28px;background:linear-gradient(105deg,#fff0ce,#f3dfb8 52%,#f9e8c6);border:1px solid #ab8653}
+#note[open]{animation:unfold .24s ease-out}
+#note h2{font-size:20px;color:#765437}
+#note p{margin:18px 0 24px;font:21px/1.7 "Songti SC","SimSun",serif}
+@keyframes unfold{from{clip-path:inset(42% 0)}to{clip-path:inset(0)}}
+@media(max-aspect-ratio:1/1){.bottle.near{--water:calc(50% + 6vw)}.bottle.far{--water:48%}}
+@media(prefers-reduced-motion:reduce){.bottle,.bottle img,#note[open]{animation:none}.bottle.far{display:none}}

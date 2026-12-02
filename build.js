@@ -17,6 +17,10 @@ for (const file of [
   '像素海域地图.png',
   '看山划船.mp4',
   '看山靠岸.mp4',
+  'drift-bottle.png',
+  'voyage-wide.jpg',
+  '看山海上漂流.mp4',
+  '远海划桨.mp4',
 ]) {
   copyFileSync(join(__dirname, file), join(output, file));
 }

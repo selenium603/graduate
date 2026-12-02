@@ -31,6 +31,8 @@ else {
 }
 function initializeVoyage() {
   const atlas = get("atlas");
+  const note = get("note");
+  const bottles = get("bottles");
   let destination = null;
   let resume = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,23 +56,38 @@ function initializeVoyage() {
     get("pins").replaceChildren(...buttons);
     if (atlas.open) buttons[0].focus({preventScroll:true});
   }
-  get("open").onclick = () => {
+  function pauseVoyage() {
     resume = !scene.paused;
     scene.pause();
+    bottles.classList.add("paused");
+  }
+  function resumeVoyage() {
+    if (destination) return;
+    bottles.classList.remove("paused");
+    if (resume) scene.play().catch(() => { scene.poster = "voyage-wide.jpg"; });
+  }
+  for (const bottle of bottles.querySelectorAll("button")) {
+    bottle.onclick = () => {
+      pauseVoyage();
+      note.showModal();
+    };
+  }
+  note.addEventListener("close", resumeVoyage);
+  get("open").onclick = () => {
+    pauseVoyage();
     showChart(null);
     atlas.showModal();
     get("pins").firstChild.focus({preventScroll:true});
   };
   get("back").onclick = () => showChart(null);
   get("close").onclick = () => atlas.close();
-  atlas.addEventListener("close", () => {
-    if (!destination && resume) scene.play().catch(() => { scene.poster = "voyage.jpg"; });
-  });
+  atlas.addEventListener("close", resumeVoyage);
   function arrive() {
     if (destination) location.assign("island.html?island=" + encodeURIComponent(destination.id));
   }
   function land(island) {
     destination = island;
+    bottles.hidden = true;
     atlas.close();
     get("deck").hidden = true;
     get("landing").hidden = false;

@@ -21,6 +21,10 @@ const files = new Map([
   ['/%E5%83%8F%E7%B4%A0%E6%B5%B7%E5%9F%9F%E5%9C%B0%E5%9B%BE.png', ['像素海域地图.png', 'image/png']],
   ['/%E7%9C%8B%E5%B1%B1%E5%88%92%E8%88%B9.mp4', ['看山划船.mp4', 'video/mp4']],
   ['/%E7%9C%8B%E5%B1%B1%E9%9D%A0%E5%B2%B8.mp4', ['看山靠岸.mp4', 'video/mp4']],
+  ['/drift-bottle.png', ['drift-bottle.png', 'image/png']],
+  ['/voyage-wide.jpg', ['voyage-wide.jpg', 'image/jpeg']],
+  ['/%E7%9C%8B%E5%B1%B1%E6%B5%B7%E4%B8%8A%E6%BC%82%E6%B5%81.mp4', ['看山海上漂流.mp4', 'video/mp4']],
+  ['/%E8%BF%9C%E6%B5%B7%E5%88%92%E6%A1%A8.mp4', ['远海划桨.mp4', 'video/mp4']],
 ]);
 
 function createApp({ secret = process.env.ZHIHU_ACCESS_SECRET?.trim() || localSecret.trim(), fetchUpstream = fetch } = {}) {

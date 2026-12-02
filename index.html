@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#162d3e"><title>知业解惑</title><link rel="stylesheet" href="voyage.css"></head>
 <body><main class="ocean">
-<video id="scene" autoplay muted loop playsinline poster="voyage.jpg" src="看山划船.mp4"></video>
+<video id="scene" autoplay muted loop playsinline poster="voyage-wide.jpg" src="远海划桨.mp4"></video>
 <div class="shade"></div>
+<div id="bottles">
+  <button class="bottle near" aria-label="展开漂流瓶里的纸条" aria-haspopup="dialog"><img src="drift-bottle.png" alt=""></button>
+  <button class="bottle far" aria-label="展开远处漂流瓶里的纸条" aria-haspopup="dialog"><img src="drift-bottle.png" alt=""></button>
+</div>
+<dialog id="note" aria-labelledby="note-title" aria-describedby="question">
+  <h2 id="note-title">瓶中来信</h2>
+  <p id="question">如果可以跟着一位从业者工作一天，你最想了解哪种职业？为什么？</p>
+  <form method="dialog"><button class="ink">收起纸条</button></form>
+</dialog>
 <header><span class="brand"><i class="sail" aria-hidden="true"></i>知业解惑</span></header>
 <section class="deck" id="deck"><h1>知业解惑</h1>
 <button id="open" class="kanshan-map" aria-label="打开海域地图"><img src="kanshan-map.png" alt=""></button></section>
