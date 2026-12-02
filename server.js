@@ -12,9 +12,15 @@ const onRender = process.env.RENDER === 'true';
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
-  ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
-  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
-  ['/city.webp', ['city.webp', 'image/webp']],
+  ['/island.html', ['island.html', 'text/html; charset=utf-8']],
+  ['/kanshan-map.png', ['kanshan-map.png', 'image/png']],
+  ['/map-bear.png', ['map-bear.png', 'image/png']],
+  ['/voyage.css', ['voyage.css', 'text/css; charset=utf-8']],
+  ['/voyage.jpg', ['voyage.jpg', 'image/jpeg']],
+  ['/voyage.js', ['voyage.js', 'text/javascript; charset=utf-8']],
+  ['/%E5%83%8F%E7%B4%A0%E6%B5%B7%E5%9F%9F%E5%9C%B0%E5%9B%BE.png', ['像素海域地图.png', 'image/png']],
+  ['/%E7%9C%8B%E5%B1%B1%E5%88%92%E8%88%B9.mp4', ['看山划船.mp4', 'video/mp4']],
+  ['/%E7%9C%8B%E5%B1%B1%E9%9D%A0%E5%B2%B8.mp4', ['看山靠岸.mp4', 'video/mp4']],
 ]);
 
 function createApp({ secret = process.env.ZHIHU_ACCESS_SECRET?.trim() || localSecret.trim(), fetchUpstream = fetch } = {}) {
