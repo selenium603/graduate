@@ -8,6 +8,7 @@ const { json, search } = require('./lib/zhihu-search.js');
 
 const localConfig = join(__dirname, 'zhihu.local.js');
 const localSecret = existsSync(localConfig) ? require(localConfig) : '';
+const onRender = process.env.RENDER === 'true';
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
@@ -18,7 +19,7 @@ const files = new Map([
 
 function createApp({ secret = process.env.ZHIHU_ACCESS_SECRET?.trim() || localSecret.trim(), fetchUpstream = fetch } = {}) {
   return createServer(async (request, response) => {
-    if (!/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(request.headers.host ?? '')) {
+    if (!onRender && !/^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(request.headers.host ?? '')) {
       return json(response, 403, { error: '请使用本地服务地址。' });
     }
     const path = request.url.split('?')[0];
@@ -40,8 +41,10 @@ function createApp({ secret = process.env.ZHIHU_ACCESS_SECRET?.trim() || localSe
 }
 
 if (require.main === module) {
-  createApp().listen(4173, '127.0.0.1', () => {
-    console.log('毕业以后 · http://127.0.0.1:4173');
+  const port = onRender ? Number(process.env.PORT || 10000) : 4173;
+  const host = onRender ? '0.0.0.0' : '127.0.0.1';
+  createApp().listen(port, host, () => {
+    console.log(`毕业以后 · HTTP ${host}:${port}`);
   });
 }
 
