@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { isOpenIndustry } from "./industries";
 const Context = createContext(null);
 const prefix = "zhihai-bay-";
 function read(key) {
@@ -40,8 +41,8 @@ export function VoyageProvider({ children }) {
     return () => window.removeEventListener("storage", restore);
   }, []);
   useEffect(() => {
-    const sea = pathname.match(/^\/sea\/(cs|semi|finance)(?:\/|$)/)?.[1];
-    if (sea) record("seas", sea);
+    const sea = pathname.match(/^\/sea\/([^/]+)(?:\/|$)/)?.[1];
+    if (sea === "finance" || isOpenIndustry(sea)) record("seas", sea);
   }, [pathname]);
   function save(key, value) {
     current.current = { ...current.current, [key]: value };

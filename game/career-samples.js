@@ -1,0 +1,355 @@
+const seed = {
+  title: "285 学科全覆盖！豆包大模型团队开源基准测试集 SuperGPQA",
+  author: "字节跳动 Seed",
+  date: "2025-03-04",
+  url: "https://zhuanlan.zhihu.com/p/27838025689",
+  excerpt: "轻工业、农业、服务科学等长尾学科",
+};
+
+const interview = {
+  title: "专访面壁智能CTO曾国洋：「Her」成为现实，还有几道坎",
+  author: "36氪 · 曾国洋访谈",
+  date: "2026-07-13",
+  url: "https://zhuanlan.zhihu.com/p/2060063395760625453",
+  excerpt: "模型架构、训练方法以及数据",
+};
+
+const evaluationArticle = {
+  title: "使用OpenCompass做大模型评测",
+  author: "世界是我改变的",
+  date: "2023-11-29",
+  url: "https://zhuanlan.zhihu.com/p/669291064",
+  excerpt: "我评测的是llama2和qwen的模型",
+};
+
+const experiment = {
+  title: "LLaMA-Factory有监督(full/lora)微调Qwen2-1.5B",
+  author: "lotuspeak",
+  date: "2024-09-17",
+  url: "https://zhuanlan.zhihu.com/p/720430813",
+  excerpt: "本文记录全量/lora微调1.5B模型的过程",
+};
+
+const internship = {
+  title: "大厂AI抢人大战，从实习生开始",
+  author: "量子位 · 京东团队实习生访谈",
+  date: "2026-04-22",
+  url: "https://zhuanlan.zhihu.com/p/2030298815782178926",
+  excerpt: "独立设计出整套奖励规则",
+};
+
+const hiring = {
+  title: "社招 | 安克创新招聘CV算法工程师，图像/视频处理、大模型方向",
+  author: "我爱计算机视觉 · 招聘转载",
+  date: "2024-01-24",
+  url: "https://zhuanlan.zhihu.com/p/679473648",
+  excerpt: "岗位二、大模型算法专家",
+};
+
+const future = {
+  title: "年度AI人物 | 对话曾国洋：要在虚拟与现实的边界造模型",
+  author: "华商韬略 · 曾国洋访谈",
+  date: "2026-07-20",
+  url: "https://zhuanlan.zhihu.com/p/2062492370978054478",
+  excerpt: "未来，面壁智能将继续深耕端侧",
+};
+
+const internshipRecruiting = {
+  title: "【实习】【中科院自动化所】大模型算法实习生招聘",
+  author: "庸俗唯物主义者 · 知乎招聘帖",
+  date: "2026-11-24",
+  url: "https://zhuanlan.zhihu.com/p/2108574626376951002",
+  excerpt: "硕士、博士研究生优先，欢迎优秀本科生",
+};
+
+const curriculum = {
+  title: "人工智能专业要学什么？",
+  author: "KingULight",
+  date: "2021-07-11",
+  url: "https://www.zhihu.com/question/468990185/answer/1991213721",
+  excerpt: "专业核心课：认知科学导论、知识工程、机器学习",
+};
+
+const foundation = {
+  title: "人工智能的细分方向及学习路线，看这一篇就够了",
+  author: "原文作者：程序锅",
+  date: "2025-10-15",
+  url: "https://zhuanlan.zhihu.com/p/1938981107581280917",
+  excerpt: "学习LLM有哪些前置要求？",
+};
+
+const evaluationDialogue = [
+  {
+    id: "opencompass-workflow", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "method", "result"],
+    text: "这篇记录用 OpenCompass 评测 Llama 2 和 Qwen。作者先准备评测数据和配置文件，再修改模型配置、指定模型和数据集，运行评测后查看汇总表、分项结果和运行日志。",
+  },
+  {
+    id: "opencompass-benchmarks", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "origin", "method", "coverage"],
+    text: "作者的配置选用了 C-Eval 和 CMMLU。文章示例在配置里指定模型和评测集，也展示了怎样同时加入多套数据集。",
+  },
+  {
+    id: "opencompass-results", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "coverage", "result", "quantity"],
+    text: "示例的评测表按题目类别列出成绩。比如 Qwen-7B-Base 在 CMMLU 的农学类别是 59.17，艺术类别是 90.62；这些分项能看出同一个模型在不同领域的表现。",
+  },
+  {
+    id: "opencompass-debug", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "quality", "method", "diagnosis"],
+    text: "这篇记录提醒，个别评测任务出错时整个程序仍可能继续运行。可以先看终端输出中的 WARNING 和 ERROR，再沿终端提示的路径打开日志，定位具体失败的任务。",
+  },
+  {
+    id: "opencompass-output", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "result", "method", "parameters"],
+    text: "作者在输出目录里保留了每次运行的配置、日志、逐题预测、分项成绩和汇总。要复查某次结果，可以找到那次运行的配置，再对照预测和结果文件。",
+  },
+  {
+    id: "opencompass-aggregate", topic: "evaluation", source: evaluationArticle,
+    concepts: ["evaluation", "coverage", "reason", "comparison", "result"],
+    text: "作者根据自己的评测需求写脚本求平均分，把 PPL 和生成式（Gen）结果分开统计。文章的做法是用 PPL 看基座模型，用生成式评测看监督微调后的模型。",
+  },
+];
+
+const tuningDialogue = [
+  {
+    id: "tuning-overview", topic: "tuning", source: experiment,
+    concepts: ["tuning", "overfit", "validation", "lora", "method", "comparison", "result"],
+    text: "lotuspeak 先对 Qwen2-1.5B 做全量微调，同时记录训练损失和验证损失。两条曲线后来往反方向走，作者再试 LoRA；这次两项损失都在下降。文章提醒，两组训练参数略有差异。",
+  },
+  {
+    id: "tuning-curves", topic: "tuning", source: experiment,
+    concepts: ["tuning", "overfit", "validation", "diagnosis", "reason", "result"],
+    text: "全量微调时，训练损失下降，验证损失却持续升高。模型越来越适应训练样本，在留出的样本上却表现更差，这就是作者判断过拟合的依据。看曲线时要把训练和验证结果放在一起。",
+  },
+  {
+    id: "tuning-remedies", topic: "tuning", source: experiment,
+    concepts: ["tuning", "overfit", "validation", "remedy", "lora", "method"],
+    text: "原文给了几种缓解过拟合的办法：降低学习率、增加数据量、验证损失开始上升时提前停训，以及改试 LoRA。作者在文章里实际展示的是全量微调和 LoRA 的曲线。",
+  },
+  {
+    id: "tuning-data", topic: "tuning", source: experiment,
+    concepts: ["tuning", "lora", "origin", "comparison", "parameters"],
+    text: "这次对照用的是 Qwen2-1.5B。作者选择 LoRA 时继续用了 alpaca_gpt4_zh 数据集，并说明具体训练参数和全量微调略有差异。这个案例能说明当次曲线怎么变，复现实验时还应核对参数设置。",
+  },
+  {
+    id: "tuning-resources", topic: "tuning", source: experiment,
+    concepts: ["tuning", "hardware", "parameters", "reason", "quantity"],
+    text: "作者选择 1.5B 模型，是因为手头只有一张 4090 和三张 2080 Ti。文中记录了全量微调时批大小过小出现异常的情况，作者在自己的显存条件下使用了批大小 4。",
+  },
+];
+
+const hiringReport = {
+  title: "平均月薪4.5万，AI领域超6万：脉脉在重新定义“人才”",
+  author: "DoNews · 转述脉脉高聘人才智库",
+  date: "2025-12-23",
+  url: "https://zhuanlan.zhihu.com/p/1986854010746065381",
+  excerpt: "在脉脉 2025 年 1–10 月的平台样本中，大模型算法新发岗位增幅为 248.65%。",
+};
+
+const modelTrainingRecruiting = {
+  title: "阿里实习生招聘帖：大模型训练/微调/推理/评测/压缩/Agent开发",
+  author: "MNN团队",
+  date: "2026-03-16",
+  url: "https://zhuanlan.zhihu.com/p/2016908720899122818",
+  excerpt: "团队招聘列出持续预训练、指令微调和对齐，以及评测与失败样例分析。",
+};
+
+const evaluationRecruiting = {
+  title: "上海人工智能实验室大模型中心 | 全球招聘",
+  author: "OpenMMLab",
+  date: "2024-11-08",
+  url: "https://zhuanlan.zhihu.com/p/5750208811",
+  excerpt: "OpenCompass 评测工程师参与评测集迭代、执行与结果分析。",
+};
+
+const onDeviceRecruiting = {
+  title: "阿里淘天招聘-研究型实习生-算法工程师-端侧LLM加速&语音大模型加速方向",
+  author: "王云峰",
+  date: "2026-01-09",
+  url: "https://zhuanlan.zhihu.com/p/1992988337833785047",
+  excerpt: "岗位涉及后训练、压缩、量化与解码加速，面向手机和眼镜等设备。",
+};
+
+const llmMath = {
+  title: "大模型中的数学",
+  author: "大白话LLM",
+  date: "2026-08-09",
+  url: "https://zhuanlan.zhihu.com/p/2069849469122770691",
+  excerpt: "词元映射为向量，序列中的向量排成矩阵。",
+};
+
+const trainingMath = {
+  title: "【深度学习数学基础 14】多元微分与矩阵微积分",
+  author: "tomsheep",
+  date: "2025-04-04",
+  url: "https://zhuanlan.zhihu.com/p/1891572146502887164",
+  excerpt: "梯度描述损失随各参数的变化，训练时用它指导权重更新。",
+};
+
+const modelSelection = {
+  title: "《动手学深度学习》笔记（模型选择与过拟合欠拟合权重衰减）（六）",
+  author: "FightingChiken",
+  date: "2025-02-14",
+  url: "https://zhuanlan.zhihu.com/p/23723597941",
+  excerpt: "文章区分训练误差和模型在新数据上的泛化误差。",
+};
+
+const reproducibleEvaluation = {
+  title: "LLM Training Lab15：怎样评测模型好坏——基准选择、数据污染与可复现的评测流程",
+  author: "鬼马行天Mark",
+  date: "2026-09-28",
+  url: "https://zhuanlan.zhihu.com/p/2087906737382863274",
+  excerpt: "复现实验需要记录代码、数据、模型检查点、运行环境与采样设置。",
+};
+
+export const llmCareer = {
+  id: "llm-algo",
+  name: "大模型算法工程师",
+  islandPos: { x: 0.52, y: 0.62 },
+  ruinStyle: "citadel",
+  letterCredit: "—— 知乎原文摘录",
+  shortIntro: "大模型的结构设计、训练、微调、推理框架的优化",
+  trend5y: "曾国洋：未来，面壁智能将继续深耕端侧。",
+  obs: "SuperGPQA：将轻工业、农业、服务科学等长尾学科纳入其中。",
+  conclusion: "如何在压缩模型尺寸的同时，却不显著减损智能，是技术难题，也是工程难题。",
+  sources: [evaluationArticle, hiring, seed, interview, future],
+  quests: [
+    {
+      period: "🌅 上午 · 查盲区",
+      x: 0.20, y: 0.56,
+      memento: { icon: "🧪", name: "分学科评测表" },
+      scenario: "你打开 OpenCompass 的评测报告，发现同一个模型在不同学科上的分数差得不少。想弄清低分从哪来，你会先做什么？",
+      choices: [
+        { label: "A. 展开分项成绩，找出模型的薄弱学科", reply: "分项表能看出同一个模型在哪些学科答得好、哪些学科还有差距。原文用 C-Eval 和 CMMLU 做评测，并列出了各学科的结果。" },
+        { label: "B. 先查运行日志，确认评测有没有报错", reply: "原文提醒，有任务报错时，评测程序仍可能继续跑。顺着终端里 WARNING 或 ERROR 提示的路径，就能找到具体的出错日志。" },
+      ],
+      joy: "打开分项表，Qwen-7B-Base 在 CMMLU 农学上得了 59.17 分，在艺术上得了 90.62 分。两项放在一起，模型的薄弱学科就看得更清楚了。",
+      source: evaluationArticle,
+    },
+    {
+      period: "☀️ 下午 · 看曲线",
+      x: 0.48, y: 0.48,
+      memento: { icon: "⚡", name: "微调对照图" },
+      scenario: "你跑了一轮 Qwen2-1.5B 的全量微调。训练损失一直在降，验证损失却一步步升高。看到两条曲线朝相反方向走，你会怎么处理？",
+      choices: [
+        { label: "A. 看到验证损失升高就提前停训", reply: "训练样本上的表现还在变好，没参与训练的样本上已经在变差。作者把这当作过拟合的信号，并把早停列为一种处理办法。" },
+        { label: "B. 用同一份数据再跑一轮 LoRA 做对照", reply: "作者实际试了这条路。LoRA 这轮沿用了 alpaca_gpt4_zh 数据集，两轮的微调参数略有差异，读曲线时也要把参数一起看。" },
+      ],
+      joy: "换成 LoRA 后，这次实验的验证损失也呈下降趋势。把两轮曲线摆在一起，就能看到全量微调那轮出现了什么问题，以及改用 LoRA 后曲线怎么变。",
+      source: experiment,
+    },
+    {
+      period: "🌇 傍晚 · 定规则",
+      x: 0.76, y: 0.58,
+      memento: { icon: "📋", name: "图像编辑奖励规则" },
+      scenario: "你在调一个图像编辑模型。图能按要求改出来，画面却还有明显的 AI 痕迹。手边没有成熟可用的开源奖励模型，你会从哪里入手？",
+      choices: [
+        { label: "A. 先和相关同事对齐画面哪里不够真实", reply: "量子位的访谈提到，Zony 为了改善图像真实感，和多方沟通、一起探索解决办法。这里的难点是先说清楚画面哪里看着不自然。" },
+        { label: "B. 把画面的真实感落到一套奖励规则里", reply: "原文记录了这一步。面对开源奖励模型的缺口，Zony 为图像真实感的问题独立设计了一套奖励规则，用于模型后训练。" },
+      ],
+      joy: "实习期间，Zony 独立承担了 JoyAI-Image-Edit 的后训练研发。他把画面里说不清的 AI 痕迹变成了可处理的训练问题，参与的模型后来公开发布。",
+      source: internship,
+    },
+  ],
+  npcs: [
+    {
+      id: "evaluation-guide", name: "评测员 · 任务导览", author: evaluationArticle.author, x: 0.34, y: 0.64, shirt: "#5E6B8A", hair: "#2C3E32",
+      tags: ["知乎作者", "OpenCompass 实测"],
+      sourceOnly: true,
+      defaultTopic: "evaluation",
+      dialogueEvidence: evaluationDialogue,
+      greeting: "可以问这篇 OpenCompass 评测记录里的数据集、分项结果，或者跑分报错时要到哪里查。",
+      quickAsks: ["用了哪些评测数据？", "跑分报错要查哪里？", "怎么看分项结果？"],
+    },
+    {
+      id: "training-guide", name: "算法同事 · 任务导览", author: experiment.author, x: 0.64, y: 0.64, shirt: "#4E744B", hair: "#3B2F2F",
+      tags: ["知乎作者", "全量微调与 LoRA"],
+      sourceOnly: true,
+      defaultTopic: "tuning",
+      dialogueEvidence: tuningDialogue,
+      greeting: "这里收录了 Qwen2-1.5B 的微调实验。可以问用的是什么数据、为什么会过拟合，或者两次实验的曲线有什么变化。",
+      quickAsks: ["全量微调遇到了什么问题？", "LoRA 那组用了什么数据？", "试了哪些办法缓解过拟合？"],
+    },
+  ],
+  summary: "大模型算法工程师负责设计、训练和微调模型。以安克创新的招聘为例，岗位还会优化推理框架，推动模型在端侧落地。",
+  threshold: "中科院自动化所实习案例：硕博优先，欢迎优秀本科生，要求熟练使用 Python 和 PyTorch。\n安克创新算法专家社招案例：硕士以上学历，博士为佳。",
+  thresholdSources: [internshipRecruiting, hiring],
+  report: {
+    code: "大模型算法",
+    profile: "大模型算法工程师负责研发和改进大模型，会准备训练数据、设计训练方案，并按分工参与预训练、微调或对齐。训练后，他们用评测结果和失败样例找出模型的薄弱点，再调整数据和算法。端侧方向还会做模型压缩与推理加速，让模型在手机等设备上低延迟运行。",
+    outlookShort: "预计未来五年，模型评测会更多覆盖专业和业务任务，结果也会更直接地用于改进训练。随着大模型走向手机等设备，模型压缩、量化和推理加速会成为端侧岗位更重要的能力。",
+    majors: ["计算机", "人工智能", "自动化", "数学"],
+    courses: [
+      { name: "线性代数", why: "看懂词元怎样变成向量，以及模型怎样用矩阵运算处理这些向量。" },
+      { name: "微积分", why: "理解梯度如何反映损失随参数的变化，以及训练怎样据此更新权重。" },
+      { name: "机器学习", why: "区分训练与验证表现，识别模型过拟合，并判断改动能否用到新数据上。" },
+    ],
+    actions: [
+      "在 OpenCompass 评测表中找到 Qwen-7B-Base 的农学（59.17）和艺术（90.62）得分，记录两项的差距。",
+      "对照全量微调与 LoRA 的曲线，找出全量微调中训练损失下降、验证损失却上升的阶段。",
+      "对照中科院自动化所的实习要求，挑一个现有项目，写下要补的一项能力和一个可以提交的成果。",
+    ],
+    wish: "先做好一份别人能复现的小实验，把配置、结果和失败样例都写清楚。",
+    sources: [
+      [modelTrainingRecruiting, "职业画像、训练与评测职责"],
+      [evaluationArticle, "评测工作实例、行动 1"],
+      [experiment, "微调工作实例、机器学习用途、行动 2"],
+      [internship, "后训练工作实例"],
+      [hiringReport, "脉脉站内 2025 年 1–10 月大模型算法新发岗位增幅 248.65%"],
+      [seed, "评测方向，285 个学科、26,529 道题"],
+      [evaluationRecruiting, "评测方向，真实岗位职责"],
+      [future, "端侧方向，企业访谈"],
+      [onDeviceRecruiting, "端侧职责与趋势、量化与加速实习岗位"],
+      [internshipRecruiting, "推荐专业、行动 3"],
+      [curriculum, "课程设置参考"],
+      [foundation, "学习路线参考"],
+      [llmMath, "线性代数用途"],
+      [trainingMath, "微积分用途"],
+      [modelSelection, "机器学习用途"],
+      [reproducibleEvaluation, "行动 3、寄语依据"],
+    ].map(([source, supports]) => ({
+      ...source,
+      title: source.title + "（" + supports + "）",
+    })),
+  },
+};
+
+export const silverCareers = [
+  {
+    id: "clinical-doctor", name: "临床医生",
+    shortIntro: "收治患者、查房、记录病历，并与护理、医技和康复人员沟通。",
+    trend5y: "老年慢病管理、基层医疗和康复协作值得持续观察。岗位需求随地区、专科和培养周期变化。",
+    obs: "临床从业者记录了交班、查房、收治患者和出院安排。",
+    conclusion: "了解机构和科室的分工，有助于判断自己能否适应诊疗、记录和团队沟通。",
+    sources: [{
+      title: "能分享一下你当医生的日常吗？", author: "仙女医生想躺平", date: "知乎回答",
+      url: "https://www.zhihu.com/question/2053940513246597957/answer/2095575970300302119",
+      excerpt: "作者从自己的工作日讲交班、收治、查房和写病历。",
+    }],
+  },
+  {
+    id: "clinical-nurse", name: "护士",
+    shortIntro: "进行交接与巡视，记录患者情况，协调照护和沟通。",
+    trend5y: "医疗康复护理扩容支持继续观察老年护理和社区护理。具体岗位资格和用人安排按机构核对。",
+    obs: "从业者列出班次中的任务，并说明不同班次和岗位之间如何互相配合。",
+    conclusion: "护士的工作还包括记录、交接和团队协作，日常节奏在不同科室可能差别很大。",
+    sources: [{
+      title: "护士的真实工作日常是怎样的，有哪些不为人知的辛苦？", author: "纳洛酮的护理天地", date: "知乎回答",
+      url: "https://www.zhihu.com/question/2007411925361923220/answer/2009207310266938646",
+      excerpt: "作者以护理工作为背景，说明职责、班次和团队协作。",
+    }],
+  },
+  {
+    id: "rehab-therapist", name: "康复治疗师",
+    shortIntro: "评估功能状态，制定和调整训练计划，记录变化并与患者沟通。",
+    trend5y: "随着康复护理服务向基层和社区延伸，治疗师的服务场景值得观察。准入条件和岗位数量因地区与机构而异。",
+    obs: "肌骨康复从业者按自己接触的服务场景说明评估、训练安排和复查。",
+    conclusion: "评估和沟通同样重要。了解物理、作业和言语治疗的岗位边界，再比较学习方向。",
+    sources: [{
+      title: "作为一名康复治疗师，每天日常工作是什么样的？", author: "行健", date: "知乎回答",
+      url: "https://www.zhihu.com/question/339381604/answer/789759284",
+      excerpt: "作者以肌骨康复经历为例介绍其工作，描述的范围限于本人方向。",
+    }],
+  },
+];
