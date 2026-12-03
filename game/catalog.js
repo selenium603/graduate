@@ -19,7 +19,7 @@ export function getPublicIndustries() {
     careers: (getIndustry(industry.id)?.occupations ?? []).map((occupation) => ({
       careerId: occupation.id,
       name: occupation.name,
-      preview: occupation.quests?.[0]?.scenario ?? occupation.shortIntro,
+      preview: occupation.shoreScenario ?? occupation.quests?.[0]?.scenario ?? occupation.shortIntro,
       experienceAvailable: hasExperience(occupation),
     })),
   }));

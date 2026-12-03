@@ -10,7 +10,6 @@ export default function Report({ sea, occ }) {
     [manual, setManual] = useState("");
   const r = occ.report,
     completed = checks[occ.id] || [];
-  const compact = occ.id === "llm-algo";
   function toggle(i) {
     setChecks((prev) => {
       const list = prev[occ.id] || [];
@@ -38,9 +37,9 @@ export default function Report({ sea, occ }) {
     }
   }
   return (
-    <main className={"min-h-screen bg-[#8FAAC2] px-4 " + (compact ? "py-4" : "py-8")}>
+    <main className="min-h-screen bg-[#8FAAC2] py-8 px-4">
       <article className="max-w-3xl mx-auto px-panel overflow-hidden animate-pop">
-        <header className={"bg-[#34523A] text-[#F7F3E8] flex flex-wrap justify-between items-start gap-4 " + (compact ? "px-5 py-4" : "p-6")}>
+        <header className="bg-[#34523A] text-[#F7F3E8] p-6 flex flex-wrap justify-between items-start gap-4">
           <div className="flex-1 min-w-[220px] space-y-2">
             <span className="px-badge bg-[#C8E06C]">{r.code}</span>　
             <small>🌊 {sea.name} · 一页纸探索报告</small>
@@ -59,7 +58,7 @@ export default function Report({ sea, occ }) {
               : "快速直达"}
           </div>
         </header>
-        <div className={compact ? "px-5 py-4 space-y-4" : "p-6 space-y-6"}>
+        <div className="p-6 space-y-6">
           {r.profile && <section><h2 className="font-black">职业画像</h2><p>{r.profile}</p></section>}
           <section className="space-y-3">
             <h2 className="font-black">🎓 推荐大学专业 & 核心必修课</h2>
@@ -92,7 +91,7 @@ export default function Report({ sea, occ }) {
             {r.actions.map((a, i) => (
               <label
                 key={a}
-                  className={"flex items-start gap-3 bg-white border-2 border-[#2C3E32] cursor-pointer " + (compact ? "px-3 py-2" : "p-3")}
+                className="flex items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -105,7 +104,7 @@ export default function Report({ sea, occ }) {
               </label>
             ))}
           </section>
-          <section className={"bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] text-center " + (compact ? "p-3" : "p-4")}>
+          <section className="p-4 bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] text-center">
             <h2>✦ 温暖人文寄语</h2>
             <strong>“{r.wish}”</strong>
           </section>

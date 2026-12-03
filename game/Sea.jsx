@@ -34,11 +34,11 @@ function ShoreLetter({ sea, occ, art, close }) {
         </button>
       </div>
       <article className="letter-body">
-        <p>{occ.letterCredit ? "知乎职业资料" : "看山，你来得正好。"}</p>
+        <p>看山，你来得正好。</p>
         <p>
           {occ.id === "ai-app"
             ? "下午就要演示了，客服助手却还在一本正经地答错。你会先翻它检索到的资料，还是先检查它答错过哪些问题？"
-            : occ.quests?.[0]?.scenario ?? occ.shortIntro}
+            : occ.shoreScenario ?? occ.quests?.[0]?.scenario ?? occ.shortIntro}
         </p>
         <p className="letter-sign">{occ.letterCredit ?? "—— 岛上的" + occ.name}</p>
         <details>
@@ -52,7 +52,7 @@ function ShoreLetter({ sea, occ, art, close }) {
           <p>{occ.conclusion}</p>
           {references.length > 0 && (
             <button className="px-btn" onClick={() => setSource(true)}>
-              {occ.sources ? "查看原文和依据 ↗" : "查看知乎原文溯源 ↗"}
+              查看知乎原文溯源 ↗
             </button>
           )}
         </details>
@@ -110,7 +110,7 @@ export default function Sea({ sea }) {
     <main className="flex flex-col h-screen overflow-hidden relative ports-page">
       <header className="shrink-0 z-20 bg-[#F7F3E8] border-b-[3px] border-[#2C3E32] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <strong>🌊 当前海域：{sea.name}</strong>
+          <strong>当前海域：{sea.name}</strong>
           <span className="px-badge bg-[#C8E06C]/45">
             已探索{" "}
             {sea.occupations.filter((o) => log.islands.includes(o.id)).length}/
@@ -148,6 +148,7 @@ export default function Sea({ sea }) {
                 <button
                   className="port-target"
                   key={o.id}
+                  aria-label={explored ? o.name + "，已探索" : undefined}
                   onClick={() => sail(i)}
                   style={{
                     left: x + "%",
@@ -159,9 +160,6 @@ export default function Sea({ sea }) {
                   <span>
                     {explored ? "✓ " : ""}
                     {o.name}
-                    {o.id === "llm-algo" && explored && (
-                      <small className="block text-[10px] text-[#446444]">已探索</small>
-                    )}
                   </span>
                 </button>
               );

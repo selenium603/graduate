@@ -4,10 +4,9 @@ import Gear from "./Gear";
 import { createBayRenderer } from "./graphics/bay";
 import { boatArt, Wind, animate } from "./shared";
 const tools = [
-  ["罗盘", "输入行业关键词，校准航向。"],
-  ["地图", "查看到访记录，选择下一片海域。"],
-  ["望远镜", "眺望职业岛上的工作片段。"],
-  ["航海手记", "记下探索中发现的兴趣和疑问。"],
+  ["罗盘", "用关键词寻找海域"],
+  ["地图", "选海域，查看足迹"],
+  ["望远镜", "看看岛上的工作日常"],
 ];
 export default function Home() {
   const water = useRef(null),
@@ -36,8 +35,7 @@ export default function Home() {
       <Wind />
       <canvas className="bay-ripples" ref={water} aria-hidden="true" />
       <header className="bay-heading">
-        <small>知海航图 · 知乎一线经验职业探索</small>
-        <h1>先看清未来五年的岛，再选今天的路</h1>
+        <h1>未来五年，职业如何发展？</h1>
       </header>
       <div className="sailing">
         <p className="boat-speech px-panel-sm">
@@ -61,6 +59,7 @@ export default function Home() {
           >
             <button
               className="kit-button"
+              aria-label={name}
               aria-describedby={"tip-" + i}
               aria-haspopup="dialog"
               onFocus={() => {
@@ -77,9 +76,8 @@ export default function Home() {
               }}
             >
               <img src={"/航海道具/" + name + ".png"} alt="" />
-              {name}
             </button>
-            <div className="kit-tip px-panel-sm" role="tooltip" id={"tip-" + i}>
+            <div className="kit-tip" role="tooltip" id={"tip-" + i}>
               <strong>{name}</strong>
               {desc}
             </div>
