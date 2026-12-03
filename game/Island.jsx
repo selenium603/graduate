@@ -4,58 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
 import { Dialog, EvidenceLinks, Source, animate } from "./shared";
-import { drawIsland } from "./graphics/island";
+import Report from "./Report";
+import { drawIsland, loadIslandArt } from "./graphics/island";
 
-function Quest({ quest, complete, close }) {
-  const [choice, setChoice] = useState(null);
-  return (
-    <Dialog
-      title={choice ? "✨ 职场微光 · 翻转揭晓" : quest.period}
-      close={close}
-    >
-      <div className="perspective-1000">
-        <div className={"flip-inner grid " + (choice ? "is-flipped" : "")}>
-          <div className="flip-face [grid-area:1/1]" inert={!!choice}>
-            <p>{quest.scenario}</p>
-            <div className="grid gap-3">
-              {quest.choices.map((c) => (
-                <button
-                  key={c.label}
-                  className="px-btn bg-white text-left"
-                  onClick={() => {
-                    complete();
-                    setChoice(c);
-                  }}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-center">
-              没有标准答案，选一个更贴近你直觉的做法
-            </p>
-          </div>
-          {choice && (
-            <div className="flip-face [grid-area:1/1] [transform:rotateY(180deg)] space-y-3">
-              <strong>
-                获得纪念物：{quest.memento.icon} {quest.memento.name}
-              </strong>
-              <p>{choice.reply}</p>
-              <div className="p-3 bg-[#FEF3E2] border-2 border-[#C99348]">
-                <strong>💌 知乎从业者的真实成就瞬间</strong>
-                <p>{quest.source ? quest.joy : "“" + quest.joy + "”"}</p>
-                {quest.source && <EvidenceLinks sources={[quest.source]} />}
-              </div>
-              <button className="px-btn px-btn-grass" onClick={close}>
-                收进小背包，继续漫游 →
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </Dialog>
-  );
-}
+import QuestCard from "./QuestCard";
 function Npc({ occ, npc, recentQuest, close, miss }) {
   const { chats, setChats } = useVoyage();
   const key = occ.id + "/" + npc.id;
@@ -127,7 +79,8 @@ function Npc({ occ, npc, recentQuest, close, miss }) {
     }));
   }
   return (
-    <Dialog title={npc.author ?? npc.name} close={close} className="npc-sheet">
+    <section className="island-chat px-panel-sm" aria-label="AI 分身对话">
+      <header className="flex justify-between items-center"><strong>💬 {npc.author ?? npc.name}</strong><button autoFocus className="px-btn" onClick={close} aria-label="关闭对话">×</button></header>
       <div className="flex gap-2">
         {npc.tags.map((t) => (
           <span className="px-badge" key={t}>
@@ -187,11 +140,12 @@ function Npc({ occ, npc, recentQuest, close, miss }) {
         <button className="px-btn px-btn-grass">发送</button>
       </form>
       {source && <Source source={source} close={() => setSource(null)} />}
-    </Dialog>
+    </section>
   );
 }
 function Scene({ occ, done, model, open }) {
   const canvas = useRef(null);
+  const art = useRef(null);
   useLayoutEffect(() => {
     const c = canvas.current;
     function resize() {
@@ -203,7 +157,8 @@ function Scene({ occ, done, model, open }) {
     const obs = new ResizeObserver(resize);
     obs.observe(c.parentElement);
     resize();
-    const stop = animate(() => drawIsland(c, occ, done, model.current));
+    art.current ??= loadIslandArt();
+    const stop = animate(() => drawIsland(c, occ, done, model.current, art.current));
     return () => {
       stop();
       obs.disconnect();
@@ -301,12 +256,12 @@ function Threshold({ occ, sea, close, finish }) {
 }
 
 const empty = [];
-export default function Island({ sea, occ }) {
+export default function Island({ sea, occ, initialReport = false }) {
   const router = useRouter(),
     { quests, complete, record } = useVoyage();
   const indices = quests[occ.id] || empty;
   const done = useMemo(() => new Set(indices), [indices]);
-  const [panel, setPanel] = useState(null);
+  const [panel, setPanel] = useState(initialReport ? { type: "report" } : null);
   const lastQuest = useRef(null);
   const model = useRef({
     player: { x: 0.12, y: 0.74, tx: 0.12, ty: 0.74, facing: 1 },
@@ -324,91 +279,55 @@ export default function Island({ sea, occ }) {
     }));
   }, []);
   const seaPath = "/sea/" + sea.id;
-  const close = () => setPanel(null);
+  function close() {
+    setPanel(null);
+    if (initialReport) router.replace(seaPath + "/" + occ.id, { scroll: false });
+  }
+  function completeQuest(index) {
+    lastQuest.current = index;
+    complete(occ.id, index);
+  }
   function finish(path) {
     record("islands", occ.id);
-    close();
-    router.push(path);
+    if (path === seaPath) router.push(path);
+    else setPanel({ type: "report" });
   }
   return (
-    <main className="flex flex-col h-screen overflow-hidden bg-[#F7F3E8]">
-      <header className="shrink-0 z-20 bg-[#F7F3E8] border-b-[3px] border-[#2C3E32] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link className="px-btn" href={seaPath}>
-            ← 返回海域
-          </Link>
-          <span className="hidden sm:inline">{sea.name} ›</span>
-          <strong>🏝️ {occ.name}岛</strong>
-          <span className="px-badge">
-            {
-              ["🌅 清朗晨光", "☀️ 暖阳午后", "🌇 治愈黄昏"][
-                Math.min(2, done.size)
-              ]
-            }
-          </span>
-        </div>
-        <div className="flex gap-2 items-center">
-          <div className="px-badge">
-            🎒 小背包　
-            {[0, 1, 2].map((i) => {
-              const item = occ.quests[indices[i]]?.memento;
-              return (
-                <span title={item?.name} key={i} className="mx-1">
-                  {item?.icon || "?"}
-                </span>
-              );
-            })}
+    <main className="island-page">
+      <header className="island-bar"><div className="island-row">
+        <strong>{sea.name}　›　{occ.name}岛</strong>
+        <Link className="px-btn" href={seaPath}>← 返回海域</Link>
+      </div></header>
+      <div className="island-content">
+        <section className="px-panel overflow-hidden">
+          <header className="island-stage-head">
+            <strong>🌿 岛上空地 · 点击从业者，与 AI 分身对话</strong>
+            <span>{occ.npcs.length} 位从业者在岛上</span>
+          </header>
+          <div className="relative aspect-[2/1] bg-cover bg-center" style={{ backgroundImage: 'url("/AI研发岛初稿/临海工作室.png")', imageRendering: "pixelated" }}>
+            <Scene occ={occ} done={done} model={model} open={setPanel} />
           </div>
-          <button
-            className="underline text-xs"
-            onClick={() => setPanel({ type: "threshold" })}
-          >
-            跳过漫游 · 直接看总结
-          </button>
-        </div>
-      </header>
-      <div className="flex-1 relative overflow-hidden">
-        <Scene occ={occ} done={done} model={model} open={setPanel} />
-        <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <span className="px-panel-sm p-2 text-xs font-bold">
-            {done.size === 3
-              ? "🗼 右侧灯塔已点亮！点击灯塔查看职业门槛与报告"
-              : "👆 点击岛上的时段节点体验微抉择，或点击知乎从业者与 TA 对话"}
-          </span>
-          {done.size === 3 && (
-            <button
-              className="px-btn px-btn-brass pointer-events-auto"
-              onClick={() => setPanel({ type: "threshold" })}
-            >
-              🗼 点击灯塔 · 查看门槛与报告 →
-            </button>
+          {panel?.type === "npc" && (
+            <Npc key={panel.index} occ={occ} npc={occ.npcs[panel.index]}
+              recentQuest={occ.quests[lastQuest.current ?? indices.at(-1)]}
+              close={close} miss={() => { model.current.marks[occ.npcs[panel.index].id] = 160; }} />
           )}
-        </div>
+        </section>
       </div>
+      <footer className="island-footer"><div className="island-row">
+        <span>🎒 小背包 · 已体验 {done.size}/{occ.quests.length}
+          {indices.map(i => <span key={i} title={occ.quests[i].memento.name}> {occ.quests[i].memento.icon}</span>)}
+        </span>
+        <button className="px-btn px-btn-grass" onClick={() => setPanel({ type: "threshold" })}>查看离岛总结 →</button>
+      </div></footer>
       {panel?.type === "quest" && (
-        <Quest
-          quest={occ.quests[panel.index]}
-          complete={() => {
-            lastQuest.current = panel.index;
-            complete(occ.id, panel.index);
-          }}
-          close={close}
-        />
+        <Dialog title={occ.quests[panel.index].period} close={close}>
+          <QuestCard quest={occ.quests[panel.index]} done={done.has(panel.index)}
+            complete={() => completeQuest(panel.index)} />
+        </Dialog>
       )}
-      {panel?.type === "npc" && (
-        <Npc
-          occ={occ}
-          npc={occ.npcs[panel.index]}
-          recentQuest={occ.quests[lastQuest.current ?? indices.at(-1)]}
-          close={close}
-          miss={() => {
-            model.current.marks[occ.npcs[panel.index].id] = 160;
-          }}
-        />
-      )}
-      {panel?.type === "threshold" && (
-        <Threshold occ={occ} sea={sea} close={close} finish={finish} />
-      )}
+      {panel?.type === "threshold" && <Threshold occ={occ} sea={sea} close={close} finish={finish} />}
+      {panel?.type === "report" && <Report occ={occ} sea={sea} close={close} />}
     </main>
   );
 }

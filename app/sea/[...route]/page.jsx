@@ -3,7 +3,6 @@ import { SEAS } from "../../../game/data";
 import { hasExperience } from "../../../game/catalog";
 import Sea from "../../../game/Sea";
 import Island from "../../../game/Island";
-import Report from "../../../game/Report";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -26,6 +25,6 @@ export default async function SeaRoute({ params }) {
   if (!hasExperience(occ)) notFound();
   const seaInfo = { id: sea.id, name: sea.name };
   if (!view) return <Island key={job} sea={seaInfo} occ={occ} />;
-  if (view === "report") return <Report sea={seaInfo} occ={occ} />;
+  if (view === "report") return <Island key={job} sea={seaInfo} occ={occ} initialReport />;
   notFound();
 }

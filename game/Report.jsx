@@ -2,14 +2,43 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useVoyage } from "./Voyage";
-import { EvidenceLinks } from "./shared";
+import { Dialog, EvidenceLinks } from "./shared";
+import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 
-export default function Report({ sea, occ }) {
+function SketchCard({ quest }) {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <div className="min-w-0">
+      <div className="sketch-card perspective-1000">
+        <div className={"flip-inner grid h-full" + (flipped ? " is-flipped" : "")}>
+          <button type="button" onClick={() => setFlipped(true)} inert={flipped} className="flip-face island-face text-left [grid-area:1/1]">
+            <strong>{quest.period}</strong><span>{quest.sketch.scene}</span>
+            <small>查看从业者做法 ↻</small>
+          </button>
+          <div className="relative flip-face island-face island-back [grid-area:1/1] [transform:rotateY(180deg)]" inert={!flipped}>
+            <strong>{quest.period} · 从业者做法</strong><span>{quest.sketch.practice}</span>
+            {quest.source && <div className="mt-auto">
+              <a className="relative z-10" href={quest.source.url} target="_blank" rel="noopener noreferrer" title={quest.source.title}>阅读知乎原文 ↗</a>
+              <small className="block mt-2">{quest.source.author} · {quest.source.date}</small>
+            </div>}
+            <button type="button" className={"text-left text-xs after:absolute after:inset-0" + (quest.source ? "" : " mt-auto")} onClick={() => setFlipped(false)}>返回工作情境 ↻</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Report({ sea, occ, close }) {
   const { checks, setChecks, quests } = useVoyage();
   const [copied, setCopied] = useState(""),
     [manual, setManual] = useState("");
   const r = occ.report,
     completed = checks[occ.id] || [];
+  const [major, setMajor] = useState(null);
+  const majors = [...new Set(r.majors.flatMap((name) => name.split(" / ")))];
+  const foundation = foundationCourses[sea.id];
+  const featuredCourses = major ? specialtyCourses[major].slice(0, 2) : [];
   function toggle(i) {
     setChecks((prev) => {
       const list = prev[occ.id] || [];
@@ -25,7 +54,9 @@ export default function Report({ sea, occ }) {
       "海域：" + sea.name + " | 职业：" + occ.name + "（" + r.code + "）",
       "5年趋势：" + r.outlookShort,
       "推荐专业：" + r.majors.join(" / "),
-      "核心课程：" + r.courses.map((c) => c.name).join("、"),
+      "方向基础课：" + foundation.map(([name]) => name).join("、"),
+      ...(major ? [major + "特色课：" + featuredCourses.join("、")] : []),
+      "岗位相关课程：" + r.courses.map((c) => c.name).join("、"),
       "寄语：" + r.wish,
     ].join("\n");
     try {
@@ -37,18 +68,22 @@ export default function Report({ sea, occ }) {
     }
   }
   return (
-    <main className="min-h-screen bg-[#8FAAC2] py-8 px-4">
-      <article className="max-w-3xl mx-auto px-panel overflow-hidden animate-pop">
-        <header className="bg-[#34523A] text-[#F7F3E8] p-6 flex flex-wrap justify-between items-start gap-4">
-          <div className="flex-1 min-w-[220px] space-y-2">
-            <span className="px-badge bg-[#C8E06C]">{r.code}</span>　
-            <small>🌊 {sea.name} · 一页纸探索报告</small>
-            <h1 className="text-2xl sm:text-3xl font-black">{occ.name}</h1>
-            <p>📈 5 年趋势浓缩：{r.outlookShort}</p>
+    <Dialog title="一页纸探索报告" close={close} className="island-report">
+      <article className="overflow-hidden">
+        <header className="report-cover">
+          <h1>{occ.name}</h1>
+          <div className="report-portrait">
+            <img src="/AI研发岛初稿/看山-挥手.png" alt="挥手的看山" />
           </div>
-          <div className="border-2 border-[#C8E06C] p-2 text-xs">
+          <div className="report-intro">
+            <small>{sea.name} · {r.code}</small>
+            <h2>职业简介</h2>
+            <p>{r.profile || occ.shortIntro}</p>
+            <h2>未来五年前景</h2>
+            <p>{r.outlookShort}</p>
+            <div className="text-xs">
             登岛纪念印记
-            <br />
+            {" · "}
             {quests[occ.id]?.length
               ? quests[occ.id].map((i) => (
                   <span key={i} title={occ.quests[i].memento.name}>
@@ -56,61 +91,45 @@ export default function Report({ sea, occ }) {
                   </span>
                 ))
               : "快速直达"}
+            </div>
           </div>
         </header>
         <div className="p-6 space-y-6">
-          {r.profile && <section><h2 className="font-black">职业画像</h2><p>{r.profile}</p></section>}
-          <section className="space-y-3">
-            <h2 className="font-black">🎓 推荐大学专业 & 核心必修课</h2>
-            <div className="flex flex-wrap gap-2">
-              {r.majors.map((m) => (
-                <span className="px-badge bg-[#C8E06C]/45" key={m}>
-                  {m}
-                </span>
-              ))}
-            </div>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {r.courses.map((c) => (
-                <div
-                  className="bg-white border-2 border-[#2C3E32] p-3"
-                  key={c.name}
-                >
-                  <strong>{c.name}</strong>
-                  <p className="text-xs">{c.why}</p>
+          <section className="report-curriculum">
+            <h2>{sea.name} · 方向基础课</h2>
+            <div id="report-course-grid" className="report-course-grid" aria-live="polite">
+              {foundation.map(([name, why]) => <div key={name}><strong>{name}</strong><p>{why}</p></div>)}
+              {featuredCourses.map((name) => (
+                <div key={name} className="report-specialty">
+                  <strong>{name}</strong>
+                  <p>{courseDescriptions[name]}</p>
                 </div>
               ))}
             </div>
-          </section>
-          <section className="space-y-2">
-            <div className="flex justify-between">
-              <h2 className="font-black">✅ 下一步行动清单</h2>
-              <span className="px-badge">
-                {completed.length}/{r.actions.length} 已完成
-              </span>
+            <h3>推荐大学专业</h3>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {majors.map((name) => (
+                <button type="button" className="px-btn" key={name}
+                  aria-pressed={major === name} aria-controls="report-course-grid"
+                  onClick={() => setMajor(major === name ? null : name)}>{name}</button>
+              ))}
             </div>
-            {r.actions.map((a, i) => (
-              <label
-                key={a}
-                className="flex items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={completed.includes(i)}
-                  onChange={() => toggle(i)}
-                />
-                <span className={completed.includes(i) ? "line-through" : ""}>
-                  {a}
-                </span>
-              </label>
-            ))}
+            <details className="course-applications"><summary>查看课程在「{occ.name}」岗位上的应用</summary>
+              <dl>{r.courses.map((c) => (
+                <div key={c.name}><dt>{c.name}</dt><dd>{c.why}</dd></div>
+              ))}</dl>
+            </details>
+            {r.sources?.length > 0 && (
+              <details><summary className="px-btn cursor-pointer">查看课程、招聘与前景来源</summary><EvidenceLinks sources={r.sources} /></details>
+            )}
           </section>
-          <section className="p-4 bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] text-center">
-            <h2>✦ 温暖人文寄语</h2>
-            <strong>“{r.wish}”</strong>
+          <section className="report-curriculum" aria-labelledby="career-sketch">
+            <h2 id="career-sketch">职业速写</h2>
+            <p>{occ.shortIntro}</p>
+            <div className="sketch-grid">
+              {occ.quests.map((quest) => <SketchCard key={quest.period} quest={quest} />)}
+            </div>
           </section>
-          {r.sources?.length > 0 && (
-            <details><summary className="px-btn cursor-pointer">查看课程、招聘与前景来源</summary><EvidenceLinks sources={r.sources} /></details>
-          )}
           {r.routes?.length > 0 && <details className="space-y-3">
             <summary className="px-btn cursor-pointer">
               📌 查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
@@ -134,6 +153,59 @@ export default function Report({ sea, occ }) {
               ))}
             </div>
           </details>}
+          {r.people?.length > 0 && (
+            <section className="report-curriculum" aria-labelledby="career-paths">
+              <h2 id="career-paths">不同的路线</h2>
+              {r.people.map((person) => (
+                <article key={person.name} className="career-path">
+                  <div>
+                    <span className="path-avatar" aria-hidden="true">{person.initials}</span>
+                    <h3>{person.name}</h3><small>{person.role}</small>
+                  </div>
+                  <div>
+                    <h3>{person.title}</h3>
+                    <ol className="path-stages">
+                      <li><b>起点</b>{person.background}</li>
+                      <li><b>转折</b>{person.turning}</li>
+                      <li><b>公开工作</b>{person.work}</li>
+                    </ol>
+                    <p><strong>经验提炼　</strong>{person.lesson}</p>
+                    <div className="flex flex-wrap gap-4 text-sm">
+                      {person.links.map(([label, url]) => (
+                        <a key={url} className="underline text-blue-800" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+          <section className="space-y-2">
+            <div className="flex justify-between">
+              <h2 className="font-black">✅ 下一步行动清单</h2>
+              <span className="px-badge">
+                {completed.length}/{r.actions.length} 已完成
+              </span>
+            </div>
+            {r.actions.map((a, i) => (
+              <label
+                key={a}
+                className="flex items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={completed.includes(i)}
+                  onChange={() => toggle(i)}
+                />
+                <span className={completed.includes(i) ? "line-through" : ""}>
+                  {a}
+                </span>
+              </label>
+            ))}
+          </section>
+          <section className="report-wish">
+            <p>{r.wish}</p>
+          </section>
           <footer className="flex justify-between flex-wrap gap-2">
             <Link className="px-btn" href={"/sea/" + sea.id}>
               ← 返回海域继续探索
@@ -154,6 +226,6 @@ export default function Report({ sea, occ }) {
           )}
         </div>
       </article>
-    </main>
+    </Dialog>
   );
 }

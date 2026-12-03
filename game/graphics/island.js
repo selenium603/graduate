@@ -18,71 +18,26 @@ function drawWindStreaks(ctx, w, h, windStreaks) {
       ctx.fillRect(x + k, y + Math.floor(k * 0.42), 2, 1);
   }
 }
-function drawPixelBush(ctx, x, y, r, sway) {
-  ctx.fillStyle = "#34523A";
-  ctx.fillRect(x - r, y - Math.floor(r * 0.6), r * 2, r);
-  ctx.fillStyle = "#4E744B";
-  ctx.fillRect(
-    x - r + 2 + sway,
-    y - Math.floor(r * 0.8),
-    r * 2 - 4,
-    Math.floor(r * 0.8),
-  );
-  ctx.fillStyle = "#9EC45B";
-  ctx.fillRect(
-    x - Math.floor(r * 0.55) + sway,
-    y - Math.floor(r * 0.9),
-    Math.floor(r * 1.0),
-    Math.floor(r * 0.35),
-  );
-}
-
-function drawRuinPillar(ctx, x, y, h, style) {
-  if (style === "tower") {
-    ctx.fillStyle = "#585C61";
-    ctx.fillRect(x - 5, y - h, 10, h);
-    ctx.fillStyle = "#72767C";
-    ctx.fillRect(x - 4, y - h + 2, 7, h - 3);
-    ctx.fillStyle = "#B7B09C";
-    ctx.fillRect(x - 6, y - h - 4, 12, 5);
-  } else if (style === "arch") {
-    ctx.fillStyle = "#72767C";
-    ctx.fillRect(x - 7, y - h, 4, h);
-    ctx.fillRect(x + 3, y - h, 4, h);
-    ctx.fillStyle = "#B7B09C";
-    ctx.fillRect(x - 8, y - h - 3, 16, 4);
-  } else {
-    ctx.fillStyle = "#585C61";
-    ctx.fillRect(x - 8, y - h + 4, 16, h - 4);
-    ctx.fillStyle = "#72767C";
-    ctx.fillRect(x - 6, y - h, 12, h - 2);
-    ctx.fillStyle = "#B7B09C";
-    ctx.fillRect(x - 5, y - h - 3, 10, 4);
+export function loadIslandArt() {
+  function sprite(name) {
+    const image = new Image();
+    image.src = "/AI研发岛初稿/" + name + ".png";
+    return image;
   }
+  return {
+    player: sprite("看山-侧身站立-v2"),
+    npcs: ["一线架构师", "带队TL", "转行3年学长"].map(sprite),
+  };
 }
 
-function drawPixelPerson(ctx, x, y, shirt, hair, bob, isPlayer) {
-  const py = Math.floor(y + bob);
-  ctx.fillStyle = "rgba(44,62,50,0.32)";
-  ctx.fillRect(x - 3, Math.floor(y) + 5, 6, 2);
-  ctx.fillStyle = "#2C3E32";
-  ctx.fillRect(x - 2, py + 2, 2, 3);
-  ctx.fillRect(x + 1, py + 2, 2, 3);
-  ctx.fillStyle = shirt;
-  ctx.fillRect(x - 3, py - 3, 6, 5);
-  ctx.fillStyle = "#F6D5B0";
-  ctx.fillRect(x - 2, py - 7, 5, 4);
-  if (isPlayer) {
-    ctx.fillStyle = "#E6C26B";
-    ctx.fillRect(x - 4, py - 8, 9, 1);
-    ctx.fillStyle = "#C99348";
-    ctx.fillRect(x - 2, py - 9, 5, 1);
-  } else {
-    ctx.fillStyle = hair;
-    ctx.fillRect(x - 3, py - 8, 7, 2);
-  }
+function drawSprite(ctx, image, x, feet, size, facing = 1) {
+  if (!image.complete || !image.naturalWidth) return;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(feet));
+  ctx.scale(facing, 1);
+  ctx.drawImage(image, -size / 2, -size, size, size);
+  ctx.restore();
 }
-
 function drawLighthouse(ctx, x, y, lit, t) {
   ctx.fillStyle = "#F7F3E8";
   ctx.fillRect(x - 5, y - 24, 10, 24);
@@ -107,8 +62,7 @@ function drawLighthouse(ctx, x, y, lit, t) {
   ctx.fillRect(x - 5, y - 35, 10, 3);
 }
 
-/* --- P1 Canvas --- */
-export function drawIsland(c, occ, doneSet, model) {
+export function drawIsland(c, occ, doneSet, model, art) {
   const ctx = c.getContext("2d"),
     w = c.width,
     h = c.height,
@@ -127,50 +81,7 @@ export function drawIsland(c, occ, doneSet, model) {
     model.player.walking = false;
   }
 
-  // Sky gradient based on roaming progress: Morning -> Afternoon -> Warm Sunset
-  const horizon = Math.floor(h * 0.4);
-  if (doneCnt === 0) {
-    ctx.fillStyle = "#8FAAC2";
-    ctx.fillRect(0, 0, w, horizon);
-    ctx.fillStyle = "#A8C4DA";
-    ctx.fillRect(0, horizon - 12, w, 12);
-  } else if (doneCnt === 1) {
-    ctx.fillStyle = "#7EA8C9";
-    ctx.fillRect(0, 0, w, horizon);
-    ctx.fillStyle = "#E8D4A2";
-    ctx.fillRect(0, horizon - 14, w, 14);
-  } else {
-    ctx.fillStyle = "#8B7FA8";
-    ctx.fillRect(0, 0, w, horizon);
-    ctx.fillStyle = "#E89C84";
-    ctx.fillRect(0, horizon - 18, w, 10);
-    ctx.fillStyle = "#F4C49C";
-    ctx.fillRect(0, horizon - 8, w, 8);
-  }
-
-  // Distant stone terrace & sunlit grass island
-  ctx.fillStyle = "#B7B09C";
-  ctx.fillRect(0, horizon, w, 8);
-  ctx.fillStyle = "#4E744B";
-  ctx.fillRect(0, horizon + 6, w, h - horizon);
-  ctx.fillStyle = "#9EC45B";
-  ctx.fillRect(
-    Math.floor(w * 0.05),
-    horizon + 8,
-    Math.floor(w * 0.9),
-    h - horizon - 8,
-  );
-  ctx.fillStyle = "#C8E06C";
-  ctx.fillRect(
-    Math.floor(w * 0.14),
-    horizon + 10,
-    Math.floor(w * 0.72),
-    Math.floor(h * 0.28),
-  );
-
-  // Iconic stone ruins
-  drawRuinPillar(ctx, Math.floor(w * 0.28), horizon + 12, 22, "tower");
-  drawRuinPillar(ctx, Math.floor(w * 0.56), horizon + 11, 15, "citadel");
+  ctx.clearRect(0, 0, w, h);
 
   // Right-side Lighthouse
   const lx = Math.floor(w * 0.89),
@@ -222,7 +133,7 @@ export function drawIsland(c, occ, doneSet, model) {
     const nx = Math.floor(npc.x * w),
       ny = Math.floor(npc.y * h);
     const bob = Math.round(Math.sin(t * 0.07 + idx * 2) * 0.7);
-    drawPixelPerson(ctx, nx, ny, npc.shirt, npc.hair, bob, false);
+    drawSprite(ctx, art.npcs[idx % art.npcs.length], nx, ny + 7 + bob, 28);
 
     // Floating '?' if anti-hallucination miss triggered, else speech bubble
     const qTimer = model.marks[npc.id] || 0;
@@ -258,12 +169,7 @@ export function drawIsland(c, occ, doneSet, model) {
   const px = Math.floor(model.player.x * w),
     py = Math.floor(model.player.y * h);
   const pBob = model.player.walking ? Math.round(Math.sin(t * 0.35) * 1.5) : 0;
-  drawPixelPerson(ctx, px, py, "#C99348", "#2C3E32", pBob, true);
-
-  // Foreground bushes
-  const sway = Math.round(Math.sin(t * 0.04));
-  drawPixelBush(ctx, 12, h - 4, 16, sway);
-  drawPixelBush(ctx, w - 12, h - 4, 16, -sway);
+  drawSprite(ctx, art.player, px, py + 7 + pBob, 30, model.player.facing);
 
   drawWindStreaks(ctx, w, h, model.wind);
 }
