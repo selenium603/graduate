@@ -63,7 +63,7 @@ function Atlas({ industries, sail }) {
               aria-label={label + (locked ? "，暂未开放" : "")}
               onClick={() => locked ? setNotice(label + " · 暂未开放") : sail(industry.id)}
             >
-              <span className="sea-name">
+              <span className="sea-name" aria-hidden="true">
                 {label}{locked && <small>暂未开放</small>}
               </span>
             </button>
@@ -76,7 +76,7 @@ function Atlas({ industries, sail }) {
         <div className="atlas-entries">
           {industries.map((industry) => (
             <div key={industry.id} className="atlas-entry">
-              <div><strong>{industry.name}</strong><br /><small>{industry.scope}</small></div>
+              <strong>{industry.name}</strong>
               <span>{status(industry)}</span>
             </div>
           ))}
@@ -88,13 +88,15 @@ function Atlas({ industries, sail }) {
 
 function Compass({ industries, sail }) {
   const [query, setQuery] = useState("");
-  const matches = matchIndustries(query, industries);
-  const matched = new Set(matches.map((industry) => industry.id));
-  const openMatches = openIndustries(matches);
-  const available = openMatches.length ? openMatches : openIndustries(industries);
-  const term = query.trim();
-  const angle = matches[0]?.angle ?? (term ? ((term.length * 47) % 160) - 80 : 0);
-
+  const term = query.trim().toLowerCase();
+  const available = openIndustries(industries);
+  const [destination] = matchIndustries(term, industries, { preferSpecific: true });
+  const match = destination?.status === "open" ? destination : null;
+  const angle = match
+    ? match.angle
+    : term
+      ? ((term.length * 47) % 160) - 80
+      : 0;
   return (
     <div className="space-y-3">
       <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
@@ -108,34 +110,57 @@ function Compass({ industries, sail }) {
           style={{ transformOrigin: "50.52% 60.94%", transform: `rotate(${angle}deg)` }}
         />
       </div>
+      <p role="status">
+        {match
+          ? "✨ 指针已锁定：" + match.name
+          : destination
+            ? destination.name + " · 暂未开放"
+            : term
+            ? "暂未找到对应海域"
+            : "输入行业关键词，指针将自动锁定风向"}
+      </p>
       <input
         aria-label="行业关键词"
-        placeholder="输入行业坐标，例如：大模型、芯片、医疗"
+        placeholder="输入行业关键词，如 AI、芯片、养老…"
         className="w-full p-2 border-2 border-[#2c3e32]"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(e) => setQuery(e.target.value)}
       />
-      <MatchDescription query={query} matches={matches} />
-      <ul className="space-y-2 text-xs" aria-label="推荐海域">
-        {industries.map((industry) => (
-          <li key={industry.id} className={"flex items-center gap-2 px-2 py-1 " + (matched.has(industry.id) ? "bg-[#e6edb1]" : "")}>
-            <button type="button" className="underline" onClick={() => setQuery(industry.name)}>{industry.name}</button>
-            <span>{industryStatusLabels[industry.status]}</span>
-            {matched.has(industry.id) && <strong>已匹配</strong>}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap gap-2">
-        {available.map((industry) => (
-          <button key={industry.id} className="px-btn px-btn-grass" onClick={() => sail(industry.id)}>
-            前往{industry.name}
+      <div className="text-xs">
+        当前风向参考　
+        {available.map((s) => (
+          <button
+            className="underline mr-2"
+            key={s.id}
+            onClick={() => setQuery(s.name)}
+          >
+            {s.name}
           </button>
         ))}
       </div>
+      {match ? (
+        <button className="px-btn px-btn-grass" onClick={() => sail(match.id)}>
+          ⛵ 扬帆起航 →
+        </button>
+      ) : (
+        term && (
+          <div>
+            <p>也可以直接选择已开放的海域。</p>
+            {available.map((s) => (
+              <button
+                className="px-btn m-1"
+                key={s.id}
+                onClick={() => sail(s.id)}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+        )
+      )}
     </div>
   );
 }
-
 function Telescope({ industries, sail }) {
   const available = openIndustries(industries);
   const first = available[0];

@@ -74,28 +74,28 @@ export function EvidenceLinks({ sources }) {
 }
 
 export function Source({ source, close }) {
-  if (!Array.isArray(source) && !source.url) {
-    return (
-      <Dialog title="知乎原文溯源" close={close}>
-        <strong className="text-[#0066ff]">{source.title}</strong>
-        <p>
-          {source.author} · {source.date}
-        </p>
-        <blockquote className="p-3 bg-white border-l-4 border-[#0066ff]">
-          {source.excerpt}
-        </blockquote>
-      </Dialog>
-    );
-  }
   const items = Array.isArray(source) ? source : [source];
   return (
-    <Dialog title="资料来源" close={close}>
-      {items.map((item) => (
-        <section key={item.url ?? item.title} className="border-b last:border-0 pb-2 mb-2">
-          <EvidenceLinks sources={[item]} />
-          {item.excerpt && <p className="p-2 bg-white border-l-4 border-[#0066ff]">{item.excerpt}</p>}
-        </section>
-      ))}
+    <Dialog title="知乎原文溯源" close={close}>
+      <div className="space-y-4">
+        {items.map((item) => (
+          <section key={item.url ?? item.title}>
+            <strong className="text-[#0066ff]">
+              {item.url ? (
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  {item.title} ↗
+                </a>
+              ) : item.title}
+            </strong>
+            <p>{item.author} · {item.date}</p>
+            {item.excerpt && (
+              <blockquote className="p-3 bg-white border-l-4 border-[#0066ff]">
+                {item.excerpt}
+              </blockquote>
+            )}
+          </section>
+        ))}
+      </div>
     </Dialog>
   );
 }

@@ -32,7 +32,7 @@ function Quest({ quest, complete, close }) {
               ))}
             </div>
             <p className="text-xs text-center">
-              {quest.source ? "选一个处理办法，翻卡查看案例反馈" : "没有标准答案，选一个更贴近你直觉的做法"}
+              没有标准答案，选一个更贴近你直觉的做法
             </p>
           </div>
           {choice && (
@@ -59,7 +59,6 @@ function Quest({ quest, complete, close }) {
 function Npc({ occ, npc, recentQuest, close, miss }) {
   const { chats, setChats } = useVoyage();
   const key = occ.id + "/" + npc.id;
-  const simulated = npc.tags.includes("角色模拟");
   const sourceOnly = npc.sourceOnly;
   const history = chats[key] || [{ role: "npc", text: npc.greeting }];
   const [question, setQuestion] = useState(""),
@@ -118,9 +117,7 @@ function Npc({ occ, npc, recentQuest, close, miss }) {
             hit?.answer ||
             (sourceOnly
               ? "TA 的知乎公开资料里暂未找到对应内容。你可以换一个与这篇文章相关的问题。"
-              : simulated
-                ? "现有资料没覆盖这个问题。可以试试下方的建议问题。"
-                : "没有检索到 TA 关于这个问题的公开经验，你可以把这个问题带回知乎直接向本人提问。"),
+              : "没有检索到 TA 关于这个问题的公开经验，你可以把这个问题带回知乎直接向本人提问。"),
           ref: references ? (references.length > 1 ? "查看对应的知乎原文" : "查看知乎原文") : hit?.ref,
           source: references ? (references.length > 1 ? references : references[0]) : hit?.source,
           passageId: sourceOnly ? hit?.id : undefined,
@@ -138,7 +135,7 @@ function Npc({ occ, npc, recentQuest, close, miss }) {
           </span>
         ))}
       </div>
-      <p className="text-xs">{simulated && !sourceOnly ? "模拟角色。回复整理自公开案例和访谈。" : "基于 TA 的知乎公开回答生成 · 仅检索真实过往经验"}</p>
+      <p className="text-xs">基于 TA 的知乎公开回答生成 · 仅检索真实过往经验</p>
       <div
         ref={body}
         role="log"
@@ -291,10 +288,10 @@ function Threshold({ occ, sea, close, finish }) {
           <p>体验完这一天，你对这座职业岛感兴趣吗？</p>
           <div className="flex flex-wrap gap-2">
             <button className="px-btn" onClick={() => finish(decision.returnPath)}>
-              {isLlmCareer ? "不感兴趣，返回职业列表" : "换座岛看看"}
+              换座岛看看
             </button>
             <button className="px-btn px-btn-grass" onClick={() => finish(decision.reportPath)}>
-              {isLlmCareer ? "感兴趣，查看探索报告 ✨" : "感兴趣，生成探索报告 ✨"}
+              感兴趣，生成探索报告 ✨
             </button>
           </div>
         </>
@@ -376,9 +373,7 @@ export default function Island({ sea, occ }) {
           <span className="px-panel-sm p-2 text-xs font-bold">
             {done.size === 3
               ? "🗼 右侧灯塔已点亮！点击灯塔查看职业门槛与报告"
-              : occ.thresholdSources?.length
-                ? "👆 点击时段节点体验工作案例，或向任务导览提问"
-                : "👆 点击岛上的时段节点体验微抉择，或点击知乎从业者与 TA 对话"}
+              : "👆 点击岛上的时段节点体验微抉择，或点击知乎从业者与 TA 对话"}
           </span>
           {done.size === 3 && (
             <button
