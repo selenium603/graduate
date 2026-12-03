@@ -1,22 +1,2301 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#162d3e"><title>知业解惑</title><link rel="stylesheet" href="voyage.css"></head>
-<body><main class="ocean">
-<video id="scene" autoplay muted loop playsinline poster="voyage-wide.jpg" src="远海划桨.mp4"></video>
-<div class="shade"></div>
-<div id="bottles">
-  <button class="bottle near" aria-label="展开漂流瓶里的纸条" aria-haspopup="dialog"><img src="drift-bottle.png" alt=""></button>
-  <button class="bottle far" aria-label="展开远处漂流瓶里的纸条" aria-haspopup="dialog"><img src="drift-bottle.png" alt=""></button>
-</div>
-<dialog id="note" aria-labelledby="note-title" aria-describedby="question">
-  <h2 id="note-title">瓶中来信</h2>
-  <p id="question">如果可以跟着一位从业者工作一天，你最想了解哪种职业？为什么？</p>
-  <form method="dialog"><button class="ink">收起纸条</button></form>
-</dialog>
-<header><span class="brand"><i class="sail" aria-hidden="true"></i>知业解惑</span></header>
-<section class="deck" id="deck"><h1>知业解惑</h1>
-<button id="open" class="kanshan-map" aria-label="打开海域地图"><img src="kanshan-map.png" alt=""></button></section>
-<section class="landing" hidden id="landing" aria-live="polite"><h1 id="landing-title"></h1><button id="skip" class="utility">跳过动画 →</button></section>
-<dialog id="atlas" aria-labelledby="chart-title"><div class="chart-head"><div><small id="step"></small><h2 id="chart-title"></h2></div><button id="close" class="ink" aria-label="关闭地图">✕</button></div>
-<div class="paper"><div id="plate"><img src="像素海域地图.png" alt="群岛海图"><div id="pins"></div></div></div>
-<div id="island-tools" class="chart-foot" hidden><button id="back" class="ink">← 重选海域</button><span>选择岛名，即刻靠岸</span></div></dialog>
-</main><script src="voyage.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知海航图 · 治愈像素风职业探索互动网页</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --sky-base: #8FAAC2;
+      --sky-deep: #7392AC;
+      --grass-light: #C8E06C;
+      --grass-mid: #9EC45B;
+      --bush-mid: #4E744B;
+      --bush-dark: #34523A;
+      --stone-warm: #B7B09C;
+      --stone-grey: #72767C;
+      --parchment: #F7F3E8;
+      --parchment-deep: #ECE5D3;
+      --ink: #2C3E32;
+      --ink-muted: #586C5E;
+      --brass: #C99348;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--sky-base);
+      color: var(--ink);
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Crisp Pixel UI Panels & Buttons */
+    .px-panel {
+      background-color: var(--parchment);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px rgba(44, 62, 50, 0.35), inset 0 2px 0 #FFFFFF;
+      border-radius: 4px;
+    }
+    .px-panel-sm {
+      background-color: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px rgba(44, 62, 50, 0.28);
+      border-radius: 3px;
+    }
+    .px-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background-color: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s;
+      user-select: none;
+    }
+    .px-btn:hover:not(:disabled) { background-color: #FFFFFF; }
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+    .px-btn-grass {
+      background-color: var(--bush-mid);
+      color: #FFFFFF;
+    }
+    .px-btn-grass:hover:not(:disabled) { background-color: var(--bush-dark); }
+    .px-btn-brass {
+      background-color: var(--brass);
+      color: #FFFFFF;
+    }
+    .px-btn-brass:hover:not(:disabled) { background-color: #B47F37; }
+    .px-btn-sea {
+      background-color: var(--sky-deep);
+      color: #FFFFFF;
+    }
+    .px-btn-sea:hover:not(:disabled) { background-color: #5F7E99; }
+
+    .px-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      border-radius: 3px;
+      background-color: var(--parchment-deep);
+      color: var(--ink);
+    }
+
+    canvas.pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    /* Compass Pulse Glow on P1 */
+    @keyframes compassFloat {
+      0%, 100% { transform: translateY(0px); box-shadow: 3px 3px 0px #2C3E32, 0 0 0 0 rgba(201, 147, 72, 0.55); }
+      50% { transform: translateY(-4px); box-shadow: 3px 7px 0px #2C3E32, 0 0 18px 4px rgba(201, 147, 72, 0.7); }
+    }
+    .compass-cta {
+      animation: compassFloat 2.4s ease-in-out infinite;
+    }
+
+    /* 3D Flip Card for Micro-Choice */
+    .perspective-1000 { perspective: 1100px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.24s ease-out forwards; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--parchment-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--bush-mid); border-radius: 2px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- MAIN APP ROOT -->
+  <div id="app" class="flex-1 flex flex-col min-h-screen relative"></div>
+
+  <!-- P1 COMPASS OVERLAY MODAL -->
+  <div id="compass-modal" class="hidden fixed inset-0 z-50 bg-[#2C3E32]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="px-panel max-w-lg w-full p-6 space-y-5 animate-pop relative bg-[#F7F3E8]">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-dashed border-[#B7B09C]">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 bg-[#C99348] text-white text-xs font-bold rounded-xs">航海罗盘</span>
+          <span class="font-black text-base text-[#2C3E32]">校准海域坐标</span>
+        </div>
+        <button onclick="closeModal('compass-modal')" class="font-bold text-[#586C5E] hover:text-[#2C3E32] px-2">✕</button>
+      </div>
+
+      <!-- Rotating Pixel Brass Compass SVG -->
+      <div class="flex flex-col items-center justify-center py-1">
+        <div class="relative w-24 h-24 flex items-center justify-center">
+          <svg class="w-24 h-24" viewBox="0 0 32 32" style="shape-rendering:crispEdges">
+            <rect x="10" y="2" width="12" height="28" fill="#2C3E32"/>
+            <rect x="6" y="4" width="20" height="24" fill="#2C3E32"/>
+            <rect x="4" y="6" width="24" height="20" fill="#2C3E32"/>
+            <rect x="2" y="10" width="28" height="12" fill="#2C3E32"/>
+            <rect x="10" y="4" width="12" height="24" fill="#C99348"/>
+            <rect x="6" y="6" width="20" height="20" fill="#C99348"/>
+            <rect x="4" y="10" width="24" height="12" fill="#C99348"/>
+            <rect x="10" y="6" width="12" height="20" fill="#F7F3E8"/>
+            <rect x="6" y="10" width="20" height="12" fill="#F7F3E8"/>
+            <rect x="8" y="8" width="16" height="16" fill="#F7F3E8"/>
+            <!-- Cardinal ticks -->
+            <rect x="15" y="7" width="2" height="2" fill="#2C3E32"/>
+            <rect x="15" y="23" width="2" height="2" fill="#72767C"/>
+            <rect x="7" y="15" width="2" height="2" fill="#72767C"/>
+            <rect x="23" y="15" width="2" height="2" fill="#72767C"/>
+          </svg>
+          <!-- Dynamic Needle -->
+          <div id="compass-needle" class="absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-out" style="transform: rotate(0deg);">
+            <svg class="w-16 h-16" viewBox="0 0 16 16" style="shape-rendering:crispEdges">
+              <rect x="7" y="2" width="2" height="6" fill="#C85A4B"/>
+              <rect x="7" y="8" width="2" height="6" fill="#7392AC"/>
+              <rect x="7" y="7" width="2" height="2" fill="#2C3E32"/>
+            </svg>
+          </div>
+        </div>
+        <div id="compass-status" class="text-xs font-bold text-[#586C5E] mt-1">输入行业关键词，指针将自动锁定风向</div>
+      </div>
+
+      <!-- Coordinate Input -->
+      <div class="space-y-3">
+        <input
+          id="compass-input"
+          type="text"
+          oninput="handleCompassInput(this.value)"
+          placeholder="输入想了解的行业坐标，如：计算机、AI、芯片、金融、生物..."
+          class="w-full px-4 py-2.5 text-sm bg-white border-2 border-[#2C3E32] rounded-xs text-[#2C3E32] placeholder-[#8A998E] focus:outline-none"
+        />
+        <!-- Plain-text wind direction hints (NO cards) -->
+        <p class="text-xs text-[#586C5E] leading-relaxed">
+          当前风向参考：
+          <button type="button" onclick="fillCompassCoord('计算机与数字技术')" class="underline decoration-dashed underline-offset-4 font-bold text-[#34523A] hover:text-[#4E744B]">计算机与数字技术</button>、
+          <button type="button" onclick="fillCompassCoord('半导体与硬科技')" class="underline decoration-dashed underline-offset-4 font-bold text-[#34523A] hover:text-[#4E744B]">半导体与硬科技</button>、
+          <button type="button" onclick="fillCompassCoord('金融与泛商科')" class="underline decoration-dashed underline-offset-4 font-bold text-[#34523A] hover:text-[#4E744B]">金融与泛商科</button>
+          <span class="text-[11px] text-[#72767C]">（点击文字可填入坐标）</span>
+        </p>
+      </div>
+
+      <!-- Dynamic Match / Fallback Area -->
+      <div id="compass-result" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- ZHIHU SOURCE PREVIEW MODAL -->
+  <div id="source-modal" class="hidden fixed inset-0 z-50 bg-[#2C3E32]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="px-panel max-w-lg w-full overflow-hidden animate-pop">
+      <div class="bg-[#34523A] text-[#F7F3E8] px-4 py-3 flex items-center justify-between border-b-2 border-[#2C3E32]">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 bg-[#0066FF] text-white text-xs font-bold rounded-xs">知乎</span>
+          <span class="text-xs font-bold">一线从业者原回答溯源</span>
+        </div>
+        <button onclick="closeModal('source-modal')" class="text-[#F7F3E8] hover:text-[#C8E06C] font-bold px-2">✕</button>
+      </div>
+      <div id="source-modal-body" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- P3 MICRO-CHOICE 3D FLIP MODAL -->
+  <div id="quest-modal" class="hidden fixed inset-0 z-50 bg-[#2C3E32]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="quest-modal-container" class="w-full max-w-lg animate-pop"></div>
+  </div>
+
+  <!-- P3.5 INTEREST & THRESHOLD MODAL -->
+  <div id="threshold-modal" class="hidden fixed inset-0 z-50 bg-[#2C3E32]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="threshold-modal-body" class="px-panel max-w-lg w-full p-6 space-y-5 animate-pop"></div>
+  </div>
+
+  <!-- P3 PRACTITIONER AI AVATAR DRAWER -->
+  <div id="npc-drawer" class="hidden fixed inset-0 z-50 bg-[#2C3E32]/45 backdrop-blur-[2px] flex justify-end">
+    <div class="w-full max-w-md bg-[#F7F3E8] h-full border-l-[3px] border-[#2C3E32] flex flex-col shadow-2xl">
+      <div id="npc-drawer-header" class="p-4 bg-[#ECE5D3] border-b-2 border-[#2C3E32] space-y-2.5"></div>
+      <div id="npc-chat-body" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 bg-[#ECE5D3] border-t-2 border-[#2C3E32] space-y-2.5">
+        <div class="text-[11px] font-bold text-[#586C5E]">快捷追问（基于 TA 的知乎公开回答）：</div>
+        <div id="npc-quick-asks" class="flex flex-wrap gap-1.5"></div>
+        <form onsubmit="handleNpcChatSubmit(event)" class="flex gap-2">
+          <input id="npc-chat-input" type="text" placeholder="输入你想追问的具体问题..." class="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border-2 border-[#2C3E32] rounded-xs focus:outline-none" />
+          <button type="submit" class="px-btn px-btn-grass py-1.5 px-3 text-xs">发送</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-panel-sm bg-[#2C3E32] text-[#F7F3E8] px-5 py-2.5 text-xs sm:text-sm font-bold text-center max-w-[90vw]">
+    提示信息
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE DATA MODEL (3 SEAS x 3 OCCUPATIONS = 9 FULL CAREERS)
+       ========================================================================= */
+    const SEAS = [
+      {
+        id: 'cs',
+        name: '计算机与数字技术',
+        angle: -38,
+        keywords: ['计算机', '数字', '软件', 'ai', '人工智能', '算法', '前端', '全栈', '编程', '代码', '互联网', '大模型'],
+        occupations: [
+          {
+            id: 'ai-app',
+            name: 'AI 应用研发工程师',
+            islandPos: { x: 0.24, y: 0.44 },
+            ruinStyle: 'tower',
+            shortIntro: '把大模型能力稳定接进真实业务流，负责 Agent 编排、知识库检索与系统工程落地。',
+            trend5y: '未来 5 年告别简单套壳，全面演进为企业级多 Agent 编排、低延迟检索优化与高可用交付，是计算机海域最稳健的工程增长岗。',
+            obs: '2025–2026 年知乎一线团队反馈：纯写常规接口的初级岗位缩减近四成，但能把 AI 稳定落地到生产环境的应用工程师极度稀缺。',
+            conclusion: '行业不再为“只会写样板代码”买单，而是重金寻找懂业务边界、能驯服大模型不确定性的复合工程新人。',
+            source: {
+              author: '林深 · 头部云厂商 AI 架构师（已认证）',
+              date: '2026-10-18',
+              title: '《2026年学计算机，普通学生还有哪些真正有前景的方向？》',
+              excerpt: '“我们组今年秋招砍掉了四成常规 CRUD 岗，但给一位用业余时间做出稳定 RAG 知识库并上线服务的本科生发了提前批 Offer。未来 5 年，企业缺的是能把 AI 稳稳接进生产环境的人。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 工位风波',
+                x: 0.20, y: 0.56,
+                memento: { icon: '☕', name: '续命冰美式' },
+                scenario: '业务方催着下午上线演示，但大模型在回答专业问题时还在稳定“胡说八道”，你打算怎么救场？',
+                choices: [
+                  { label: 'A. 熬夜硬调 Prompt 赌一把，祈祷演示别翻车', reply: '前辈笑了：“我刚入行也这么赌过！结果修好一个 Case，另外三个又崩了。真实工作里 80% 靠的是严谨评测集。”' },
+                  { label: 'B. 拿评测数据硬刚，申请先切规则兜底再灰度', reply: '前辈竖起大拇指：“太稳了！敢于用数据对齐预期、给不可控的模型加护栏，才是资深应用研发的核心手艺。”' }
+                ],
+                joy: '把企业客服检索延迟从 6 秒压到 0.5 秒那天，一线客服大姐发消息说：“今天终于不用加班翻文档了。”那一刻所有疲惫都值了。'
+              },
+              {
+                period: '☀️ 下午 · 协作攻坚',
+                x: 0.48, y: 0.48,
+                memento: { icon: '✨', name: '零报错绿灯' },
+                scenario: '外行以为你在训练下一个 GPT，其实一下午都在清洗杂乱无章的 PDF 表格和对齐接口字段，你会怎么调整心态？',
+                choices: [
+                  { label: 'A. 写个自动化脚本批量清洗，把脏活变成工具', reply: '前辈点头：“干得漂亮！能把重复脏活抽象成自动化流水线，正是普通码农和优秀工程师的分水岭。”' },
+                  { label: 'B. 找业务同事聊半小时，从源头规范文档格式', reply: '前辈赞叹：“懂沟通的工程师太稀缺了！技术解决不了的流程问题，有时候聊半小时就能省下三天代码。”' }
+                ],
+                joy: '看到自己设计的评测拦截器在线上稳稳挡住 99.2% 的幻觉输出，屏幕上亮起一排绿色 Passed 时，掌控感无可替代。'
+              },
+              {
+                period: '🌇 傍晚 · 职场微光',
+                x: 0.76, y: 0.58,
+                memento: { icon: '💌', name: '用户感谢信' },
+                scenario: '新技术框架每周都在爆发，下班前看到 GitHub 又火了一个新 Agent 框架，有点学不动的焦虑，你会？',
+                choices: [
+                  { label: 'A. 先合上电脑去吹吹晚风，周末再花两小时看核心原理', reply: '前辈欣慰：“保持节奏太重要了！框架半年一换，但数据结构、网络和解决问题的底层能力永远不会过时。”' },
+                  { label: 'B. 只看它解决了什么老痛点，不盲目背 API 语法', reply: '前辈鼓掌：“抓住了本质！学会带着业务问题看新技术，你就能从容驾驭浪潮而不是被它推着跑。”' }
+                ],
+                joy: '用周末搭的开源 Agent 帮一位非遗手艺人建了配色灵感库，收到她语音说“这电脑真懂我”，走出写字楼觉得晚风特别温柔。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n1', name: '林深 · AI架构师', x: 0.34, y: 0.64, shirt: '#4E744B', hair: '#2C3E32',
+                tags: ['头部云厂商', '8年一线研发'],
+                greeting: '嗨，欢迎登岛！关于 AI 应用研发的真实加班情况、非科班破局或者未来 5 年趋势，都可以问我。',
+                quickAsks: ['加班强度真实情况？', '非科班/双非怎么破局？', '5年后最怕什么？'],
+                kb: [
+                  { keys: ['加班', '作息', '累', '时间'], answer: '实话实说，没有网上传的那么极端，但上线前确实紧凑。大多数规范团队是早十晚八点半，双休基本能保障。选务实的业务线比盲目追风口更能决定生活质量。', ref: '《2026年学计算机，普通学生还有哪些真正有前景的方向？》' },
+                  { keys: ['非科班', '双非', '普通', '本科', '破局', '转行'], answer: '我招过好几位双非甚至机械转行的同学。破局核心只有一个：别只背八股文，花 30 块买台云服务器，部署一个哪怕只有 20 个真实用户的完整 AI 小工具，面试官点开就能看到你的实力。', ref: '《普通本科如何拿下 AI 应用开发提前批？》' },
+                  { keys: ['5年', '以后', '怕', '淘汰', '危机'], answer: '5 年后最怕的不是 AI 写代码比你快，而是你只停留在“调接口”层面，不懂业务也不懂系统高可用。把分布式和业务拆解打牢，AI 只会是你的超级杠杆。', ref: '《AI 时代程序员的护城河在哪里？》' }
+                ]
+              },
+              {
+                id: 'n2', name: '阿泽 · 转行学长', x: 0.64, y: 0.64, shirt: '#C99348', hair: '#4A3525',
+                tags: ['机械转研发', '入行3年'],
+                greeting: '你好呀！我本科是机械专业，大三自学转入 AI 应用开发。如果你也在纠结跨专业，随时聊聊！',
+                quickAsks: ['数学不好能干这行吗？', '大二大三现在该准备什么？'],
+                kb: [
+                  { keys: ['数学', '高数', '难'], answer: '完全不用怕！应用研发拼的是软件工程、接口设计和业务逻辑，不像底层算法那样天天推导公式，大学常规高数和概率论基础完全够用。', ref: '《非科班转 AI 应用研发的真实避坑指南》' },
+                  { keys: ['准备', '大二', '大三', '怎么学', '起步'], answer: '建议立刻动手：先熟练掌握 Python 或 TypeScript，然后去 GitHub 跑通一个开源 RAG 项目，接着给学校社团或身边朋友做一个真实小工具上线。', ref: '《给大二转码同学的 3 个实战建议》' }
+                ]
+              }
+            ],
+            summary: 'AI 应用研发站在前沿技术与真实业务的交界处，不要求你发明底层数学公式，但极度考验工程落地与系统稳定性。',
+            threshold: '不强制要求硕博学历。本科学历只要具备扎实的计算机基础、可在线访问的真实项目作品集与 1–2 段相关实习，即可顺利切入。',
+            report: {
+              code: 'ARCH-AI · 场景翻译官',
+              outlookShort: '未来 5 年告别简单套壳，全面转向企业级 Agent 编排与高可用落地。',
+              majors: ['计算机科学与技术', '软件工程', '人工智能（工程方向）'],
+              courses: [
+                { name: '《数据结构与算法》', why: '对应 5 年后高并发检索与 Agent 状态机编排，决定系统能否扛住真实流量。' },
+                { name: '《计算机网络与分布式系统》', why: '大模型流式响应与推理延迟优化的核心底座，帮你排查线上真实卡顿。' },
+                { name: '《数据库系统原理》', why: 'RAG 知识库与向量检索的基石，不懂存储索引就做不好企业级 AI 应用。' }
+              ],
+              actions: [
+                '去 GitHub 找一个高星开源 RAG 项目，本周末照着文档在本地跑通它',
+                '去 B 站旁听 2 节《计算机系统导论》，测试自己对底层工程的真实兴趣',
+                '在知乎搜索「AI 应用开发 实习面经」，记录高频出现的 3 个核心技术栈'
+              ],
+              wish: '技术浪潮每几年就会换一次名字，但“用工程手艺帮具体的人解决麻烦”这件事，永远不会过时。',
+              routes: [
+                { title: '科班直达', desc: '计算机/软工本科 + 大二起 2 段垂直 AI 实习 + 开源作品集 ➔ 毕业直接入行', src: '知乎 @阿泽' },
+                { title: '跨考补齐学历', desc: '本科打牢基础 ➔ 计算机专硕 2 年专注工程落地与大厂实习 ➔ 校招核心组', src: '知乎 @林深' },
+                { title: '作品集突围', desc: '非 CS 专业 ➔ 结合原行业痛点独立上线 AI 工具积累真实用户 ➔ 创业公司切入', src: '知乎 @陈屿' }
+              ],
+              notes: [
+                '“双非本科，大三帮社团做了个 AI 报名问答机器人，面试官问了半小时，直接拿了 Offer。” — @小陆',
+                '“机械专业跨考计算机硕士，研二去实习才发现，工程落地能力比纯背论文重要太多了。” — @大宇',
+                '“别光看教程！花 30 块买个服务器把代码部署上线，你会超过 80% 的同龄人。” — @陈屿'
+              ]
+            }
+          },
+          {
+            id: 'llm-algo',
+            name: '大模型算法工程师',
+            islandPos: { x: 0.52, y: 0.62 },
+            ruinStyle: 'citadel',
+            shortIntro: '探索多模态模型、推理加速与具身智能底层核心，在数学与算力边界持续攻坚。',
+            trend5y: '未来 5 年基础调包岗高度内卷，高薪机会全面向大模型推理加速、多模态与具身智能等深水科研方向集中。',
+            obs: '知乎算法与秋招话题持续反馈：普通硕士仅靠复现开源代码已很难进头部核心团队，顶会论文与底层推理优化能力成为硬通货。',
+            conclusion: '算法是高回报但也高壁垒的长期科研赛道，需要提前做好读研甚至读博的周期规划。',
+            source: {
+              author: '陆离 · 头部大模型实验室研究员（已认证）',
+              date: '2026-10-05',
+              title: '《2026年算法岗到底有多卷？一线研究员说几句大实话》',
+              excerpt: '“别被高薪帖子冲昏头脑。现在核心预训练和多模态岗位基本卡名校硕博+顶会一作，如果你不喜欢看论文、等卡跑实验的枯燥日常，做应用研发其实性价比高得多。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 算力与数据',
+                x: 0.20, y: 0.56,
+                memento: { icon: '🧪', name: '收敛的Loss曲线' },
+                scenario: '跑了一整夜的模型训练，早上打开监控发现 Loss 曲线突然发散爆炸，离顶会截稿只剩五天，你会？',
+                choices: [
+                  { label: 'A. 冷静做消融实验，逐层排查脏数据与学习率', reply: '前辈点头：“科研 70% 的时间都在和失败打交道，能沉住气做严谨归因的人，才能走到最后。”' },
+                  { label: 'B. 先拉师兄一起复盘日志，看看是不是底层算子溢出', reply: '前辈赞许：“极佳的科研直觉！很多时候不是想法错了，而是工程细节里的精度溢出。”' }
+                ],
+                joy: '经历十几次失败后，消融实验指标终于稳稳超过基线 1.8%，那一刻觉得自己离人类智能的秘密又近了一步。'
+              },
+              {
+                period: '☀️ 下午 · 论文与推理',
+                x: 0.48, y: 0.48,
+                memento: { icon: '⚡', name: 'CUDA加速卡' },
+                scenario: '组里在讨论下一阶段方向：一边是纯发顶会论文，一边是做百亿模型底层推理加速（C++/CUDA），你更倾向？',
+                choices: [
+                  { label: 'A. 啃硬骨头做推理加速，让模型跑得快三倍', reply: '前辈眼睛一亮：“未来 5 年 AI Infra 和推理优化极其抢手，既懂算法又懂底层硬件的人几乎不愁 Offer。”' },
+                  { label: 'B. 专注多模态新架构探索，冲击顶级学术会议', reply: '前辈微笑：“纯粹的科研热情最可贵！选这条路要做好长期深造的心理准备。”' }
+                ],
+                joy: '把一个百亿参数模型的推理速度优化提升了 3 倍，直接帮公司省下几千万算力成本，全组起立鼓掌。'
+              },
+              {
+                period: '🌇 傍晚 · 学术微光',
+                x: 0.76, y: 0.58,
+                memento: { icon: '📜', name: '顶会录用函' },
+                scenario: '读完三篇全英文前沿论文眼睛发酸，突然怀疑自己到底适不适合走长周期科研路线，你会？',
+                choices: [
+                  { label: 'A. 复现其中最酷的一个小模块，找回动手探索的快乐', reply: '前辈感叹：“保持好奇心是科研最强的续航电池。”' },
+                  { label: 'B. 和实验室伙伴去操场跑两圈，聊聊未来的长远规划', reply: '前辈点头：“算法是一场马拉松，照顾好身心才能跑得更远。”' }
+                ],
+                joy: '论文被顶会接收、开源代码在 GitHub 收获上千 Star 那天，觉得自己的名字真正留在了技术史上。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n3', name: '陆离 · 算法研究员', x: 0.34, y: 0.64, shirt: '#5E6B8A', hair: '#2C3E32',
+                tags: ['大模型实验室', '顶会一作'],
+                greeting: '你好，欢迎来到算法深水岛。关于读研读博门槛、真实科研日常或 5 年后的方向，都可以问我。',
+                quickAsks: ['本科能直接做算法吗？', '加班强度真实情况？', '5年后最怕什么？'],
+                kb: [
+                  { keys: ['本科', '学历', '读研', '硕士', '博士'], answer: '实话实说，核心大模型算法岗 90% 以上要求名校硕士或博士学历，且看重顶会论文。如果打算本科直接就业，建议优先看 AI 应用研发或推理工程。', ref: '《2026年算法岗到底有多卷？》' },
+                  { keys: ['加班', '作息', '累'], answer: '平时看实验节点，顶会截稿（DDL）前两周确实会通宵改论文和抢 GPU 卡，但非 DDL 期间时间相对自由，核心是自我驱动。', ref: '《大模型实验室的真实作息记录》' },
+                  { keys: ['5年', '怕', '趋势'], answer: '最怕只做表层调参炼丹。未来 5 年模型架构可能迭代数轮，但深厚的数理统计功底和底层算力优化能力永远抗周期。', ref: '《未来五年算法工程师的护城河》' }
+                ]
+              },
+              {
+                id: 'n4', name: '明远 · 推理引擎专家', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#3B2F2F',
+                tags: ['AI Infra', 'CUDA优化'],
+                greeting: '嗨！我主攻大模型推理加速。如果你喜欢数学也喜欢硬核 C++ 工程，我们可以聊聊这个高性价比细分方向。',
+                quickAsks: ['推理优化和纯算法有什么区别？', '大学需要重点学什么课？'],
+                kb: [
+                  { keys: ['区别', '推理', '优势'], answer: '纯算法卷发论文，推理优化（AI Infra）偏底层系统与硬件加速，不需要拼命卷顶会一作，但薪资和核心算法完全持平，非常务实。', ref: '《为什么建议理工科同学关注 AI Infra？》' },
+                  { keys: ['课', '学什么', '基础'], answer: '高数、线代、概率论打底，再加上《计算机组成原理》、《操作系统》和扎实的 C++/CUDA 编程实战。', ref: '《AI 推理工程师本科学习路线》' }
+                ]
+              }
+            ],
+            summary: '大模型算法工程师是人工智能浪潮的底层引擎，高薪高壁垒，但伴随着长培养周期与高强度科研不确定性。',
+            threshold: '硬性学历门槛极高：核心算法与大模型科研岗普遍要求计算机/数学/自动化类硕士及以上学历（核心团队倾向博士或具备顶会论文发表记录）。',
+            report: {
+              code: 'DEEP-MATH · 前沿破壁者',
+              outlookShort: '未来 5 年向大模型推理加速、多模态与具身智能深水区集中，高壁垒高回报。',
+              majors: ['人工智能', '计算机科学与技术（硕博）', '数学与应用数学 / 统计学'],
+              courses: [
+                { name: '《线性代数与概率论》', why: '一切深度学习反向传播与注意力机制的数学语言，决定你能不能真正看懂论文。' },
+                { name: '《机器学习与深度学习》', why: '构建算法核心直觉、掌握消融实验与模型调优方法论的必修底座。' },
+                { name: '《C++ 与并行计算 (CUDA)》', why: '未来 5 年模型推理加速与算力优化成为刚需，懂底层工程让你脱颖而出。' }
+              ],
+              actions: [
+                '去 B 站看 2 节吴恩达或李沐的深度学习入门课，测试自己对公式推导的真实耐力',
+                '了解目标高校大二进实验室跟着导师做科研项目、发论文的具体路径',
+                '在知乎搜索「算法工程师 vs 研发工程师」，对比两者的培养年限与性价比'
+              ],
+              wish: '在充满未知的数学与算力深海里，愿你的好奇心永远比焦虑更持久。',
+              routes: [
+                { title: '科班直达', desc: '计算机/数学本科保研 ➔ 顶会实验室硕博深造 + 核心实验室实习 ➔ 大厂核心算法组', src: '知乎 @陆离' },
+                { title: '跨考补齐学历', desc: '电子/物理本科跨考计算机硕士 ➔ 专攻推理加速（CUDA/C++）避开纯论文内卷', src: '知乎 @明远' },
+                { title: '作品集突围', desc: '本科打 Kaggle / ACM 顶级竞赛拿牌 + 开源复现高星项目 ➔ 申请顶尖科研院所', src: '知乎 @星河' }
+              ],
+              notes: [
+                '“别因为高薪盲目冲算法，先问问自己愿不愿意花三年时间天天读英文论文。” — @陆离',
+                '“AI Infra 和推理优化方向，比纯卷炼丹调参好就业得多！” — @明远',
+                '“本科把高数、线代、概率论和 Python 打牢，大二尽早联系导师进组。” — @星河'
+              ]
+            }
+          },
+          {
+            id: 'fullstack',
+            name: '全栈/前端架构师',
+            islandPos: { x: 0.76, y: 0.36 },
+            ruinStyle: 'arch',
+            shortIntro: '离用户指尖最近的工程师，负责复杂交互画布、丝滑网页体验与全栈产品独立交付。',
+            trend5y: '未来 5 年纯静态切图岗位将被 AI 吸收，机会全面向“复杂图形/AI 流式交互体验”与“独立交付全栈产品”升级。',
+            obs: '知乎前端话题下大量一线开发者反馈：AI 生成常规后台表单已非常成熟，初级切图岗萎缩，但复杂画布与体验架构师依然紧缺。',
+            conclusion: '前端没有消失，而是从“画页面”进化成了兼具审美与工程深度的“体验架构师与全栈产品人”。',
+            source: {
+              author: '苏格 · 资深大前端架构专家（已认证）',
+              date: '2026-09-25',
+              title: '《AI 写页面这么快，2026年以后前端工程师还会存在吗？》',
+              excerpt: '“只会写常规后台表单的前端确实在消失。但真正复杂的在线文档、低代码画布、AI 流式交互体验，AI 根本搞不定细节状态管理。前端正升级为体验架构师。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 细节攻坚',
+                x: 0.20, y: 0.56,
+                memento: { icon: '🎨', name: '像素对齐尺' },
+                scenario: '为了兼容某个老旧手机机型的底部弹窗键盘遮挡 Bug，你已经调了一上午，设计师又发来消息说圆角微调 2px，你会？',
+                choices: [
+                  { label: 'A. 先根治弹窗适配架构，再把圆角抽成统一设计变量', reply: '前辈赞叹：“架构思维拉满！以后设计再改样式，你改一行变量就能全站生效。”' },
+                  { label: 'B. 拉设计师一起看真机效果，用客观数据协商最优解', reply: '前辈点头：“好前端从来不是没感情的切图工具人，而是体验的共同守护者。”' }
+                ],
+                joy: '当用户自发留言说“你们这个网页用起来像原生 App 一样丝滑顺手”，对毫秒级细节的执念瞬间有了回响。'
+              },
+              {
+                period: '☀️ 下午 · AI 协作全栈',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🚀', name: '独立上线徽章' },
+                scenario: 'AI 10 秒就帮你生成了基础静态页面，但复杂的流式状态管理和后端接口联调依然需要你亲自操刀，你会？',
+                choices: [
+                  { label: 'A. 把重复 UI 交给 AI，专注打磨核心交互状态机与性能', reply: '前辈鼓掌：“这就是未来 5 年全栈/前端架构师的正确打开方式！”' },
+                  { label: 'B. 顺手用 Node/云函数把后端接口也一起写了，独立交付', reply: '前辈笑道：“一旦打通全栈闭环，你一个人就是一支产品小分队。”' }
+                ],
+                joy: '利用 AI 提效后，我一个人用周末就做出了自己的独立小工具并上线，收获了第一批陌生用户的真心赞美。'
+              },
+              {
+                period: '🌇 傍晚 · 开源微光',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🌟', name: '开源星标' },
+                scenario: '前端生态更新极快，社区又开始讨论下一代新框架，你会怎么面对技术迭代？',
+                choices: [
+                  { label: 'A. 夯实浏览器原理、图形学与网络协议，以不变应万变', reply: '前辈点头：“框架会过时，但底层渲染机制和审美直觉会陪你走很远。”' },
+                  { label: 'B. 挑一个最感兴趣的可视化方向（如 WebGL）深挖下去', reply: '前辈赞许：“差异化深耕是摆脱内卷的最好方式。”' }
+                ],
+                joy: '自己打磨的开源组件库被几十个团队接入，每天有成千上万的人在指尖滑动我写下的交互代码。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n5', name: '苏格 · 前端架构师', x: 0.34, y: 0.64, shirt: '#7392AC', hair: '#2C3E32',
+                tags: ['大厂体验技术', '7年架构经验'],
+                greeting: '嗨！很多人担心 AI 会取代前端，其实它取代的只是无聊的切图。想知道真实情况，尽管问我。',
+                quickAsks: ['现在学前端太晚了吗？', '非科班/双非怎么破局？', '加班强度真实情况？'],
+                kb: [
+                  { keys: ['晚', '取代', '前景', '5年'], answer: '只做普通后台表单确实很卷；但如果定位为“全栈产品工程师”或“复杂交互/可视化架构师”，前端依然是最容易出肉眼可见作品的绝佳底座。', ref: '《AI 写页面这么快，前端还会存在吗？》' },
+                  { keys: ['非科班', '双非', '破局', '作品'], answer: '前端是最看重在线作品集的岗位！把你的项目部署成可直接点击的链接放在简历最顶部，HR 和面试官点开试玩一分钟就知道你行不行。', ref: '《工业设计转前端的真实上岸复盘》' },
+                  { keys: ['加班', '作息', '累'], answer: '通常早十晚八，大促或发版前会忙几天，整体作息在研发岗里算比较友好，而且所见即所得的正反馈很解压。', ref: '《大厂体验技术团队的真实日常》' }
+                ]
+              },
+              {
+                id: 'n6', name: '老K · 独立全栈', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#4A3525',
+                tags: ['全栈工程师', '独立开发者'],
+                greeting: '你好！掌握前端再补一点后端与云部署，你就能自己做出完整产品。好奇独立开发或全栈路线的话，来聊聊吧！',
+                quickAsks: ['需要很高的美术功底吗？', '全栈需要学哪些东西？'],
+                kb: [
+                  { keys: ['美术', '设计', '审美', '画画'], answer: '完全不需要会手绘！核心是培养基础的排版对齐意识、克制的配色审美和对交互流畅度的敏感度。', ref: '《理工男如何提升前端审美？》' },
+                  { keys: ['全栈', '学什么', '路线'], answer: 'HTML/CSS/TypeScript 打底，掌握一个主流前端框架，再补齐基础 Node/Python 接口、数据库和云部署，就能独当一面。', ref: '《全栈工程师的最小可用技术栈》' }
+                ]
+              }
+            ],
+            summary: '全栈与前端架构师兼具理性工程与审美表达，是离用户最近的技术岗位，未来 5 年核心向复杂交互与独立全栈交付演进。',
+            threshold: '不强求名校硕博。本科学历只要具备扎实的 JS/TS 基础、肉眼可见的在线交互作品集与良好审美，即可多元切入。',
+            report: {
+              code: 'CRAFT-UI · 体验雕塑家',
+              outlookShort: '纯切图岗位收缩，未来 5 年机会集中在复杂图形/AI 交互引擎与全栈独立交付。',
+              majors: ['软件工程', '数字媒体技术', '计算机科学与技术'],
+              courses: [
+                { name: '《人机交互与界面设计》', why: 'AI 能生成代码，但无法替代你对“什么交互让人舒服”的细腻洞察。' },
+                { name: '《计算机图形学》', why: '切入 WebGL、3D 可视化与复杂画布引擎等高壁垒方向的核心门票。' },
+                { name: '《Web 全栈与网络协议》', why: '打破纯前端天花板，让你具备独立搭建前后端完整产品的能力。' }
+              ],
+              actions: [
+                '花 3 天学基础 HTML/CSS/JS，亲手做出一个属于自己的个人主页并部署上线',
+                '打开浏览器开发者工具，试着把你最常逛的一个网站改成你喜欢的治愈配色',
+                '在知乎搜索「前端架构师 成长路线」或「WebGL 可视化」，看看高阶前端都在做什么'
+              ],
+              wish: '屏幕背后的每一毫秒流畅，都是写给陌生用户的一封温柔情书。',
+              routes: [
+                { title: '科班直达', desc: '数媒/软工本科 + 深耕动效/可视化/设计系统 ➔ 大厂体验技术团队', src: '知乎 @苏格' },
+                { title: '跨考补齐学历', desc: '跨专业读软件工程专硕 ➔ 补齐计算机网络与后端全栈能力 ➔ 科技大厂全栈岗', src: '知乎 @老K' },
+                { title: '作品集突围', desc: '工业设计/非科班 + 极强审美与开源组件作品集 ➔ 靠在线 Demo 直接敲开面试大门', src: '知乎 @林溪' }
+              ],
+              notes: [
+                '“工业设计转前端，审美反而成了我在研发团队里最稀缺的杀手锏。” — @林溪',
+                '“把你的作品做成在线链接贴在简历最上方，HR 点开就知道你行不行。” — @苏格',
+                '“学会全栈后，我再也不焦虑裁员了，因为我随时能自己做产品卖给需要的人。” — @老K'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'semi',
+        name: '半导体与硬科技',
+        angle: 35,
+        keywords: ['半导体', '芯片', '硬科技', '硬件', '电子', 'ic', '微电子', '集成电路', '晶圆', '物理'],
+        occupations: [
+          {
+            id: 'digital-ic',
+            name: '数字 IC 设计工程师',
+            islandPos: { x: 0.24, y: 0.44 },
+            ruinStyle: 'tower',
+            shortIntro: '用硬件描述语言勾勒芯片的逻辑大脑，聚焦 AI 算力芯片与国产车规级芯片设计。',
+            trend5y: '未来 5 年 AI 推理芯片与国产车规芯片需求稳健，行业告别盲目扩张，高学历与抗周期“越老越吃香”属性突出。',
+            obs: '知乎微电子话题从业者普遍指出：芯片设计校招严格卡硕士学历与流片经验，但 35 岁后依然是企业核心骨干。',
+            conclusion: '这是一门前期培养周期长、后期护城河极深的硬核工业手艺。',
+            source: {
+              author: '沈舟 · 头部芯片公司数字前端专家（已认证）',
+              date: '2026-10-08',
+              title: '《2026年微电子/数字IC还值得读研冲吗？十年老兵聊聊真相》',
+              excerpt: '“芯片行业不像互联网吃青春饭，35 岁在 IC 圈才刚刚步入黄金期。但必须提醒高中生：数字 IC 设计几乎不招本科生，进这一行要做好读研 3 年的准备。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 时序攻坚',
+                x: 0.20, y: 0.56,
+                memento: { icon: '🔌', name: '完美时序图' },
+                scenario: '距离流片只剩两周，综合报告里突然冒出一排红色时序违例，一旦流片造出来就无法像软件那样打补丁，你会？',
+                choices: [
+                  { label: 'A. 拆分关键路径插入流水线寄存器，稳扎稳打重跑综合', reply: '前辈赞许：“极度严谨！芯片设计容错率极低，你的每一分细心都在帮公司省下几千万。”' },
+                  { label: 'B. 拉上后端物理设计同事一起看布局布线瓶颈', reply: '前辈点头：“前后端协同调优，是顶尖芯片设计师的必备大局观。”' }
+                ],
+                joy: '三个月后晶圆回片点亮成功（Bring-up），看到自己设计的芯片在主板上稳稳跑起来，全实验室欢呼雀跃。'
+              },
+              {
+                period: '☀️ 下午 · 极密工位',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🧊', name: '12寸晶圆片' },
+                scenario: '芯片公司保密极严，内网环境不能随便刷手机看外网，节奏安静又硬核，你会怎么适应？',
+                choices: [
+                  { label: 'A. 享受这种不被打扰的心流状态，沉下心打磨硬件架构', reply: '前辈微笑：“能耐得住寂寞的人，在半导体行业往往能走得最稳最远。”' },
+                  { label: 'B. 趁午休和资深老兵喝杯茶，讨教他们十年前的流片踩坑史', reply: '前辈感叹：“芯片是极度依赖经验传承的行业，多听老兵复盘少走三年弯路。”' }
+                ],
+                joy: '逛商场看到最新款国产新能源汽车和手机里，装着自己亲手参与设计的核心芯片，心底涌起巨大的工业自豪感。'
+              },
+              {
+                period: '🌇 傍晚 · 长期主义',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🏛️', name: '抗周期勋章' },
+                scenario: '看到互联网同学本科毕业就拿高薪，而自己还在读研啃 Verilog 和流片项目，偶尔会焦虑，你会？',
+                choices: [
+                  { label: 'A. 坚定长期主义：熬过前三年积累，35 岁后反而步入黄金期', reply: '前辈拍肩：“IC 圈越老越吃香，你的护城河会随着每一次成功流片越来越深。”' },
+                  { label: 'B. 顺手学点 AI 算力芯片架构，拥抱下一个十年增量', reply: '前辈鼓掌：“传统工业底蕴叠加上 AI 算力浪潮，未来 5 年极其稳健！”' }
+                ],
+                joy: '入行第八年，不用再焦虑年龄危机，沉下心打磨一门扎实工业手艺的踏实感，是任何风口都给不了的。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n7', name: '沈舟 · 数字前端专家', x: 0.34, y: 0.64, shirt: '#7392AC', hair: '#2C3E32',
+                tags: ['头部芯片厂', '10年老兵'],
+                greeting: '欢迎登岛！芯片行业门槛高但非常抗周期。关于读研要求、真实作息或物理基础，随时问我。',
+                quickAsks: ['本科能进数字IC吗？', '加班强度真实情况？', '物理不好能学吗？'],
+                kb: [
+                  { keys: ['本科', '学历', '读研', '硕士'], answer: '必须说实话：核心数字 IC 设计岗 90% 以上硬性要求微电子/电子信息类硕士学历。本科毕业想直接进核心设计组概率极低，一定要提前做好读研规划。', ref: '《2026年微电子/数字IC还值得读研冲吗？》' },
+                  { keys: ['加班', '作息', '累'], answer: '平时节奏比互联网规律得多（早九晚七左右），但每年流片（Tape-out）前那一个月会非常忙，流片结束后通常能调休喘口气。', ref: '《芯片大厂十年老兵的真实作息》' },
+                  { keys: ['物理', '难', '数学'], answer: '数字 IC 设计偏数字逻辑和计算机体系结构，对大学物理的依赖远小于模拟 IC 和半导体器件物理，别被“物理”二字吓退。', ref: '《数字 IC vs 模拟 IC 怎么选？》' }
+                ]
+              },
+              {
+                id: 'n8', name: '启明 · 车芯硕士', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#3B2F2F',
+                tags: ['车规级芯片', '入行4年'],
+                greeting: '嗨！我做国产车规芯片设计。如果你好奇新能源车里的芯片是怎么造出来的，欢迎来聊！',
+                quickAsks: ['5年后芯片行业还稳吗？', '本科阶段重点学什么？'],
+                kb: [
+                  { keys: ['5年', '稳', '前景', '趋势'], answer: '只要人类还需要更快的 AI 算力和更智能的新能源车，芯片设计就是长期刚需。虽然告别了前几年的泡沫高薪，但依然是极其体面稳健的硬科技赛道。', ref: '《国产车规芯片未来五年趋势观察》' },
+                  { keys: ['本科', '学什么', '准备'], answer: '把《数字电路》、《计算机组成原理》和 Verilog/FPGA 实验学透，大三争取进微电子相关实验室打基础。', ref: '《微电子本科保研与实习指南》' }
+                ]
+              }
+            ],
+            summary: '数字 IC 设计是现代科技皇冠上的明珠，容错率极低、学历门槛高，但换来极强的抗周期能力与长职业生命周期。',
+            threshold: '硬性学历门槛高：半导体核心芯片设计岗通常要求微电子/集成电路/电子信息类硕士及以上学历，本科直接就业概率极低。',
+            report: {
+              code: 'SILICON-01 · 硅片建筑师',
+              outlookShort: '未来 5 年 AI 推理芯片与车规芯片需求稳健，高门槛与强抗周期并存。',
+              majors: ['集成电路设计与集成系统', '微电子科学与工程', '电子信息工程'],
+              courses: [
+                { name: '《数字电路与逻辑设计》', why: '芯片设计第一块敲门砖，帮你建立“硬件并行思维”而非软件顺序思维。' },
+                { name: '《计算机组成原理》', why: '理解 CPU/NPU 流水线、缓存与总线架构，是进阶高薪芯片架构师的核心。' },
+                { name: '《Verilog HDL 与 FPGA 实验》', why: '一线数字前端工程师每天吃饭的家伙，决定你能不能写出可综合的硬件代码。' }
+              ],
+              actions: [
+                '去 B 站搜索「数字 IC 流片全流程」科普视频，15 分钟看懂一颗芯片是怎么诞生的',
+                '查询 2 所目标理工高校的「微电子/集成电路」硕士推免率与实验室研究方向',
+                '在知乎搜索「数字 IC 前端 vs 验证」，提前了解芯片行业内部细分岗位差异'
+              ],
+              wish: '在纳米级的硅片世界里，你的每一次严谨推演，都在推动人类算力的边界向前迈进。',
+              routes: [
+                { title: '科班直达', desc: '微电子/电子信息本科 + 保研/考研微电子硕士（跟导师做流片项目）➔ 芯片大厂', src: '知乎 @沈舟' },
+                { title: '跨考补齐学历', desc: '电子/通信类硕士先从需求量更大的数字 IC 验证切入 ➔ 积累 2–3 年后转设计或架构', src: '知乎 @启明' },
+                { title: '作品集突围', desc: '计算机体系结构背景 + 开源 RISC-V 处理器 FPGA 实战项目 ➔ 算力芯片架构组', src: '知乎 @阿远' }
+              ],
+              notes: [
+                '“选芯片一定要做好读研准备，本科阶段把数字电路和数电实验学扎实就赢了一半。” — @沈舟',
+                '“第一次看到自己写的 Verilog 代码在 FPGA 板子上点亮跑通，比打游戏通关还爽！” — @启明',
+                '“虽然平时保密严、节奏稳，但完全没有互联网那种朝不保夕的焦虑感。” — @阿远'
+              ]
+            }
+          },
+          {
+            id: 'ic-verify',
+            name: '芯片验证工程师',
+            islandPos: { x: 0.52, y: 0.62 },
+            ruinStyle: 'arch',
+            shortIntro: '芯片流片前的最后一道守门人，用自动化仿真环境给亿级晶体管芯片“找茬排雷”。',
+            trend5y: '芯片规模越庞大，验证工作量占比越高（常达 70%），未来 5 年招聘体量远大于纯设计岗，是进入芯片大厂性价比最高的入口。',
+            obs: '知乎芯片求职区数据表明：验证岗与设计岗的招聘人数比例常达 2:1 甚至 3:1，且对面向对象编程（SystemVerilog/UVM）友好。',
+            conclusion: '兼具软件工程思维与硬件背景，需求量大、起薪与设计岗持平，是跨入半导体行业的黄金跳板。',
+            source: {
+              author: '阿哲 · 某芯片独角兽验证团队负责人（已认证）',
+              date: '2026-09-29',
+              title: '《为什么很多芯片老兵建议应届生优先看 IC 验证岗？》',
+              excerpt: '“一颗大芯片设计只要 10 个人，验证往往需要 25 个人。验证不是点鼠标测软件，而是用 SystemVerilog 搭建极其庞大的自动化测试平台，技术含量极高且需求极稳。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 波形排雷',
+                x: 0.20, y: 0.56,
+                memento: { icon: '🔍', name: '波形放大镜' },
+                scenario: '跑了一夜的全芯片回归测试早上报了一个偶发死锁，面对成千上万行波形和日志，你会？',
+                choices: [
+                  { label: 'A. 顺着总线协议握手信号逐拍回溯，揪出隐藏死锁', reply: '前辈竖起大拇指：“你就是芯片界的福尔摩斯！流片前每抓一个致命 Bug 都是大功一件。”' },
+                  { label: 'B. 写个 Python 脚本自动过滤报错日志，快速锁定异常窗口', reply: '前辈大笑：“懂脚本自动化的验证工程师，效率直接翻倍！”' }
+                ],
+                joy: '在流片前最后一周揪出一个致命的并发死锁 Bug，直接帮公司挽回三千万流片损失，全组起立为你鼓掌！'
+              },
+              {
+                period: '☀️ 下午 · 覆盖率拉锯',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🛡️', name: '100%覆盖盾' },
+                scenario: '临近流片节点，功能覆盖率差最后 1% 死活凑不齐，设计同事觉得“极端情况不会发生”，你会？',
+                choices: [
+                  { label: 'A. 坚持构造极端测试激励验证到底，绝不留一丝隐患', reply: '前辈点头：“验证就是流片前的最后一道守门人，这份较真劲儿最值钱。”' },
+                  { label: 'B. 拉齐架构师共同评审该边界条件，确认是否纳入豁免', reply: '前辈赞许：“既严谨又懂抓重点，这是资深验证负责人的成熟度。”' }
+                ],
+                joy: '站在全局视角看懂整颗芯片所有模块的交互协议，那种掌控庞大数字世界的踏实感太棒了。'
+              },
+              {
+                period: '🌇 傍晚 · 自动化解放',
+                x: 0.76, y: 0.58,
+                memento: { icon: '⚙️', name: '回归脚本齿轮' },
+                scenario: '外行一听“验证”总以为是随便点鼠标的初级测试，亲戚问起你的工作，你会怎么笑着回应？',
+                choices: [
+                  { label: 'A. 淡定一笑：“我拿和设计一样的薪资，管着几百台仿真服务器。”', reply: '前辈乐了：“闷声发大财，懂行的人都知道验证含金量极高。”' },
+                  { label: 'B. 科普一下芯片验证的硬核门槛，顺便安利给学弟学妹', reply: '前辈赞叹：“确实，对电子/通信硕士来说，这是性价比最高的芯片入场券。”' }
+                ],
+                joy: '用 Python 搭好全自动回归平台后，下班看着服务器集群自动替自己跑测试，准点回家吃晚饭的快乐无与伦比。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n9', name: '阿哲 · 验证负责人', x: 0.34, y: 0.64, shirt: '#4E744B', hair: '#2C3E32',
+                tags: ['芯片独角兽', '验证TL'],
+                greeting: '你好！芯片验证招聘人数往往是设计岗的两倍多，薪资完全持平。有疑问尽管问我！',
+                quickAsks: ['验证比设计低人一等吗？', '非科班/通信能转吗？'],
+                kb: [
+                  { keys: ['低人一等', '区别', '薪资', '待遇'], answer: '完全不会！现代大芯片验证成本占总投入的 60%-70%，验证和设计薪资同级，而且能看懂整颗芯片全局协议，未来转架构非常顺。', ref: '《为什么建议应届生优先看 IC 验证岗？》' },
+                  { keys: ['非科班', '通信', '转', '电子', '门槛'], answer: '非常友好！电子信息、通信工程、自动化甚至计算机硕士，只要补齐数电基础和 SystemVerilog/UVM，半年就能上手拿到芯片大厂 Offer。', ref: '《通信硕士转 IC 验证上岸实录》' }
+                ]
+              },
+              {
+                id: 'n10', name: '小禾 · 验证工程师', x: 0.64, y: 0.64, shirt: '#C99348', hair: '#3B2F2F',
+                tags: ['通信转验证', '入行3年'],
+                greeting: '嗨！我原本是通信工程硕士，不想卷运营商就转了芯片验证，秋招拿了 4 个大厂 Offer！',
+                quickAsks: ['需要学哪些编程语言？', '加班强度真实情况？'],
+                kb: [
+                  { keys: ['语言', '编程', '学什么'], answer: '核心是 SystemVerilog 和 UVM 验证方法学（很像 C++ 面向对象），再掌握 Linux 和 Python 写自动化脚本，工作效率会极高。', ref: '《IC 验证新手 6 个月学习清单》' },
+                  { keys: ['加班', '作息', '累'], answer: '平时早九点半晚七点半，流片前几周会冲刺一下，平时有大量时间在等服务器跑仿真，整体节奏可控。', ref: '《芯片验证女生的真实工作日常》' }
+                ]
+              }
+            ],
+            summary: '芯片验证工程师用软件自动化思维守护亿级晶体管的正确性，是半导体行业招聘体量最大、性价比极高的黄金入口。',
+            threshold: '通常要求电子信息、通信、微电子、自动化或计算机类硕士学历；部分大厂对具备扎实 FPGA/UVM 实战项目的优秀本科生开放。',
+            report: {
+              code: 'DV-GUARD · 硅片福尔摩斯',
+              outlookShort: '芯片复杂度提升带动验证占比走高，未来 5 年招聘需求稳健且体量大。',
+              majors: ['电子信息工程', '通信工程', '微电子科学与工程 / 计算机'],
+              courses: [
+                { name: '《数字逻辑与 Verilog》', why: '看懂设计同事写的硬件代码与波形图，是开展芯片验证的前提。' },
+                { name: '《面向对象程序设计 (C++)》', why: '芯片验证核心语言 SystemVerilog/UVM 高度依赖面向对象编程思想。' },
+                { name: '《脚本编程 (Python/Linux)》', why: '芯片验证每天在 Linux 服务器跑海量自动化回归，懂脚本效率翻倍。' }
+              ],
+              actions: [
+                '在知乎搜索「数字 IC 验证 UVM 是什么」，10 分钟打破“验证=普通测试”的误解',
+                '测试自己对逻辑找茬与编程调试的耐心程度',
+                '查阅目标高校电子/通信学院研究生就业去向，看 IC 验证的占比'
+              ],
+              wish: '你是流片前的最后一道防线，每一个被你揪出的微小瑕疵，都在守护千万设备的平稳运转。',
+              routes: [
+                { title: '科班直达', desc: '微电子本硕直接主攻全芯片 SoC 验证 ➔ 3 年后成长为资深验证架构师', src: '知乎 @阿哲' },
+                { title: '跨考补齐学历', desc: '电子/通信本科 ➔ 读研自学 SystemVerilog/UVM 并做仿真项目 ➔ 芯片大厂验证岗', src: '知乎 @小禾' },
+                { title: '作品集突围', desc: '计算机背景补齐数电基础 + 开源验证平台实战项目 ➔ 形式验证与自动化工具组', src: '知乎 @老周' }
+              ],
+              notes: [
+                '“通信硕士不想卷运营商，研二转 IC 验证，秋招拿了 4 个芯片大厂 Offer！” — @小禾',
+                '“验证绝不是打杂，能把一颗复杂 SoC 芯片验明白的人，在业内极其抢手。” — @阿哲',
+                '“学好 Linux 和 Python，能让你在验证岗位上少加一半的班。” — @老周'
+              ]
+            }
+          },
+          {
+            id: 'pie',
+            name: '工艺整合工程师',
+            islandPos: { x: 0.76, y: 0.36 },
+            ruinStyle: 'citadel',
+            shortIntro: '晶圆厂里把控芯片制造良率的大管家，统筹光刻、刻蚀等数百道工序解决产线异常。',
+            trend5y: '未来 5 年国产晶圆制造与先进封装进入攻坚期，头部 Fab 厂对既懂器件物理又懂产线数据分析的 PIE 人才需求长期刚性。',
+            obs: '知乎半导体制造话题反馈：随着国内 12 寸晶圆厂扩产，材料、物理、化学背景同学通过 PIE 实现高薪体面就业的案例大幅增加。',
+            conclusion: '国产替代的核心刚需制造岗，稳定度高，是传统理科/材料同学转向硬科技的绝佳出口。',
+            source: {
+              author: '老赵 · 12寸晶圆厂高级 PIE 经理（已认证）',
+              date: '2026-09-14',
+              title: '《进晶圆厂做工艺整合（PIE）是什么真实体验？》',
+              excerpt: '“PIE 就像是晶圆厂里的大管家，要统筹光刻、刻蚀、薄膜等所有模块把良率拉上去。优点是极其稳健、国产替代刚需；缺点是偶尔要穿无尘服进 Fab 且沟通扯皮多。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 良率侦探',
+                x: 0.20, y: 0.56,
+                memento: { icon: '🔬', name: '电镜切片' },
+                scenario: '早上打开良率报表，发现某批次 12 寸晶圆良率突然掉了 2%，光刻和刻蚀部门都说自己没问题，你会？',
+                choices: [
+                  { label: 'A. 调取电镜切片图和在线量测曲线，用硬数据精准归因', reply: '前辈赞许：“在晶圆厂里，数据就是唯一的话语权！谁能拿出硬证据，谁就能一锤定音。”' },
+                  { label: 'B. 穿无尘服进洁净室现场核对机台参数，排查隐蔽漂移', reply: '前辈点头：“深入产线一线找真相，是优秀 PIE 的核心素养。”' }
+                ],
+                joy: '顺着电镜照片和数据曲线，把核心芯片良率从 78% 拉升到 95%，直接帮工厂多赚几千万！'
+              },
+              {
+                period: '☀️ 下午 · 洁净室巡检',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🧤', name: '无尘服徽章' },
+                scenario: '穿全封闭无尘服进洁净室巡检，连喝水都不方便，但看着全自动天车在头顶飞速运送晶圆，你的感受是？',
+                choices: [
+                  { label: 'A. 震撼！亲眼见证现代工业制造最精密的塔尖', reply: '前辈微笑：“很多人第一次进 12 寸 Fab 都会被这种硬核科幻感打动。”' },
+                  { label: 'B. 顺手记录优化点，回去用 Python 写脚本减少重复报表', reply: '前辈鼓掌：“懂数据分析的 PIE 在厂里简直是降维打击！”' }
+                ],
+                joy: '亲手捧起闪闪发光的 12 寸晶圆片，真切感受到自己正参与大国重器的国产制造攻坚。'
+              },
+              {
+                period: '🌇 傍晚 · 稳健生活',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🏠', name: '安居钥匙' },
+                scenario: '晶圆厂多在高新园区，下班没有市中心那么喧嚣，但大厂住房补贴友好、工作极稳，你会？',
+                choices: [
+                  { label: 'A. 享受规律安稳的节奏，把省下的精力留给家人和爱好', reply: '前辈点头：“对很多材料、物理出身的同学来说，这是一条高薪又体面的安稳之路。”' },
+                  { label: 'B. 持续积累先进封装与工艺经验，未来进设备原厂更吃香', reply: '前辈赞许：“干满五年，去国际设备原厂或升管理层都非常丝滑。”' }
+                ],
+                joy: '材料专业差点被劝退，转入半导体工艺后不仅薪资翻倍，还拥有了不焦虑裁员的踏实生活。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n11', name: '老赵 · PIE经理', x: 0.34, y: 0.64, shirt: '#7392AC', hair: '#2C3E32',
+                tags: ['12寸晶圆厂', '工艺整合'],
+                greeting: '你好！PIE 统筹晶圆厂数百道工序，是材料、物理、微电子同学非常稳健的硬科技出口。',
+                quickAsks: ['进晶圆厂有健康风险吗？', '加班强度真实情况？'],
+                kb: [
+                  { keys: ['健康', '安全', '毒', '辐射', '风险'], answer: '现代 12 寸晶圆厂高度自动化，化学品均有严格密闭防护与实时监测，安全性极高。主要不适感其实只是穿无尘服稍微闷热和走动较多。', ref: '《晶圆厂洁净室安全真相科普》' },
+                  { keys: ['加班', '作息', '倒班'], answer: 'PIE 属于长白班工程岗，不需要像产线操作员那样黑白倒班；平时早九晚七，遇到重大良率异常时周末可能需要远程连线支持。', ref: '《12寸晶圆厂 PIE 真实体验》' }
+                ]
+              },
+              {
+                id: 'n12', name: '小陈 · 材料转行硕士', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#4A3525',
+                tags: ['材料转半导体', '先进封装'],
+                greeting: '嗨！我本科是传统材料专业，读研转向半导体工艺后顺利进了头部晶圆厂，欢迎来聊转行经验！',
+                quickAsks: ['普通一本材料有机会吗？', '大学要重点学什么？'],
+                kb: [
+                  { keys: ['普通', '一本', '材料', '机会', '双非'], answer: '有很大机会！国内晶圆厂扩产需求大，考研进入微电子或材料强校实验室后，进头部 Fab 厂的成功率非常高。', ref: '《传统材料专业逆袭进半导体大厂》' },
+                  { keys: ['学什么', '课', '基础'], answer: '《半导体物理与器件》、《集成电路制造工艺》和统计学（SPC），再会一点 Python 处理良率数据就无敌了。', ref: '《PIE 岗核心课程与技能树》' }
+                ]
+              }
+            ],
+            summary: 'PIE 是晶圆厂里把控芯片制造良率的“侦探与大管家”，非常适合材料、物理、微电子背景且细心务实的同学。',
+            threshold: '头部晶圆厂核心 PIE 岗普遍偏好微电子、材料、物理、化学类硕士学历；部分产线单一模块工程师接受优秀本科生。',
+            report: {
+              code: 'FAB-PRO · 良率侦探',
+              outlookShort: '未来 5 年国产晶圆制造与先进封装持续攻坚，人才需求稳健刚性。',
+              majors: ['微电子科学与工程', '材料科学与工程', '应用物理学'],
+              courses: [
+                { name: '《半导体物理与器件》', why: '理解晶体管为何失效、漏电的底层原理，查良率异常全靠它做理论归因。' },
+                { name: '《集成电路制造工艺》', why: '熟悉光刻、刻蚀、离子注入等核心流程，是和各模块部门沟通的共同语言。' },
+                { name: '《概率论与工程统计》', why: '晶圆厂每天产生海量检测数据，懂统计过程控制（SPC）才能快速定位真凶。' }
+              ],
+              actions: [
+                '去 B 站观看一部 12 寸晶圆厂洁净室实拍纪录片，直观感受真实工作环境',
+                '查一下国内主要半导体制造基地的城市分布（上海、北京、武汉、合肥、深圳等）',
+                '在知乎搜索「晶圆厂 PIE 真实体验」，了解不同制造大厂的作息与待遇'
+              ],
+              wish: '大国重器的每一次突破，都藏在洁净室里那 0.1% 的良率执着之中。',
+              routes: [
+                { title: '科班直达', desc: '微电子本科进入晶圆厂先做单一模块（如刻蚀）➔ 2 年后内部转岗 PIE', src: '知乎 @老赵' },
+                { title: '跨考补齐学历', desc: '物理/材料本科 ➔ 读研聚焦半导体器件或薄膜工艺 ➔ 头部晶圆厂 PIE', src: '知乎 @小陈' },
+                { title: '作品集突围', desc: '半导体工艺背景 + 辅修 Python 数据分析 ➔ 稀缺的智能制造与良率分析专家', src: '知乎 @周敏' }
+              ],
+              notes: [
+                '“本科材料差点劝退，读研转向半导体封装工艺，毕业薪资直接翻了一倍。” — @小陈',
+                '“PIE 非常锻炼全局视野和沟通能力，干满五年去设备原厂或做管理都很顺。” — @老赵',
+                '“学会用 Python 自动处理良率报表后，我成了全组下班最早的人。” — @周敏'
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'finance',
+        name: '金融与泛商科',
+        angle: 112,
+        keywords: ['金融', '商科', '研究', '行研', '商业化', '产品', '量化', '经济', '管理', '经管', '搞钱', '投资'],
+        occupations: [
+          {
+            id: 'industry-res',
+            name: '行业研究员',
+            islandPos: { x: 0.24, y: 0.44 },
+            ruinStyle: 'tower',
+            shortIntro: '深入产业链一线调研、拆解财报与商业模式，用严谨逻辑判断一家公司未来几年的真实价值。',
+            trend5y: '未来 5 年传统搬运数据的基础行研将被 AI 压缩，但能深入产业链草根调研、具备硬科技或出海产业洞察的深度研究员依然稀缺。',
+            obs: '知乎二级市场与买方行研讨论指出：AI 几秒钟就能写完基础财报摘要，但无法替你去工厂看产线开工率、听懂专家访谈里的潜台词。',
+            conclusion: '行研正在从“案头写报告”全面转向“产业一线深挖 + 独立逻辑判断”。',
+            source: {
+              author: '顾言 · 公募基金科技组高级行业研究员（已认证）',
+              date: '2026-10-12',
+              title: '《AI 都能写研报了，2026年行业研究员还有前途吗？》',
+              excerpt: '“AI 把我们从枯燥的整理财报和画图里解放了出来。真正拉开差距的，是你敢不敢在市场一片悲观时，靠自己跑完十家上下游供应商得出独立的反共识判断。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 财报深挖',
+                x: 0.20, y: 0.56,
+                memento: { icon: '📊', name: '草根调研笔记' },
+                scenario: 'AI 已经 10 秒帮你总结完了某科技公司的季度财报，但你发现应收账款增速异常，你会？',
+                choices: [
+                  { label: 'A. 顺藤摸瓜查财报附注，再约一位下游经销商做草根访谈', reply: '前辈竖起大拇指：“AI 只能读字面，真正值钱的洞察永远藏在附注细节和一线草根调研里！”' },
+                  { label: 'B. 横向对比三家竞争对手的同期数据，验证是行业共性还是个案', reply: '前辈点头：“交叉验证是行研的立身之本，绝不轻易下单一结论。”' }
+                ],
+                joy: '提前半年通过一线产业链调研发现拐点，自己重仓推荐的标的业绩兑现那天，觉得所有深度思考都闪闪发光。'
+              },
+              {
+                period: '☀️ 下午 · 路演交锋',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🎙️', name: '逻辑麦克风' },
+                scenario: '投研例会上，基金经理对你的核心假设提出尖锐质疑，全场安静下来看着你，你会？',
+                choices: [
+                  { label: 'A. 不急着辩解，坦诚承认未覆盖的盲区并给出补充验证计划', reply: '前辈赞许：“二级市场最忌讳嘴硬！敢于直面逻辑漏洞的研究员，反而最受信任。”' },
+                  { label: 'B. 冷静调出一线调研纪要和财务测算模型，逐条回应核心前提', reply: '前辈鼓掌：“底气来自扎实的案头与调研功底，这一仗打得漂亮！”' }
+                ],
+                joy: '和一群极其聪明、逻辑严密的伙伴每天复盘真实商业世界的运转规律，认知升级速度远超同龄人。'
+              },
+              {
+                period: '🌇 傍晚 · 视野微光',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🔭', name: '产业望远镜' },
+                scenario: '出差跑完两家新能源工厂回到酒店，虽然脚酸，但亲眼看到真实生产线运转，你的感受是？',
+                choices: [
+                  { label: 'A. 趁热写下调研纪要，把抽象的 K 线和真实的实体经济连起来', reply: '前辈感叹：“这就是行研最迷人的地方——用双脚丈量真实产业的脉搏。”' },
+                  { label: 'B. 给自己点顿好吃的，复盘今天学到的一个商业底层规律', reply: '前辈微笑：“行研是终身复利的职业，今天看懂的商业逻辑，十年后依然受用。”' }
+                ],
+                joy: '当你站在高处看懂一整条产业链从上游原料到终端消费的兴衰起伏，世界在你眼里变得前所未有的清晰。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n13', name: '顾言 · 买方研究员', x: 0.34, y: 0.64, shirt: '#7392AC', hair: '#2C3E32',
+                tags: ['公募基金', '科技组行研'],
+                greeting: '你好！行业研究是看懂真实商业世界最快的方式。关于复合背景优势或真实门槛，随时问我。',
+                quickAsks: ['理工科转行研有优势吗？', '加班强度真实情况？'],
+                kb: [
+                  { keys: ['理工', '转', '背景', '复合', '优势'], answer: '优势巨大！现在买方看硬科技、医药、新能源，非常偏爱“本科理工科 + 硕士金融/经管”的复合背景，因为你能真正看懂技术壁垒。', ref: '《为什么买方越来越爱招理工+经管复合背景？》' },
+                  { keys: ['加班', '作息', '出差'], answer: '卖方行研出差和路演非常密集；买方（公募/私募）作息相对规律，但脑力消耗大，需要持续保持阅读和深度思考。', ref: '《公募科技组研究员的真实一周》' }
+                ]
+              },
+              {
+                id: 'n14', name: '清浅 · 消费行研', x: 0.64, y: 0.64, shirt: '#C99348', hair: '#3B2F2F',
+                tags: ['头部券商', '消费产业研究'],
+                greeting: '嗨！我平时看新消费和出海品牌，经常逛商场做草根调研。想知道商科怎么入门行研，来聊聊吧！',
+                quickAsks: ['本科毕业能进头部行研吗？', '大学阶段怎么练行研能力？'],
+                kb: [
+                  { keys: ['本科', '学历', '硕士', '门槛'], answer: '头部券商和公募核心行研岗普遍要求名校硕士学历；但本科期间就可以先通过卖方行研实习积累深度报告作品，非常加分。', ref: '《经管生如何拿到第一份核心行研实习？》' },
+                  { keys: ['练', '准备', '能力', '大学'], answer: '挑一家你最喜欢的上市公司，下载它近三年年报，试着用自己的话写一篇 3000 字的商业模式拆解，这是最好的练手方式。', ref: '《大学生零基础写第一份行研报告指南》' }
+                ]
+              }
+            ],
+            summary: '行业研究员用深度调研与财务逻辑透视商业本质，认知成长极快，未来 5 年更看重“产业一线洞察”与“理工+商科复合背景”。',
+            threshold: '头部券商与买方公募/私募核心行研岗普遍要求名校硕士学历及高含金量行研实习；具备“理工本科+金融硕士”复合背景极具竞争力。',
+            report: {
+              code: 'INSIGHT-X · 商业透视者',
+              outlookShort: '未来 5 年基础数据整理被 AI 接管，深度产业调研与独立逻辑判断愈发稀缺。',
+              majors: ['金融学 / 经济学', '财务管理 / 会计学', '理工科本科 + 金融硕士（复合路线）'],
+              courses: [
+                { name: '《财务报表分析与会计学》', why: '行研的通用语言，帮你一眼识别企业真实盈利质量与潜在财务雷区。' },
+                { name: '《公司金融与估值建模》', why: '学会给一家企业的未来现金流定价，把定性逻辑转化为严谨的定量判断。' },
+                { name: '《产业经济学》', why: '理解供需周期、行业格局与护城河演进，看透企业兴衰的底层规律。' }
+              ],
+              actions: [
+                '挑一家你平时爱买产品的上市公司，下载它的最新年报读完“管理层讨论与分析”章节',
+                '去知乎关注 2 位认证买方/卖方研究员，学习他们拆解商业问题的逻辑框架',
+                '尝试写一篇 1000 字的小报告，分析你家附近最火的一家奶茶店是怎么赚钱的'
+              ],
+              wish: '愿你拥有穿透喧嚣噪音的冷静双眼，在瞬息万变的商业海洋里看清真正的价值。',
+              routes: [
+                { title: '科班直达', desc: '名校经管/会计本硕 + 2-3 段头部券商/买方行研实习 ➔ 核心投研岗', src: '知乎 @清浅' },
+                { title: '跨考补齐学历', desc: '电子/生物/计算机本科 ➔ 跨考名校金融专硕 ➔ 极受买方欢迎的硬科技复合研究员', src: '知乎 @顾言' },
+                { title: '作品集突围', desc: '持续在知乎/雪球输出高质量深度公司拆解报告 ➔ 凭借独立作品直接获得私募内推', src: '知乎 @阿明' }
+              ],
+              notes: [
+                '“本科电子信息，硕士读了金融，去买方看半导体行业时面试官直接拍板录用！” — @顾言',
+                '“别怕写不好，先亲手拆解一家你熟悉的公司，写完第一篇你就入门了。” — @清浅',
+                '“行研最棒的副产品，是你这辈子再也不会轻易被商业骗局和消费主义割韭菜。” — @阿明'
+              ]
+            }
+          },
+          {
+            id: 'monetization',
+            name: '商业化产品经理',
+            islandPos: { x: 0.52, y: 0.62 },
+            ruinStyle: 'arch',
+            shortIntro: '离“公司怎么赚钱”最近的产品角色，设计会员体系、广告变现与 AI 订阅定价机制。',
+            trend5y: '未来 5 年存量竞争加剧，AI 工具与出海软件都在拼命寻找健康盈利模式，懂用户体验又懂算账的商业化产品经理极度紧缺。',
+            obs: '知乎产品经理话题近两年共识：单纯画交互原型的功能 PM 岗位收缩，直接背营收 KPI、懂定价与转化漏斗的商业化 PM 话语权大增。',
+            conclusion: '这是一份在“用户体验”与“商业营收”之间走钢丝的实战岗位，成长极快、离核心决策层极近。',
+            source: {
+              author: '周越 · 某出海 AI 工具商业化负责人（已认证）',
+              date: '2026-10-11',
+              title: '《为什么说商业化产品经理是未来 5 年最抗裁员的 PM 方向？》',
+              excerpt: '“大环境越理性，能直接帮公司把流量变成真金白银的人就越值钱。我们每天研究用户为什么愿意掏 19 块钱买会员，既要懂人性心理，又要会算 ROI 账本。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 体验与变现',
+                x: 0.20, y: 0.56,
+                memento: { icon: '⚖️', name: '价值天平' },
+                scenario: '季度营收还差 8%，运营提议把开屏广告时间再延长两秒，但社区老用户已经开始吐槽体验，你会？',
+                choices: [
+                  { label: 'A. 拒绝粗暴加广告，设计高价值的会员专属功能引导付费', reply: '前辈鼓掌：“高级！好的商业化不是竭泽而渔，而是让用户心甘情愿为好价值买单。”' },
+                  { label: 'B. 先做 5% 小流量 AB 实验，用留存和营收双指标客观拍板', reply: '前辈点头：“用数据说话，不靠拍脑袋博弈，这正是大厂商业化 PM 的专业底色。”' }
+                ],
+                joy: '自己重新设计的 AI 订阅阶梯定价上线首月营收涨了 35%，同时用户满意度反而提升了，双赢的感觉太爽了！'
+              },
+              {
+                period: '☀️ 下午 · 漏斗拆解',
+                x: 0.48, y: 0.48,
+                memento: { icon: '💎', name: '转化漏斗晶' },
+                scenario: '下午拉数据发现付费页点击率很高，但最后一步支付流失了 40%，你会先从哪查起？',
+                choices: [
+                  { label: 'A. 亲自走一遍全流程支付，排查是不是价格锚点或支付步骤太繁琐', reply: '前辈赞叹：“永远自己当第一号用户！很多转化瓶颈，亲手点一遍就能发现。”' },
+                  { label: 'B. 访谈 5 位放弃支付的用户，听听他们犹豫的那一秒在想什么', reply: '前辈微笑：“懂商业更懂具体的人，是顶级产品经理的秘密武器。”' }
+                ],
+                joy: '发现一个被忽略的支付引导文案问题，改完两行字后日流水直接多出几十万，四两拨千斤的成就感无可替代。'
+              },
+              {
+                period: '🌇 傍晚 · 老板思维',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🪙', name: '健康ROI金币' },
+                scenario: '背着营收指标虽然有压力，但你发现自己越来越懂流量、成本和定价，像在经营一家微型公司，你会？',
+                choices: [
+                  { label: 'A. 复盘本季度的获客与留存账本，沉淀自己的商业模型', reply: '前辈点头：“练就老板思维后，以后不管升总监还是自己创业都极其丝滑。”' },
+                  { label: 'B. 看看海外优秀 SaaS 的定价页，给下个版本找新灵感', reply: '前辈赞许：“出海软件商业化是未来 5 年的超级蓝海！”' }
+                ],
+                joy: '亲手让一款差点因为烧钱关停的好产品实现正向盈利，团队每个人都保住了饭碗，那种踏实感太珍贵了。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n15', name: '周越 · 商业化负责人', x: 0.34, y: 0.64, shirt: '#C99348', hair: '#2C3E32',
+                tags: ['出海AI工具', '商业化TL'],
+                greeting: '嗨！离钱越近的岗位，话语权和抗风险能力越强。想知道商业化 PM 怎么入门，直接问我！',
+                quickAsks: ['需要懂写代码吗？', '非科班/双非怎么破局？'],
+                kb: [
+                  { keys: ['代码', '编程', '技术'], answer: '不需要会写生产代码，但要懂基础的转化漏斗、AB 实验归因和订单状态逻辑，能顺畅和研发、数据同事对齐需求即可。', ref: '《商业化产品经理核心能力地图》' },
+                  { keys: ['非科班', '双非', '破局', '门槛', '文科'], answer: '这行对专业极其包容！经管、心理、传播甚至文科生都大有可为。把你对两款软件会员定价的深度拆解写成作品发给面试官，非常加分。', ref: '《文科生如何拿下大厂商业化 PM Offer》' }
+                ]
+              },
+              {
+                id: 'n16', name: '温宁 · 心理学转PM', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#3B2F2F',
+                tags: ['应用心理学本科', '大厂商业化'],
+                greeting: '你好呀！我本科是应用心理学，没想到消费心理和行为经济学在设计会员权益时成了大杀器！',
+                quickAsks: ['加班强度真实情况？', '5年后最怕什么？'],
+                kb: [
+                  { keys: ['加班', '作息', '压力'], answer: '常规早十晚八，季度末冲刺营收目标时会比较紧张。比起熬夜，更大的挑战是和业务、研发多方博弈的情绪消耗。', ref: '《商业化产品经理的真实喜与忧》' },
+                  { keys: ['5年', '怕', '趋势'], answer: '最怕只懂套路不懂产品本身。未来 5 年用户越来越理性，只有真正能帮用户创造价值的产品经理，才能把商业化做长久。', ref: '《存量时代的健康商业化思考》' }
+                ]
+              }
+            ],
+            summary: '商业化产品经理是让好产品活下去的造血引擎，极度锻炼商业嗅觉、人性洞察与抗压能力，且对专业背景极其包容。',
+            threshold: '不限单一专业、不强制要求硕士！本科学历只要具备极强的商业拆解能力、2 段互联网产品/增长实习经历即可切入。',
+            report: {
+              code: 'REV-PM · 价值操盘手',
+              outlookShort: '未来 5 年存量竞争与 AI 出海浪潮下，能直接创造健康营收的商业化 PM 极度紧缺。',
+              majors: ['市场营销 / 工商管理', '信息管理与信息系统', '应用心理学 / 经济学'],
+              courses: [
+                { name: '《行为经济学与消费心理学》', why: '理解锚定效应、免费试用与付费转化心理，设计出让用户心甘情愿买单的方案。' },
+                { name: '《财务管理与商业模式》', why: '学会算清获客成本（CAC）与生命周期价值（LTV），用老板的账本思考问题。' },
+                { name: '《互联网产品设计与数据分析》', why: '能自己画清晰原型、看懂转化漏斗，顺畅对接研发与数据团队。' }
+              ],
+              actions: [
+                '对比 2 款你买过会员的软件（如音乐/视频/AI工具），拆解它的定价页是如何说服你付费的',
+                '读一本经典的《影响力》或《行为经济学》入门书，建立对消费决策的底层直觉',
+                '在知乎搜索「商业化产品经理 面试题」，看看一线大厂如何考察商业嗅觉'
+              ],
+              wish: '好的商业化不是收割，而是让真正有价值的产品拥有持续生长下去的底气。',
+              routes: [
+                { title: '科班直达', desc: '经管/心理/信管本科 + 2 段大厂增长或商业化实习 + 独立产品拆解作品集', src: '知乎 @温宁' },
+                { title: '跨考补齐学历', desc: '跨专业读商科/信息管理硕士 + 海外 SaaS 订阅模式研究 ➔ 出海科技公司核心商业化', src: '知乎 @周越' },
+                { title: '作品集突围', desc: '先做增长运营摸透变现漏斗 + 在知乎发布深度产品拆解文章 ➔ 内部转岗或直接内推', src: '知乎 @小北' }
+              ],
+              notes: [
+                '“应用心理学本科转商业化 PM，面试官对我的消费行为分析框架赞不绝口。” — @温宁',
+                '“记住：离钱越近的岗位，越容易拿到话语权，也越锻炼你的全局商业思维。” — @周越',
+                '“大三把微信读书和 Spotify 的会员体系写成拆解文章发知乎，直接引来了内推！” — @小北'
+              ]
+            }
+          },
+          {
+            id: 'quant-data',
+            name: '量化数据分析师',
+            islandPos: { x: 0.76, y: 0.36 },
+            ruinStyle: 'citadel',
+            shortIntro: '披着金融外衣的应用数学与机器学习赛道，用代码和统计规律在海量数据中挖掘稳健信号。',
+            trend5y: '未来 5 年全面向机器学习与高频算力演进，属于顶尖数理+编程复合人才的竞技场，高薪但策略迭代压力极大。',
+            obs: '知乎量化话题下从业者指出：团队 90% 同事来自数学、统计、物理与计算机背景，纯传统金融背景几乎无法切入核心策略组。',
+            conclusion: '这是一场纯粹的数理与代码智力竞赛，适合真正热爱数学建模而非仅被高薪吸引的极客。',
+            source: {
+              author: '言午 · 百亿量化私募策略研究员（已认证）',
+              date: '2026-10-03',
+              title: '《量化数据分析师的真实日常：数学与代码的极限博弈》',
+              excerpt: '“别以为量化是传统金融岗，其实我们 90% 的同事都是数学、统计、物理和计算机出身。没有酒桌应酬，每天就是写 Python/C++ 跑海量数据回测，在噪音里寻找统计规律。”'
+            },
+            quests: [
+              {
+                period: '🌅 上午 · 因子回测',
+                x: 0.20, y: 0.56,
+                memento: { icon: '📈', name: '夏普曲线图' },
+                scenario: '熬了一周挖出来的量价因子，历史回测曲线漂亮得像艺术品，一上样本外模拟却突然失效，你会？',
+                choices: [
+                  { label: 'A. 检查是不是过拟合或引入了未来函数，果断推翻重来', reply: '前辈点头：“量化最怕自欺欺人！能冷静承认模型过拟合，是成熟研究员的第一课。”' },
+                  { label: 'B. 分析失效时的市场风格切换，尝试加入风控中性化约束', reply: '前辈赞许：“懂风险控制比会挖高收益因子更难得！”' }
+                ],
+                joy: '当自己独立研发的策略在真实市场平稳跑出超额收益，那种用理性数学驯服混沌的快感无可比拟。'
+              },
+              {
+                period: '☀️ 下午 · 纯粹氛围',
+                x: 0.48, y: 0.48,
+                memento: { icon: '🧮', name: '极客咖啡杯' },
+                scenario: '办公室安静得像大学科研实验室，大家穿着卫衣讨论随机过程和机器学习特征，完全没有职场酒桌文化，你会？',
+                choices: [
+                  { label: 'A. 太舒服了！纯粹靠实力和数学逻辑说话的环境简直是天堂', reply: '前辈笑道：“很多社恐理工极客就是冲着这份纯粹来的。”' },
+                  { label: 'B. 找旁边 C++ 大神请教一下向量化加速技巧，把回测速度提 5 倍', reply: '前辈赞叹：“在量化圈，算法直觉和工程效率缺一不可。”' }
+                ],
+                joy: '不需要复杂的人情站队，每一份努力都直接体现在清晰的回测曲线上，纯粹又痛快。'
+              },
+              {
+                period: '🌇 傍晚 · 跨界底气',
+                x: 0.76, y: 0.58,
+                memento: { icon: '🧭', name: '贝叶斯罗盘' },
+                scenario: '策略绩效排名压力不小，下班时思考自己未来 5 年的退路与成长，你发现？',
+                choices: [
+                  { label: 'A. 这套数理统计+机器学习底座，转去科技大厂做算法也无缝衔接', reply: '前辈点头：“硬核底层能力永远自带退路，进可量化、退可 AI 算法。”' },
+                  { label: 'B. 保持运动和规律睡眠，把大脑状态当成最重要的生产工具来养护', reply: '前辈赞许：“顶级智力博弈拼到最后，拼的都是长期续航力。”' }
+                ],
+                joy: '站在数学、计算机与真实金融市场的交汇点，每一天都在解这个世界上最复杂的动态谜题。'
+              }
+            ],
+            npcs: [
+              {
+                id: 'n17', name: '言午 · 量化研究员', x: 0.34, y: 0.64, shirt: '#5E6B8A', hair: '#2C3E32',
+                tags: ['百亿量化私募', '数学背景'],
+                greeting: '你好！量化本质上是应用数学和机器学习的竞技场。想了解专业选择或门槛，直接问我。',
+                quickAsks: ['金融工程能做量化吗？', '本科毕业能进吗？'],
+                kb: [
+                  { keys: ['金融工程', '专业', '金融', '学什么'], answer: '国内部分金融工程课程偏文科金融，数学和编程深度不够。想做量化，强烈建议本科直接选数学、统计学、物理或计算机，再补一点金融常识。', ref: '《想做量化，本科千万别只学传统金融》' },
+                  { keys: ['本科', '学历', '硕士', '门槛'], answer: '头部量化有招收极少数顶尖名校或学科竞赛金牌本科生的先例，但对绝大多数同学来说，名校理工科硕士或博士是更稳妥的入场券。', ref: '《量化私募校招简历筛选真相》' }
+                ]
+              },
+              {
+                id: 'n18', name: '方舟 · 量化开发QD', x: 0.64, y: 0.64, shirt: '#4E744B', hair: '#4A3525',
+                tags: ['ACM竞赛背景', 'C++/Python'],
+                greeting: '嗨！我负责搭建极速回测与交易系统。如果你编程很强又对量化好奇，欢迎来聊！',
+                quickAsks: ['加班强度真实情况？', '5年后最怕什么？'],
+                kb: [
+                  { keys: ['加班', '作息', '累'], answer: '多数私募是早八点半晚六点半（跟着开盘收盘走），平时不怎么强制加班，但脑力强度非常高，且有策略绩效考核压力。', ref: '《量化开发工程师的真实作息》' },
+                  { keys: ['5年', '怕', '趋势'], answer: '市场规律一直在动态演化，最怕思维固化。但只要保持学习前沿机器学习与底层算力优化，这套技能在金融和科技界都极其抢手。', ref: '《量化行业的长期职业发展》' }
+                ]
+              }
+            ],
+            summary: '量化数据分析师本质上是应用数学与机器学习的硬核博弈场，纯粹、高薪，但对数理天赋、编程能力与抗压能力要求极高。',
+            threshold: '硬性门槛极高：普遍要求顶尖名校数学、统计、物理、计算机类硕士/博士学历（或顶级学科竞赛金牌本科生），且必须具备极强编程能力。',
+            report: {
+              code: 'QUANT-01 · 数学捕手',
+              outlookShort: '未来 5 年全面向机器学习与高频算力演进，顶尖数理+编程人才依然稀缺。',
+              majors: ['数学与应用数学', '统计学 / 数据科学', '计算机科学与技术'],
+              courses: [
+                { name: '《概率论与随机过程》', why: '金融市场本质上是充满噪音的随机过程，这是你建模波动的核心数学工具。' },
+                { name: '《统计学习与机器学习》', why: '现代量化因子挖掘早已告别手工公式，全面转向深度学习与非线性建模。' },
+                { name: '《Python 与 C++ 高性能优化》', why: '想法再好也要靠代码高速回测验证，工程效率直接决定你的研究产出。' }
+              ],
+              actions: [
+                '去 Kaggle 看一个入门级的时间序列预测比赛，感受纯数据建模的乐趣',
+                '测试自己对纯数学推导与概率题的真实热爱程度（而非仅被高薪吸引）',
+                '在知乎搜索「量化研究员 真实压力与门槛」，客观评估自身匹配度'
+              ],
+              wish: '在充满不确定性的数字洪流里，愿你的数学直觉化作最冷静的罗盘。',
+              routes: [
+                { title: '科班直达', desc: '名校数学/统计/物理本硕 + 强编程能力 + 量化私募暑期实习转正', src: '知乎 @言午' },
+                { title: '跨考补齐学历', desc: '理工科本科 ➔ 跨考名校统计学/数据科学硕士 ➔ 机器学习因子研究组', src: '知乎 @程雪' },
+                { title: '作品集突围', desc: '计算机本科 + ACM/Kaggle 金牌 ➔ 直接切入量化开发（QD）或 AI 量化', src: '知乎 @方舟' }
+              ],
+              notes: [
+                '“想做量化千万别本科只学传统金融！老老实实读数学、统计或计算机。” — @言午',
+                '“没有酒桌文化，下班点外卖聊数学题，社恐理工男的天堂。” — @方舟',
+                '“这套数理+机器学习底座转去大厂做算法也无缝衔接。” — @程雪'
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. GLOBAL STATE
+       ========================================================================= */
+    const state = {
+      page: 'p1', // 'p1' | 'p2' | 'p3' | 'p4'
+      seaId: 'cs',
+      selectedOccId: null,
+      occId: 'ai-app',
+      exploredIds: new Set(),
+      // P2 Boat physics
+      p2Boat: { x: 0.14, y: 0.76, tx: 0.14, ty: 0.76, facing: 1 },
+      // P3 Island Roaming state
+      p3Player: { x: 0.12, y: 0.74, tx: 0.12, ty: 0.74, facing: 1, walking: false },
+      completedQuests: {}, // { [occId]: Set([0, 1, 2]) }
+      mementos: {},        // { [occId]: [{ icon, name }] }
+      activeQuestIdx: null,
+      questChoiceIdx: null,
+      // P3 NPC AI Avatar state
+      activeNpcId: null,
+      npcChats: {},        // { [npcId]: [{ role, text, ref }] }
+      npcQuestionMark: {}, // { [npcId]: timer }
+      // P4 Report state
+      checklist: {},
+      p2ExtOpen: false,
+      tick: 0
+    };
+
+    // Diagonal white pixel wind streaks
+    const windStreaks = Array.from({ length: 36 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 10 + Math.random() * 18,
+      speed: 0.0012 + Math.random() * 0.0018,
+      alpha: 0.42 + Math.random() * 0.45
+    }));
+
+    function getSea(id = state.seaId) { return SEAS.find(s => s.id === id) || SEAS[0]; }
+    function getOcc(seaId = state.seaId, occId = state.occId) {
+      const s = getSea(seaId);
+      return s.occupations.find(o => o.id === occId) || s.occupations[0];
+    }
+    function getOccCompletedSet(occId = state.occId) {
+      if (!state.completedQuests[occId]) state.completedQuests[occId] = new Set();
+      return state.completedQuests[occId];
+    }
+    function getOccMementos(occId = state.occId) {
+      if (!state.mementos[occId]) state.mementos[occId] = [];
+      return state.mementos[occId];
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    /* =========================================================================
+       3. NAVIGATION & P1 COMPASS LOGIC
+       ========================================================================= */
+    function goPage(page, seaId = null, occId = null) {
+      state.page = page;
+      if (seaId) state.seaId = seaId;
+      if (occId) state.occId = occId;
+      if (page === 'p2') {
+        state.selectedOccId = null;
+        state.p2Boat = { x: 0.14, y: 0.76, tx: 0.14, ty: 0.76, facing: 1 };
+      }
+      if (page === 'p3') {
+        state.p3Player = { x: 0.12, y: 0.74, tx: 0.12, ty: 0.74, facing: 1, walking: false };
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function openCompassModal() {
+      document.getElementById('compass-modal').classList.remove('hidden');
+      const input = document.getElementById('compass-input');
+      input.value = '';
+      document.getElementById('compass-result').classList.add('hidden');
+      document.getElementById('compass-needle').style.transform = 'rotate(0deg)';
+      document.getElementById('compass-status').textContent = '输入行业关键词，指针将自动锁定风向';
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function fillCompassCoord(text) {
+      const input = document.getElementById('compass-input');
+      input.value = text;
+      handleCompassInput(text);
+    }
+
+    function handleCompassInput(raw) {
+      const q = raw.trim();
+      const needle = document.getElementById('compass-needle');
+      const status = document.getElementById('compass-status');
+      const resBox = document.getElementById('compass-result');
+
+      if (!q) {
+        needle.style.transform = 'rotate(0deg)';
+        status.textContent = '输入行业关键词，指针将自动锁定风向';
+        resBox.classList.add('hidden');
+        return;
+      }
+
+      const lower = q.toLowerCase();
+      const matched = SEAS.find(s => s.keywords.some(k => lower.includes(k) || (k.includes(lower) && lower.length >= 2)));
+
+      if (matched) {
+        needle.style.transform = `rotate(${matched.angle}deg)`;
+        status.innerHTML = `✨ 指针已锁定：<strong class="text-[#34523A]">${matched.name}</strong>`;
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-3.5 bg-[#E6F0DC] border-2 border-[#4E744B] rounded-xs flex flex-wrap items-center justify-between gap-3 animate-pop">
+            <div class="text-xs text-[#2C3E32]">
+              <div class="font-black text-sm">🌊 ${matched.name}（已开放）</div>
+              <div class="text-[#586C5E] mt-0.5">海域内含 3 座完整职业岛与一线知乎经验</div>
+            </div>
+            <button onclick="sailToSea('${matched.id}')" class="px-btn px-btn-grass text-xs py-2 px-4">
+              ⛵ 扬帆起航 →
+            </button>
+          </div>
+        `;
+      } else {
+        // Gentle wobble angle for unopen sea
+        const wobble = ((q.length * 47) % 160) - 80;
+        needle.style.transform = `rotate(${wobble}deg)`;
+        status.textContent = '🧭 风向偏离，该海域正在勘探中...';
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `
+          <div class="p-3.5 bg-[#FEF3E2] border-2 border-dashed border-[#C99348] rounded-xs space-y-2.5 animate-pop">
+            <p class="text-xs text-[#2C3E32] leading-relaxed">
+              <strong>「${q}」</strong>这片海域还在勘探中，暂未开放。先为你推荐风向相近的已开放海域：
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="sailToSea('cs')" class="px-btn px-btn-grass text-xs py-1.5 px-3">⛵ 驶向计算机与数字技术</button>
+              <button onclick="sailToSea('semi')" class="px-btn px-btn-sea text-xs py-1.5 px-3">⛵ 驶向半导体与硬科技</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function sailToSea(seaId) {
+      closeModal('compass-modal');
+      showToast(`⛵ 风帆已升起，正在驶向「${getSea(seaId).name}」...`);
+      goPage('p2', seaId);
+    }
+
+    /* =========================================================================
+       4. RENDER VIEWS (P1, P2, P3, P4)
+       ========================================================================= */
+    function render() {
+      const app = document.getElementById('app');
+      if (state.page === 'p1') app.innerHTML = renderP1();
+      else if (state.page === 'p2') app.innerHTML = renderP2();
+      else if (state.page === 'p3') app.innerHTML = renderP3();
+      else if (state.page === 'p4') app.innerHTML = renderP4();
+      setupActiveCanvas();
+    }
+
+    /* ----- P1: 无输入框的全屏治愈像素海景 + 发光罗盘按钮 ----- */
+    function renderP1() {
+      return `
+        <div class="relative w-full h-screen overflow-hidden flex flex-col items-center justify-between py-8 px-4">
+          <canvas id="p1-canvas" class="pixel-canvas absolute inset-0 w-full h-full z-0 cursor-pointer"></canvas>
+
+          <!-- Top Subtle Title -->
+          <div class="relative z-10 text-center space-y-1.5 pointer-events-none mt-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#F7F3E8]/90 border-2 border-[#2C3E32] rounded-xs text-[11px] font-bold text-[#34523A]">
+              <span>⛵ 知海航图 · 知乎一线经验职业探索</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-[#F7F3E8] drop-shadow-[2px_2px_0px_#2C3E32]">
+              先看清未来五年的岛，再选今天的路
+            </h1>
+          </div>
+
+          <!-- Center Speech Bubble above Pixel Sailor -->
+          <div class="relative z-10 pointer-events-none mb-20 sm:mb-24">
+            <div class="px-panel-sm px-4 py-2.5 bg-[#F7F3E8]/95 text-xs sm:text-sm font-bold text-[#2C3E32] relative animate-pop">
+              「风起啦，要校准罗盘，去哪片海看看？」
+              <div class="w-3 h-3 bg-[#F7F3E8] border-r-2 border-b-2 border-[#2C3E32] rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+            </div>
+          </div>
+
+          <!-- Bottom-Center Glowing Pixel Compass Item Button -->
+          <div class="relative z-10 mb-6 sm:mb-10">
+            <button onclick="openCompassModal()" class="px-btn px-btn-brass compass-cta py-3.5 px-6 text-sm sm:text-base">
+              <span>🧭 打开航海罗盘 · 校准坐标</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ----- P2: 行业之海 · 职业群岛 ----- */
+    function renderP2() {
+      const sea = getSea();
+      const exploredCnt = sea.occupations.filter(o => state.exploredIds.has(o.id)).length;
+      const selOcc = state.selectedOccId ? getOcc(sea.id, state.selectedOccId) : null;
+
+      return `
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+          <!-- Minimal Pixel Nav Bar -->
+          <header class="shrink-0 z-20 bg-[#F7F3E8] border-b-[3px] border-[#2C3E32] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="font-black text-sm sm:text-base text-[#2C3E32]">🌊 当前海域：${sea.name}</span>
+              <span class="px-badge bg-[#C8E06C]/45">已探索 ${exploredCnt}/3 座岛</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openCompassModal()" class="px-btn py-1.5 px-3 text-xs">🧭 校准罗盘换海</button>
+              <button onclick="goPage('p1')" class="px-btn py-1.5 px-3 text-xs">返回首页</button>
+            </div>
+          </header>
+
+          <!-- Interactive Pixel Sea Map -->
+          <div class="flex-1 relative overflow-hidden">
+            <canvas id="p2-canvas" class="pixel-canvas w-full h-full cursor-pointer"></canvas>
+
+            ${!selOcc ? `
+              <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 px-panel-sm px-4 py-2 text-xs sm:text-sm font-bold text-[#2C3E32] pointer-events-none animate-pop">
+                👆 点击海面上的任意一座像素小岛，驾船靠近查看 5 年前景
+              </div>
+            ` : `
+              <!-- Refined Pixel Sea-Chart Panel -->
+              <aside class="absolute top-3 right-3 bottom-3 z-20 w-[350px] sm:w-[410px] max-w-[calc(100vw-24px)] px-panel flex flex-col overflow-hidden animate-pop">
+                <div class="p-4 bg-[#ECE5D3] border-b-2 border-[#2C3E32] flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-bold text-[#4E744B]">🏝️ 职业群岛海图 · 未来 5 年预测</div>
+                    <h2 class="text-lg font-black text-[#2C3E32] mt-0.5">${selOcc.name}</h2>
+                  </div>
+                  <button onclick="state.selectedOccId=null; render();" class="font-bold text-[#586C5E] hover:text-[#2C3E32] px-1.5">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs sm:text-sm leading-relaxed">
+                  <div>
+                    <div class="font-bold text-[#4E744B] text-xs mb-1">简短职业介绍</div>
+                    <p class="text-[#2C3E32]">${selOcc.shortIntro}</p>
+                  </div>
+
+                  <div class="p-3 bg-[#C8E06C]/25 border-2 border-[#4E744B] rounded-xs space-y-1">
+                    <div class="font-bold text-[#34523A] text-xs">📈 未来 5 年趋势预测</div>
+                    <p class="text-[#2C3E32] font-medium">${selOcc.trend5y}</p>
+                  </div>
+
+                  <div class="p-3 bg-white border-2 border-[#2C3E32] rounded-xs space-y-2.5">
+                    <div class="font-bold text-[#2C3E32] text-xs">🔍 观察现象 ➔ 推演结论</div>
+                    <div>
+                      <span class="text-[11px] font-bold text-[#586C5E]">观察现象：</span>
+                      <p class="text-[#2C3E32] mt-0.5">${selOcc.obs}</p>
+                    </div>
+                    <div class="pt-2 border-t border-dashed border-[#B7B09C]">
+                      <span class="text-[11px] font-bold text-[#4E744B]">➔ 推演结论：</span>
+                      <p class="text-[#2C3E32] font-medium mt-0.5">${selOcc.conclusion}</p>
+                    </div>
+                    <button onclick="openSourceModal('${sea.id}', '${selOcc.id}')" class="w-full mt-1 py-1.5 px-3 bg-[#ECE5D3] hover:bg-[#E1D8C3] border border-[#2C3E32] rounded-xs text-xs font-bold text-[#0066FF] flex items-center justify-between">
+                      <span>查看知乎原文溯源（${selOcc.source.author.split('·')[0].trim()}）</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-4 bg-[#ECE5D3] border-t-2 border-[#2C3E32]">
+                  <button onclick="goPage('p3', '${sea.id}', '${selOcc.id}')" class="px-btn px-btn-grass w-full py-2.5 text-sm">
+                    ⛵ 登岛体验一日漫游 →
+                  </button>
+                </div>
+              </aside>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ----- P3: 登岛体验 · 一日漫游 + 答主 AI 分身 ----- */
+    function renderP3() {
+      const sea = getSea();
+      const occ = getOcc();
+      const doneSet = getOccCompletedSet(occ.id);
+      const mementos = getOccMementos(occ.id);
+      const allDone = doneSet.size >= 3;
+      const skyStageText = doneSet.size === 0 ? '🌅 清朗晨光' : (doneSet.size === 1 ? '☀️ 暖阳午后' : '🌇 治愈黄昏');
+
+      return `
+        <div class="flex-1 flex flex-col h-screen overflow-hidden bg-[#F7F3E8]">
+          <!-- Top Bar with Backpack & Skip Button -->
+          <header class="shrink-0 z-20 bg-[#F7F3E8] border-b-[3px] border-[#2C3E32] px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-[#2C3E32]">
+              <button onclick="goPage('p2', '${sea.id}')" class="px-btn py-1 px-2.5 text-xs">← 返回海域</button>
+              <span class="hidden sm:inline">${sea.name} ›</span>
+              <span class="text-[#34523A]">🏝️ ${occ.name}岛</span>
+              <span class="px-badge bg-[#ECE5D3]">${skyStageText}</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <!-- Memento Backpack -->
+              <div class="flex items-center gap-1.5 px-3 py-1 bg-[#ECE5D3] border-2 border-[#2C3E32] rounded-xs text-xs font-bold">
+                <span>🎒 小背包:</span>
+                ${[0, 1, 2].map(i => mementos[i]
+                  ? `<span title="${mementos[i].name}" class="px-1.5 py-0.5 bg-[#C8E06C] border border-[#2C3E32] rounded-xs">${mementos[i].icon}</span>`
+                  : `<span class="px-1.5 py-0.5 bg-white/60 border border-dashed border-[#72767C] rounded-xs text-[#72767C]">?</span>`
+                ).join('')}
+              </div>
+
+              <!-- Unobtrusive Demo Skip Button -->
+              <button onclick="openThresholdModal()" class="text-xs font-bold text-[#586C5E] hover:text-[#2C3E32] underline decoration-dashed underline-offset-4 px-1">
+                跳过漫游 · 直接看总结
+              </button>
+            </div>
+          </header>
+
+          <!-- Full Interactive Horizontal Pixel Island Canvas -->
+          <div class="flex-1 relative overflow-hidden">
+            <canvas id="p3-canvas" class="pixel-canvas w-full h-full cursor-pointer"></canvas>
+
+            <!-- Bottom Floating Guide Bar -->
+            <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="px-panel-sm px-3.5 py-2 bg-[#F7F3E8]/95 text-xs font-bold text-[#2C3E32] pointer-events-auto">
+                ${allDone
+                  ? '🗼 右侧灯塔已点亮！点击发光灯塔查看职业门槛与报告（也可继续找岛上答主 AI 分身聊天）'
+                  : '👆 点击岛上发光的【时段节点】体验微抉择，或点击【知乎从业者小人】与 TA 的 AI 分身对话'}
+              </div>
+              ${allDone ? `
+                <button onclick="openThresholdModal()" class="px-btn px-btn-brass py-2 px-4 text-xs pointer-events-auto compass-cta">
+                  🗼 点击灯塔 · 查看门槛与报告 →
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ----- P3 Micro-Choice 3D Flip Modal ----- */
+    function openQuestModal(idx) {
+      const occ = getOcc();
+      const q = occ.quests[idx];
+      state.activeQuestIdx = idx;
+      state.questChoiceIdx = null;
+      renderQuestModal();
+      document.getElementById('quest-modal').classList.remove('hidden');
+    }
+
+    function renderQuestModal() {
+      const occ = getOcc();
+      const q = occ.quests[state.activeQuestIdx];
+      const flipped = state.questChoiceIdx !== null;
+      const chosen = flipped ? q.choices[state.questChoiceIdx] : null;
+
+      document.getElementById('quest-modal-container').innerHTML = `
+        <div class="perspective-1000 w-full">
+          <div class="flip-inner ${flipped ? 'is-flipped' : ''}">
+            <!-- FRONT: Micro-Choice -->
+            <div class="flip-face px-panel p-6 space-y-4 bg-[#F7F3E8]">
+              <div class="flex items-center justify-between pb-2 border-b-2 border-dashed border-[#B7B09C]">
+                <span class="px-2.5 py-0.5 bg-[#4E744B] text-white text-xs font-bold rounded-xs">${q.period}</span>
+                <button onclick="closeModal('quest-modal')" class="font-bold text-[#586C5E] hover:text-[#2C3E32]">✕</button>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#2C3E32] leading-relaxed">${q.scenario}</p>
+              <div class="space-y-2.5 pt-1">
+                ${q.choices.map((c, ci) => `
+                  <button onclick="chooseQuestOption(${ci})" class="w-full text-left p-3.5 bg-white hover:bg-[#E6F0DC] border-2 border-[#2C3E32] shadow-[2px_2px_0px_#2C3E32] rounded-xs text-xs sm:text-sm font-bold text-[#2C3E32] transition">
+                    ${c.label}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="text-[11px] text-[#586C5E] text-center">没有标准答案，选一个更贴近你直觉的做法</div>
+            </div>
+
+            <!-- BACK: Humorous Reply + Joy Moment + Memento Drop -->
+            <div class="flip-face flip-back px-panel p-6 space-y-4 bg-[#F3F8E6] border-[#4E744B]">
+              <div class="flex items-center justify-between pb-2 border-b-2 border-dashed border-[#9EC45B]">
+                <span class="px-2.5 py-0.5 bg-[#C8E06C] text-[#2C3E32] text-xs font-black rounded-xs">✨ 职场微光 · 翻转揭晓</span>
+                <span class="px-2 py-0.5 bg-[#FEF3E2] border border-[#C99348] text-[11px] font-bold text-[#8A5A2B] rounded-xs">
+                  获得纪念物：${q.memento.icon} ${q.memento.name}
+                </span>
+              </div>
+              ${chosen ? `
+                <div class="p-3 bg-white border-2 border-[#2C3E32] rounded-xs text-xs sm:text-sm text-[#2C3E32] leading-relaxed">
+                  ${chosen.reply}
+                </div>
+                <div class="p-3.5 bg-[#FEF3E2] border-2 border-[#C99348] rounded-xs space-y-1">
+                  <div class="text-xs font-black text-[#8A5A2B]">💌 知乎从业者的真实成就瞬间</div>
+                  <p class="text-xs sm:text-sm text-[#2C3E32] leading-relaxed font-medium">“${q.joy}”</p>
+                </div>
+                <div class="flex justify-end pt-1">
+                  <button onclick="finishQuestCard()" class="px-btn px-btn-grass text-xs sm:text-sm py-2 px-5">
+                    收进小背包，继续漫游 →
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function chooseQuestOption(choiceIdx) {
+      state.questChoiceIdx = choiceIdx;
+      const occ = getOcc();
+      const q = occ.quests[state.activeQuestIdx];
+      const doneSet = getOccCompletedSet(occ.id);
+      if (!doneSet.has(state.activeQuestIdx)) {
+        doneSet.add(state.activeQuestIdx);
+        getOccMementos(occ.id).push(q.memento);
+      }
+      renderQuestModal();
+    }
+
+    function finishQuestCard() {
+      closeModal('quest-modal');
+      const doneSet = getOccCompletedSet(state.occId);
+      if (doneSet.size >= 3) {
+        showToast('🗼 集齐 3 枚纪念物！岛屿右侧的灯塔已经点亮！');
+      } else {
+        showToast('🎒 纪念物已收进小背包，岛上的天色正在悄悄变化...');
+      }
+      render();
+    }
+
+    /* ----- P3 Practitioner AI Avatar Drawer (Strict Anti-Hallucination) ----- */
+    function openNpcDrawer(npcId) {
+      const occ = getOcc();
+      const npc = occ.npcs.find(n => n.id === npcId);
+      if (!npc) return;
+      state.activeNpcId = npcId;
+      if (!state.npcChats[npcId]) {
+        state.npcChats[npcId] = [{ role: 'npc', text: npc.greeting, ref: null }];
+      }
+      renderNpcDrawer();
+      document.getElementById('npc-drawer').classList.remove('hidden');
+    }
+
+    function closeNpcDrawer() { document.getElementById('npc-drawer').classList.add('hidden'); }
+
+    function renderNpcDrawer() {
+      const occ = getOcc();
+      const npc = occ.npcs.find(n => n.id === state.activeNpcId);
+      if (!npc) return;
+      const history = state.npcChats[npc.id] || [];
+
+      document.getElementById('npc-drawer-header').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded bg-white border-2 border-[#2C3E32] flex items-center justify-center shrink-0">
+              <svg class="w-8 h-8" viewBox="0 0 12 12" style="shape-rendering:crispEdges">
+                <rect x="3" y="1" width="6" height="2" fill="${npc.hair}"/>
+                <rect x="3" y="3" width="6" height="4" fill="#F6D5B0"/>
+                <rect x="4" y="4" width="1" height="1" fill="#2C3E32"/>
+                <rect x="7" y="4" width="1" height="1" fill="#2C3E32"/>
+                <rect x="2" y="7" width="8" height="5" fill="${npc.shirt}"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-black text-sm text-[#2C3E32]">${npc.name}</div>
+              <div class="flex flex-wrap gap-1 mt-1">
+                ${npc.tags.map(t => `<span class="px-1.5 py-0.5 bg-[#F7F3E8] border border-[#2C3E32] text-[10px] font-bold text-[#4E744B] rounded-xs">${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <button onclick="closeNpcDrawer()" class="font-bold text-[#586C5E] hover:text-[#2C3E32] px-2">✕</button>
+        </div>
+        <div class="px-2.5 py-1.5 bg-[#FEF3E2] border border-[#C99348] rounded-xs text-[11px] font-bold text-[#8A5A2B]">
+          🛡️ 基于 TA 的知乎公开回答生成 · 仅检索真实过往经验
+        </div>
+      `;
+
+      const body = document.getElementById('npc-chat-body');
+      body.innerHTML = history.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[88%] p-3 rounded-xs border-2 border-[#2C3E32] text-xs sm:text-sm leading-relaxed space-y-2 ${m.role === 'user' ? 'bg-[#4E744B] text-white' : 'bg-white text-[#2C3E32]'}">
+            <div>${m.text}</div>
+            ${m.ref ? `
+              <div class="pt-1.5 border-t border-dashed border-[#B7B09C]">
+                <button onclick="openSourceModal('${state.seaId}', '${state.occId}')" class="text-[11px] font-bold text-[#0066FF] hover:underline text-left">
+                  📎 引用自 TA 的知乎原回答：${m.ref} ↗
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+      body.scrollTop = body.scrollHeight;
+
+      document.getElementById('npc-quick-asks').innerHTML = npc.quickAsks.map(q => `
+        <button onclick="askNpcQuestion('${q.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-white hover:bg-[#C8E06C]/40 border border-[#2C3E32] rounded-xs text-[11px] font-bold text-[#2C3E32] text-left">
+          ${q}
+        </button>
+      `).join('');
+    }
+
+    function askNpcQuestion(q) {
+      const occ = getOcc();
+      const npc = occ.npcs.find(n => n.id === state.activeNpcId);
+      if (!npc || !q.trim()) return;
+
+      const history = state.npcChats[npc.id];
+      history.push({ role: 'user', text: q, ref: null });
+
+      const hit = npc.kb.find(item => item.keys.some(k => q.toLowerCase().includes(k)));
+      if (hit) {
+        history.push({ role: 'npc', text: hit.answer, ref: hit.ref });
+      } else {
+        // Trigger pixel '?' above NPC on canvas + strict honest fallback
+        state.npcQuestionMark[npc.id] = 160;
+        history.push({
+          role: 'npc',
+          text: '抱歉，没有检索到 TA 关于这个问题的公开经验，你可以把这个问题带回知乎直接向本人提问。',
+          ref: null
+        });
+      }
+      renderNpcDrawer();
+    }
+
+    function handleNpcChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('npc-chat-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      askNpcQuestion(val);
+    }
+
+    /* ----- P3.5 Interest & Threshold Modal ----- */
+    function openThresholdModal() {
+      const occ = getOcc();
+      document.getElementById('threshold-modal-body').innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2 border-b-2 border-dashed border-[#B7B09C]">
+          <div>
+            <span class="text-[11px] font-bold text-[#4E744B]">🗼 灯塔评估 · 离岛总结</span>
+            <h3 class="text-xl font-black text-[#2C3E32] mt-0.5">${occ.name}</h3>
+          </div>
+          <button onclick="closeModal('threshold-modal')" class="font-bold text-[#586C5E] hover:text-[#2C3E32]">✕</button>
+        </div>
+        <p class="text-xs sm:text-sm text-[#2C3E32] leading-relaxed">${occ.summary}</p>
+        <div class="p-3.5 bg-[#FEF3E2] border-2 border-[#C99348] rounded-xs space-y-1">
+          <div class="text-xs font-black text-[#8A5A2B]">⚠️ 现实硬性门槛明示（不预设你的学历）</div>
+          <p class="text-xs sm:text-sm text-[#2C3E32] leading-relaxed">${occ.threshold}</p>
+        </div>
+        <div class="space-y-3 pt-1">
+          <div class="text-sm font-black text-[#2C3E32] text-center">体验完这一天，你对这座职业岛感兴趣吗？</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="rejectIsland()" class="px-btn py-2.5 text-xs sm:text-sm">换座岛看看</button>
+            <button onclick="acceptIsland()" class="px-btn px-btn-grass py-2.5 text-xs sm:text-sm">感兴趣，生成探索报告 ✨</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('threshold-modal').classList.remove('hidden');
+    }
+
+    function rejectIsland() {
+      state.exploredIds.add(state.occId);
+      closeModal('threshold-modal');
+      showToast('已标记本岛为已探索，回到海面看看其他职业岛吧');
+      goPage('p2', state.seaId);
+    }
+
+    function acceptIsland() {
+      state.exploredIds.add(state.occId);
+      closeModal('threshold-modal');
+      goPage('p4', state.seaId, state.occId);
+    }
+
+    /* ----- P4: MBTI-Style One-Page Report ----- */
+    function renderP4() {
+      const sea = getSea();
+      const occ = getOcc();
+      const r = occ.report;
+      const mementos = getOccMementos(occ.id);
+      const doneCnt = r.actions.filter((_, i) => state.checklist[`${occ.id}_${i}`]).length;
+
+      return `
+        <div class="flex-1 bg-[#8FAAC2] py-8 px-4">
+          <div class="max-w-3xl mx-auto px-panel overflow-hidden animate-pop">
+            <!-- MBTI-style Playful Header with Collected Memento Badges -->
+            <div class="bg-[#34523A] text-[#F7F3E8] p-6 border-b-[3px] border-[#2C3E32] flex flex-wrap items-start justify-between gap-4">
+              <div class="space-y-2 flex-1 min-w-[220px]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 bg-[#C8E06C] text-[#2C3E32] text-xs font-black rounded-xs">${r.code}</span>
+                  <span class="text-xs text-[#C8E06C] font-bold">🌊 ${sea.name} · 一页纸探索报告</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black">${occ.name}</h1>
+                <p class="text-xs sm:text-sm text-[#E4EDE0] leading-relaxed">📈 5 年趋势浓缩：${r.outlookShort}</p>
+              </div>
+
+              <!-- Collected Mementos Stamp Corner -->
+              <div class="bg-[#2C3E32]/70 border-2 border-[#C8E06C] rounded-xs p-2.5 text-center shrink-0">
+                <div class="text-[10px] font-bold text-[#C8E06C] mb-1">登岛纪念印记</div>
+                <div class="flex items-center justify-center gap-1.5">
+                  ${mementos.length > 0
+                    ? mementos.map(m => `<span title="${m.name}" class="px-1.5 py-0.5 bg-[#F7F3E8] text-sm rounded-xs border border-[#2C3E32]">${m.icon}</span>`).join('')
+                    : `<span class="text-[11px] text-[#B7B09C] px-2">快速直达</span>`}
+                </div>
+              </div>
+            </div>
+
+            <!-- P0 Core Body -->
+            <div class="p-6 space-y-6">
+              <!-- Strong Mapping: Majors & Core Courses -->
+              <section class="space-y-3">
+                <h2 class="text-base font-black text-[#2C3E32]">🎓 推荐大学专业 & 核心必修课（强映射反推）</h2>
+                <div class="flex flex-wrap gap-2">
+                  ${r.majors.map(m => `<span class="px-badge bg-[#C8E06C]/45 text-xs py-1 px-2.5">${m}</span>`).join('')}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${r.courses.map(c => `
+                    <div class="p-3.5 bg-white border-2 border-[#2C3E32] rounded-xs space-y-1">
+                      <div class="font-black text-xs sm:text-sm text-[#34523A]">${c.name}</div>
+                      <p class="text-xs text-[#2C3E32] leading-relaxed">${c.why}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+
+              <!-- Checkable Action List -->
+              <section class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-black text-[#2C3E32]">✅ 下一步行动清单</h2>
+                  <span class="px-badge bg-[#ECE5D3]">${doneCnt}/${r.actions.length} 已完成</span>
+                </div>
+                <div class="space-y-2">
+                  ${r.actions.map((act, i) => {
+                    const key = `${occ.id}_${i}`;
+                    const checked = !!state.checklist[key];
+                    return `
+                      <label class="flex items-start gap-3 p-3 bg-white border-2 border-[#2C3E32] rounded-xs cursor-pointer hover:bg-[#F3F8E6]">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="state.checklist['${key}']=!state.checklist['${key}']; render();" class="mt-0.5 w-4 h-4 accent-[#34523A]" />
+                        <span class="text-xs sm:text-sm ${checked ? 'line-through text-[#8A998E]' : 'text-[#2C3E32] font-medium'}">${act}</span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <!-- Warm Humanistic Wish -->
+              <section class="p-4 bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] rounded-xs text-center space-y-1">
+                <div class="text-xs font-bold text-[#34523A]">✦ 温暖人文寄语</div>
+                <p class="text-sm font-bold text-[#2C3E32]">“${r.wish}”</p>
+              </section>
+
+              <!-- P2 Optional Extensions (Collapsible) -->
+              <section class="pt-4 border-t-2 border-dashed border-[#B7B09C] space-y-3">
+                <button onclick="state.p2ExtOpen=!state.p2ExtOpen; render();" class="w-full flex items-center justify-between p-3 bg-[#ECE5D3] hover:bg-[#E2DAC7] border-2 border-[#2C3E32] rounded-xs text-xs sm:text-sm font-black text-[#2C3E32]">
+                  <span>📌 选做扩展：查看「通往这座岛的 3 条真实航线」与「咖啡店便利贴墙」</span>
+                  <span class="text-[#4E744B]">${state.p2ExtOpen ? '收起 ▲' : '展开 ▼'}</span>
+                </button>
+
+                ${state.p2ExtOpen ? `
+                  <div class="space-y-5 pt-2 animate-pop">
+                    <div class="space-y-2">
+                      <div class="text-xs font-black text-[#34523A]">🧭 通往这座岛的 3 条真实航线</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${r.routes.map(rt => `
+                          <div class="p-3 bg-white border-2 border-[#2C3E32] rounded-xs flex flex-col justify-between space-y-2">
+                            <div>
+                              <div class="font-black text-xs text-[#4E744B]">${rt.title}</div>
+                              <p class="text-xs text-[#2C3E32] mt-1 leading-relaxed">${rt.desc}</p>
+                            </div>
+                            <div class="text-[10px] font-bold text-[#586C5E]">${rt.src}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <div class="text-xs font-black text-[#8A5A2B]">📝 咖啡店便利贴墙（知乎真实成长切片）</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${r.notes.map((n, i) => `
+                          <div class="p-3.5 border-2 border-[#2C3E32] rounded-xs text-xs text-[#2C3E32] leading-relaxed ${i===0?'bg-[#FEF3E2] -rotate-1':(i===1?'bg-[#F3F8E6] rotate-1':'bg-[#E8F1F5] -rotate-1')}">
+                            ${n}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+              </section>
+
+              <!-- Footer Actions -->
+              <div class="pt-4 border-t-2 border-[#2C3E32] flex flex-wrap items-center justify-between gap-2.5">
+                <button onclick="goPage('p2', '${sea.id}')" class="px-btn text-xs">← 返回海域继续探索</button>
+                <button onclick="copyReportSummary()" class="px-btn px-btn-brass text-xs">📋 保存 / 复制报告摘要</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyReportSummary() {
+      const sea = getSea();
+      const occ = getOcc();
+      const r = occ.report;
+      const text = `【知海航图 · 一页纸探索报告】\n海域：${sea.name} | 职业：${occ.name}（${r.code}）\n5年趋势：${r.outlookShort}\n推荐专业：${r.majors.join(' / ')}\n核心课程：${r.courses.map(c => c.name).join('、')}\n寄语：${r.wish}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 报告摘要已复制到剪贴板！');
+    }
+
+    function openSourceModal(seaId, occId) {
+      const occ = getOcc(seaId, occId);
+      const s = occ.source;
+      document.getElementById('source-modal-body').innerHTML = `
+        <div class="space-y-1">
+          <div class="text-xs font-black text-[#0066FF]">${s.title}</div>
+          <div class="text-xs text-[#586C5E] font-bold">${s.author} · ${s.date}</div>
+        </div>
+        <blockquote class="p-3.5 bg-white border-l-4 border-[#0066FF] border-y border-r border-[#B7B09C] text-xs sm:text-sm text-[#2C3E32] leading-relaxed">
+          ${s.excerpt}
+        </blockquote>
+        <div class="flex justify-end">
+          <button onclick="closeModal('source-modal')" class="px-btn px-btn-grass text-xs">关闭预览</button>
+        </div>
+      `;
+      document.getElementById('source-modal').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       5. PIXEL ART CANVAS ENGINE (HEALING SUNLIT PALETTE)
+       ========================================================================= */
+    const PX = 3;
+
+    function resizePixelCanvas(canvas) {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = Math.max(120, Math.floor(rect.width / PX));
+      canvas.height = Math.max(80, Math.floor(rect.height / PX));
+      canvas.getContext('2d').imageSmoothingEnabled = false;
+    }
+
+    function setupActiveCanvas() {
+      const c1 = document.getElementById('p1-canvas');
+      const c2 = document.getElementById('p2-canvas');
+      const c3 = document.getElementById('p3-canvas');
+      if (c1) { resizePixelCanvas(c1); c1.onclick = () => openCompassModal(); }
+      if (c2) { resizePixelCanvas(c2); c2.onclick = handleP2Click; }
+      if (c3) { resizePixelCanvas(c3); c3.onclick = handleP3Click; }
+    }
+
+    function handleP2Click(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      const sea = getSea();
+      for (const occ of sea.occupations) {
+        if (Math.hypot(nx - occ.islandPos.x, ny - occ.islandPos.y) < 0.13) {
+          state.p2Boat.tx = occ.islandPos.x - 0.08;
+          state.p2Boat.ty = occ.islandPos.y + 0.08;
+          state.p2Boat.facing = state.p2Boat.tx >= state.p2Boat.x ? 1 : -1;
+          state.selectedOccId = occ.id;
+          render();
+          return;
+        }
+      }
+    }
+
+    function handleP3Click(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      const occ = getOcc();
+
+      // Check 3 Time-Period Quest Nodes
+      for (let i = 0; i < occ.quests.length; i++) {
+        const q = occ.quests[i];
+        if (Math.hypot(nx - q.x, ny - q.y) < 0.09) {
+          state.p3Player.tx = q.x - 0.04;
+          state.p3Player.ty = q.y + 0.04;
+          state.p3Player.facing = state.p3Player.tx >= state.p3Player.x ? 1 : -1;
+          openQuestModal(i);
+          return;
+        }
+      }
+
+      // Check 2 Practitioner NPCs
+      for (const npc of occ.npcs) {
+        if (Math.hypot(nx - npc.x, ny - npc.y) < 0.09) {
+          state.p3Player.tx = npc.x - 0.05;
+          state.p3Player.ty = npc.y + 0.02;
+          state.p3Player.facing = state.p3Player.tx >= state.p3Player.x ? 1 : -1;
+          openNpcDrawer(npc.id);
+          return;
+        }
+      }
+
+      // Check Lighthouse on right (x ~ 0.89, y ~ 0.44)
+      if (Math.hypot(nx - 0.89, ny - 0.44) < 0.10) {
+        openThresholdModal();
+      }
+    }
+
+    /* --- Shared Pixel Primitives --- */
+    function drawWindStreaks(ctx, w, h) {
+      for (const s of windStreaks) {
+        s.x += s.speed;
+        s.y += s.speed * 0.42;
+        if (s.x > 1.1) { s.x = -0.1; s.y = Math.random() * 0.8; }
+        if (s.y > 1.1) { s.y = -0.1; s.x = Math.random(); }
+        const x = Math.floor(s.x * w);
+        const y = Math.floor(s.y * h);
+        const len = Math.floor(s.len / PX);
+        ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+        for (let k = 0; k < len; k++) ctx.fillRect(x + k, y + Math.floor(k * 0.42), 2, 1);
+      }
+    }
+
+    function drawPixelBoat(ctx, x, y, facing, t) {
+      ctx.save();
+      const bob = Math.round(Math.sin(t * 0.06) * 1.2);
+      ctx.translate(Math.floor(x), Math.floor(y + bob));
+      ctx.scale(facing, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(-10, 5, 20, 1);
+      ctx.fillStyle = '#8C6239'; ctx.fillRect(-8, 1, 16, 4);
+      ctx.fillStyle = '#6B4726'; ctx.fillRect(-6, 4, 12, 2);
+      ctx.fillStyle = '#4A3525'; ctx.fillRect(0, -12, 1, 13);
+      ctx.fillStyle = '#F7F3E8'; ctx.fillRect(1, -11, 7, 8);
+      ctx.fillStyle = '#C8E06C'; ctx.fillRect(1, -5, 7, 2);
+      // Straw-hat pixel sailor
+      ctx.fillStyle = '#F6D5B0'; ctx.fillRect(-4, -5, 3, 3);
+      ctx.fillStyle = '#E6C26B'; ctx.fillRect(-6, -6, 7, 1); // Straw hat brim
+      ctx.fillStyle = '#C99348'; ctx.fillRect(-4, -7, 3, 1); // Straw hat crown
+      ctx.fillStyle = '#4E744B'; ctx.fillRect(-4, -2, 3, 3);
+      ctx.restore();
+    }
+
+    function drawPixelBush(ctx, x, y, r, sway) {
+      ctx.fillStyle = '#34523A'; ctx.fillRect(x - r, y - Math.floor(r * 0.6), r * 2, r);
+      ctx.fillStyle = '#4E744B'; ctx.fillRect(x - r + 2 + sway, y - Math.floor(r * 0.8), r * 2 - 4, Math.floor(r * 0.8));
+      ctx.fillStyle = '#9EC45B'; ctx.fillRect(x - Math.floor(r * 0.55) + sway, y - Math.floor(r * 0.9), Math.floor(r * 1.0), Math.floor(r * 0.35));
+    }
+
+    function drawRuinPillar(ctx, x, y, h, style) {
+      if (style === 'tower') {
+        ctx.fillStyle = '#585C61'; ctx.fillRect(x - 5, y - h, 10, h);
+        ctx.fillStyle = '#72767C'; ctx.fillRect(x - 4, y - h + 2, 7, h - 3);
+        ctx.fillStyle = '#B7B09C'; ctx.fillRect(x - 6, y - h - 4, 12, 5);
+      } else if (style === 'arch') {
+        ctx.fillStyle = '#72767C'; ctx.fillRect(x - 7, y - h, 4, h); ctx.fillRect(x + 3, y - h, 4, h);
+        ctx.fillStyle = '#B7B09C'; ctx.fillRect(x - 8, y - h - 3, 16, 4);
+      } else {
+        ctx.fillStyle = '#585C61'; ctx.fillRect(x - 8, y - h + 4, 16, h - 4);
+        ctx.fillStyle = '#72767C'; ctx.fillRect(x - 6, y - h, 12, h - 2);
+        ctx.fillStyle = '#B7B09C'; ctx.fillRect(x - 5, y - h - 3, 10, 4);
+      }
+    }
+
+    function drawPixelPerson(ctx, x, y, shirt, hair, bob, isPlayer) {
+      const py = Math.floor(y + bob);
+      ctx.fillStyle = 'rgba(44,62,50,0.32)'; ctx.fillRect(x - 3, Math.floor(y) + 5, 6, 2);
+      ctx.fillStyle = '#2C3E32'; ctx.fillRect(x - 2, py + 2, 2, 3); ctx.fillRect(x + 1, py + 2, 2, 3);
+      ctx.fillStyle = shirt; ctx.fillRect(x - 3, py - 3, 6, 5);
+      ctx.fillStyle = '#F6D5B0'; ctx.fillRect(x - 2, py - 7, 5, 4);
+      if (isPlayer) {
+        ctx.fillStyle = '#E6C26B'; ctx.fillRect(x - 4, py - 8, 9, 1);
+        ctx.fillStyle = '#C99348'; ctx.fillRect(x - 2, py - 9, 5, 1);
+      } else {
+        ctx.fillStyle = hair; ctx.fillRect(x - 3, py - 8, 7, 2);
+      }
+    }
+
+    function drawLighthouse(ctx, x, y, lit, t) {
+      ctx.fillStyle = '#F7F3E8'; ctx.fillRect(x - 5, y - 24, 10, 24);
+      ctx.fillStyle = '#C85A4B'; ctx.fillRect(x - 5, y - 19, 10, 4); ctx.fillRect(x - 5, y - 10, 10, 4);
+      ctx.fillStyle = '#2C3E32'; ctx.fillRect(x - 6, y - 26, 12, 2);
+      if (lit) {
+        const pulse = Math.sin(t * 0.14) * 3;
+        ctx.fillStyle = 'rgba(255, 224, 102, 0.32)';
+        ctx.beginPath(); ctx.arc(x, y - 29, 12 + pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFE066'; ctx.fillRect(x - 4, y - 32, 8, 6);
+      } else {
+        ctx.fillStyle = '#72767C'; ctx.fillRect(x - 4, y - 32, 8, 6);
+      }
+      ctx.fillStyle = '#34523A'; ctx.fillRect(x - 5, y - 35, 10, 3);
+    }
+
+    /* --- P1 Canvas --- */
+    function renderP1Canvas() {
+      const c = document.getElementById('p1-canvas'); if (!c) return;
+      const ctx = c.getContext('2d'), w = c.width, h = c.height, t = state.tick;
+      const horizon = Math.floor(h * 0.52);
+
+      ctx.fillStyle = '#8FAAC2'; ctx.fillRect(0, 0, w, horizon);
+      ctx.fillStyle = '#A8C2D6'; ctx.fillRect(0, horizon - 14, w, 14);
+      ctx.fillStyle = '#7392AC'; ctx.fillRect(0, horizon, w, h - horizon);
+      ctx.fillStyle = '#8FAAC2'; ctx.fillRect(0, horizon, w, 5);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (let i = 0; i < 20; i++) {
+        ctx.fillRect(Math.floor((i * 39 + t * 0.14) % w), horizon + 6 + (i * 11) % Math.max(10, h - horizon - 14), 7, 1);
+      }
+
+      // Soft distant green islands
+      ctx.fillStyle = '#9EC45B'; ctx.fillRect(Math.floor(w * 0.15), horizon - 5, 34, 5);
+      ctx.fillStyle = '#4E744B'; ctx.fillRect(Math.floor(w * 0.72), horizon - 7, 44, 7);
+
+      // Center bobbing straw-hat boat
+      drawPixelBoat(ctx, Math.floor(w * 0.5), Math.floor(h * 0.62), 1, t);
+
+      // Foreground stepped grass, ruins & deep bushes
+      const sway = Math.round(Math.sin(t * 0.04));
+      ctx.fillStyle = '#9EC45B'; ctx.fillRect(0, h - 20, 52, 20);
+      ctx.fillStyle = '#C8E06C'; ctx.fillRect(0, h - 25, 36, 7);
+      drawRuinPillar(ctx, 22, h - 25, 22, 'tower');
+      drawPixelBush(ctx, 10, h - 5, 18, sway);
+      drawPixelBush(ctx, 38, h - 4, 13, -sway);
+
+      ctx.fillStyle = '#9EC45B'; ctx.fillRect(w - 54, h - 18, 54, 18);
+      drawRuinPillar(ctx, w - 26, h - 18, 15, 'citadel');
+      drawPixelBush(ctx, w - 14, h - 5, 19, -sway);
+      drawPixelBush(ctx, w - 42, h - 4, 12, sway);
+
+      drawWindStreaks(ctx, w, h);
+    }
+
+    /* --- P2 Canvas --- */
+    function renderP2Canvas() {
+      const c = document.getElementById('p2-canvas'); if (!c) return;
+      const ctx = c.getContext('2d'), w = c.width, h = c.height, t = state.tick;
+      const sea = getSea();
+
+      state.p2Boat.x += (state.p2Boat.tx - state.p2Boat.x) * 0.08;
+      state.p2Boat.y += (state.p2Boat.ty - state.p2Boat.y) * 0.08;
+
+      ctx.fillStyle = '#7392AC'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#8FAAC2'; ctx.fillRect(0, 0, w, Math.floor(h * 0.22));
+
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let i = 0; i < 24; i++) ctx.fillRect(Math.floor((i * 43 + t * 0.12) % w), Math.floor((i * 19) % h), 8, 1);
+
+      sea.occupations.forEach(occ => {
+        const ix = Math.floor(occ.islandPos.x * w);
+        const iy = Math.floor(occ.islandPos.y * h);
+        const sel = state.selectedOccId === occ.id;
+        const exp = state.exploredIds.has(occ.id);
+
+        ctx.fillStyle = sel ? '#C8E06C' : 'rgba(255,255,255,0.45)';
+        ctx.fillRect(ix - 24, iy + 5, 48, 8);
+        ctx.fillStyle = '#B7B09C'; ctx.fillRect(ix - 20, iy + 2, 40, 7);
+        ctx.fillStyle = '#4E744B'; ctx.fillRect(ix - 18, iy - 3, 36, 7);
+        ctx.fillStyle = '#9EC45B'; ctx.fillRect(ix - 14, iy - 7, 28, 5);
+        ctx.fillStyle = '#C8E06C'; ctx.fillRect(ix - 10, iy - 10, 20, 4);
+        drawRuinPillar(ctx, ix - 4, iy - 10, 12, occ.ruinStyle);
+        drawPixelBush(ctx, ix + 10, iy - 4, 6, 0);
+
+        const label = (exp ? '✓ ' : '') + occ.name;
+        const bw = Math.max(48, label.length * 6 + 10);
+        ctx.fillStyle = sel ? '#34523A' : '#F7F3E8';
+        ctx.fillRect(ix - Math.floor(bw / 2), iy + 15, bw, 11);
+        ctx.strokeStyle = '#2C3E32'; ctx.strokeRect(ix - Math.floor(bw / 2), iy + 15, bw, 11);
+        ctx.fillStyle = sel ? '#C8E06C' : '#2C3E32';
+        ctx.font = 'bold 6px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, ix, iy + 23);
+      });
+
+      drawPixelBoat(ctx, state.p2Boat.x * w, state.p2Boat.y * h, state.p2Boat.facing, t);
+      drawWindStreaks(ctx, w, h);
+    }
+
+    /* --- P3 Canvas (Sky Color Transitions + 3 Quest Nodes + 2 NPCs + Lighthouse) --- */
+    function renderP3Canvas() {
+      const c = document.getElementById('p3-canvas'); if (!c) return;
+      const ctx = c.getContext('2d'), w = c.width, h = c.height, t = state.tick;
+      const occ = getOcc();
+      const doneSet = getOccCompletedSet(occ.id);
+      const doneCnt = doneSet.size;
+
+      // Update player walk
+      const dx = state.p3Player.tx - state.p3Player.x;
+      const dy = state.p3Player.ty - state.p3Player.y;
+      if (Math.hypot(dx, dy) > 0.008) {
+        state.p3Player.x += dx * 0.1; state.p3Player.y += dy * 0.1; state.p3Player.walking = true;
+      } else {
+        state.p3Player.walking = false;
+      }
+
+      // Sky gradient based on roaming progress: Morning -> Afternoon -> Warm Sunset
+      const horizon = Math.floor(h * 0.40);
+      if (doneCnt === 0) {
+        ctx.fillStyle = '#8FAAC2'; ctx.fillRect(0, 0, w, horizon);
+        ctx.fillStyle = '#A8C4DA'; ctx.fillRect(0, horizon - 12, w, 12);
+      } else if (doneCnt === 1) {
+        ctx.fillStyle = '#7EA8C9'; ctx.fillRect(0, 0, w, horizon);
+        ctx.fillStyle = '#E8D4A2'; ctx.fillRect(0, horizon - 14, w, 14);
+      } else {
+        ctx.fillStyle = '#8B7FA8'; ctx.fillRect(0, 0, w, horizon);
+        ctx.fillStyle = '#E89C84'; ctx.fillRect(0, horizon - 18, w, 10);
+        ctx.fillStyle = '#F4C49C'; ctx.fillRect(0, horizon - 8, w, 8);
+      }
+
+      // Distant stone terrace & sunlit grass island
+      ctx.fillStyle = '#B7B09C'; ctx.fillRect(0, horizon, w, 8);
+      ctx.fillStyle = '#4E744B'; ctx.fillRect(0, horizon + 6, w, h - horizon);
+      ctx.fillStyle = '#9EC45B'; ctx.fillRect(Math.floor(w * 0.05), horizon + 8, Math.floor(w * 0.90), h - horizon - 8);
+      ctx.fillStyle = '#C8E06C'; ctx.fillRect(Math.floor(w * 0.14), horizon + 10, Math.floor(w * 0.72), Math.floor(h * 0.28));
+
+      // Iconic stone ruins
+      drawRuinPillar(ctx, Math.floor(w * 0.28), horizon + 12, 22, 'tower');
+      drawRuinPillar(ctx, Math.floor(w * 0.56), horizon + 11, 15, 'citadel');
+
+      // Right-side Lighthouse
+      const lx = Math.floor(w * 0.89), ly = Math.floor(h * 0.54);
+      drawLighthouse(ctx, lx, ly, doneCnt >= 3, t);
+      ctx.fillStyle = doneCnt >= 3 ? '#34523A' : '#F7F3E8';
+      ctx.fillRect(lx - 18, ly + 3, 36, 9);
+      ctx.strokeStyle = '#2C3E32'; ctx.strokeRect(lx - 18, ly + 3, 36, 9);
+      ctx.fillStyle = doneCnt >= 3 ? '#FFE066' : '#586C5E';
+      ctx.font = 'bold 5.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(doneCnt >= 3 ? '🗼 归航灯塔' : '灯塔(未亮)', lx, ly + 9.5);
+
+      // 3 Glowing Time-Period Quest Nodes
+      occ.quests.forEach((q, idx) => {
+        const qx = Math.floor(q.x * w), qy = Math.floor(q.y * h);
+        const done = doneSet.has(idx);
+        const pulse = Math.sin(t * 0.12 + idx) * 2;
+        if (!done) {
+          ctx.fillStyle = 'rgba(255, 224, 102, 0.45)';
+          ctx.beginPath(); ctx.arc(qx, qy, 8 + pulse, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = done ? '#4E744B' : '#C99348';
+        ctx.fillRect(qx - 5, qy - 5, 10, 10);
+        ctx.strokeStyle = '#2C3E32'; ctx.strokeRect(qx - 5, qy - 5, 10, 10);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(done ? '✓' : '!', qx, qy + 2);
+
+        const lbl = q.period.replace(/^[^\s]+\s/, '');
+        const bw = lbl.length * 5.8 + 8;
+        ctx.fillStyle = done ? '#E6F0DC' : '#F7F3E8';
+        ctx.fillRect(qx - Math.floor(bw / 2), qy + 8, bw, 9);
+        ctx.strokeStyle = '#2C3E32'; ctx.strokeRect(qx - Math.floor(bw / 2), qy + 8, bw, 9);
+        ctx.fillStyle = '#2C3E32'; ctx.font = 'bold 5.5px "PingFang SC", sans-serif';
+        ctx.fillText(lbl, qx, qy + 14.5);
+      });
+
+      // 2 Practitioner NPCs with AI Speech Bubble Indicator
+      occ.npcs.forEach((npc, idx) => {
+        const nx = Math.floor(npc.x * w), ny = Math.floor(npc.y * h);
+        const bob = Math.round(Math.sin(t * 0.07 + idx * 2) * 0.7);
+        drawPixelPerson(ctx, nx, ny, npc.shirt, npc.hair, bob, false);
+
+        // Floating '?' if anti-hallucination miss triggered, else speech bubble
+        const qTimer = state.npcQuestionMark[npc.id] || 0;
+        if (qTimer > 0) {
+          state.npcQuestionMark[npc.id] = qTimer - 1;
+          ctx.fillStyle = '#C85A4B'; ctx.fillRect(nx - 5, ny - 23, 10, 9);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('?', nx, ny - 16.5);
+        } else {
+          ctx.fillStyle = '#F7F3E8'; ctx.fillRect(nx - 7, ny - 22, 14, 8);
+          ctx.strokeStyle = '#2C3E32'; ctx.strokeRect(nx - 7, ny - 22, 14, 8);
+          ctx.fillStyle = '#4E744B'; ctx.font = 'bold 5.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('AI', nx, ny - 16);
+        }
+
+        const bw = npc.name.length * 5.6 + 8;
+        ctx.fillStyle = '#34523A'; ctx.fillRect(nx - Math.floor(bw / 2), ny + 8, bw, 9);
+        ctx.fillStyle = '#F7F3E8'; ctx.font = 'bold 5.5px "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(npc.name, nx, ny + 14.5);
+      });
+
+      // Player Character
+      const px = Math.floor(state.p3Player.x * w), py = Math.floor(state.p3Player.y * h);
+      const pBob = state.p3Player.walking ? Math.round(Math.sin(t * 0.35) * 1.5) : 0;
+      drawPixelPerson(ctx, px, py, '#C99348', '#2C3E32', pBob, true);
+
+      // Foreground bushes
+      const sway = Math.round(Math.sin(t * 0.04));
+      drawPixelBush(ctx, 12, h - 4, 16, sway);
+      drawPixelBush(ctx, w - 12, h - 4, 16, -sway);
+
+      drawWindStreaks(ctx, w, h);
+    }
+
+    function animate() {
+      state.tick++;
+      if (state.page === 'p1') renderP1Canvas();
+      else if (state.page === 'p2') renderP2Canvas();
+      else if (state.page === 'p3') renderP3Canvas();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', setupActiveCanvas);
+    window.onload = function () {
+      render();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
