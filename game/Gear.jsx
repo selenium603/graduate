@@ -50,7 +50,7 @@ function Atlas({ industries, sail }) {
       </label>
       <MatchDescription query={query} matches={matches} />
       <div className="atlas-chart">
-        <img src="/像素海域地图.png" alt="职业群岛海图" />
+        <img src="/像素海域地图.webp" alt="职业群岛海图" />
         {industries.map((industry) => {
           const label = industry.name;
           const locked = industry.status !== "open";

@@ -1,10 +1,10 @@
 export function createBayRenderer(layer, boat) {
   const bayArt = new Image();
-  bayArt.src = "/清晨海湾-纯背景.png";
+  bayArt.src = "/清晨海湾-纯背景.webp";
   const waterMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let lastSeaFrame = -Infinity;
   return function paintBayWater(now) {
-    if (!boat.offsetParent || now - lastSeaFrame < 60) return;
+    if (now - lastSeaFrame < 60) return;
     lastSeaFrame = now;
 
     if (waterMotion.matches) {
@@ -12,6 +12,8 @@ export function createBayRenderer(layer, boat) {
       return;
     }
     if (!bayArt.complete || !bayArt.naturalWidth) return;
+    const sailing = boat.parentElement;
+    if (!sailing) return;
     const w = 432,
       h = Math.round((w * bayArt.naturalHeight) / bayArt.naturalWidth);
     const box = layer.getBoundingClientRect();
@@ -62,27 +64,28 @@ export function createBayRenderer(layer, boat) {
         t * 1.42
       );
     }
-    for (let y = horizon; y < h; y += 4) {
+    const tileWidth = 16, tileHeight = 5;
+    for (let y = horizon; y < h; y += tileHeight) {
       const depth = (y - horizon) / (h - horizon);
-      for (let x = Math.floor(left / 8) * 8; x < left + cw; x += 8) {
-        const z = Math.sin(phase(x + 4, y + 2));
+      for (let x = Math.floor(left / tileWidth) * tileWidth; x < left + cw; x += tileWidth) {
+        const z = Math.sin(phase(x + tileWidth / 2, y + tileHeight / 2));
         const shift = Math.round(z * 3.3 * depth);
         ctx.drawImage(
           bayArt,
           x * sx,
           (y + shift) * sy,
-          8 * sx,
-          4 * sy,
+          tileWidth * sx,
+          tileHeight * sy,
           x,
           y,
-          8,
-          4,
+          tileWidth,
+          tileHeight,
         );
       }
     }
     // Shade the windward face, then pick out short, broken lips on each passing crest.
-    for (let x = Math.floor(left / 3) * 3; x < left + cw; x += 3) {
-      for (let y = horizon + 2; y < h; y++) {
+    for (let x = Math.floor(left / 4) * 4; x < left + cw; x += 4) {
+      for (let y = horizon + 2; y < h; y += 2) {
         const depth = (y - horizon) / (h - horizon),
           a = phase(x, y),
           height = Math.cos(a);
@@ -93,13 +96,13 @@ export function createBayRenderer(layer, boat) {
         ctx.globalAlpha = edge
           ? (0.16 + 0.28 * depth) * patch
           : ((0.045 + 0.16 * depth) * patch * (height - 0.55)) / 0.45;
-        ctx.fillRect(x, y, 3, 1);
+        ctx.fillRect(x, y, 4, 1);
       }
     }
     ctx.restore();
     const waterline =
       top +
-      (boat.offsetParent.offsetTop + boat.offsetParent.offsetHeight * 0.25) /
+      (sailing.offsetTop + sailing.offsetHeight * 0.25) /
         zoom;
     const angle = phase(w / 2, waterline);
     boat.style.transform =

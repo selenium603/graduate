@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useId } from "react";
-export const boatArt = "/看山坐帆船-透明前景.png";
+export const boatArt = "/看山坐帆船-透明前景.webp";
 export function Wind({ port = false }) {
   return (
     <div className={(port ? "port-air " : "") + "sea-air"} aria-hidden="true">
@@ -18,10 +18,14 @@ export function Wind({ port = false }) {
     </div>
   );
 }
-export function animate(draw) {
+export function animate(draw, interval = 0) {
   let frame;
+  let lastFrame = -Infinity;
   function update(time) {
-    draw(time);
+    if (time - lastFrame >= interval - 1) {
+      lastFrame = time;
+      draw(time);
+    }
     frame = requestAnimationFrame(update);
   }
   frame = requestAnimationFrame(update);
@@ -66,7 +70,9 @@ export function EvidenceLinks({ sources }) {
           <a className="text-blue-800 underline" href={item.url} target="_blank" rel="noopener noreferrer">
             {item.title} ↗
           </a>
-          <span className="block">{item.author} · {item.date}</span>
+          {(item.author || item.date) && (
+            <span className="block">{[item.author, item.date].filter(Boolean).join(" · ")}</span>
+          )}
         </li>
       ))}
     </ul>

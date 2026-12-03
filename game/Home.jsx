@@ -23,7 +23,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", pointer);
-    const stop = animate(createBayRenderer(water.current, boat.current));
+    const stop = animate(createBayRenderer(water.current, boat.current), 1000 / 15);
     return () => {
       stop();
       window.removeEventListener("keydown", key);

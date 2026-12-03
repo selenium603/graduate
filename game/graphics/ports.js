@@ -1,9 +1,10 @@
-export function drawPorts(stage, boat, ports, now, reduced, arrive) {
+export function drawPorts(sprite, ctx, boat, ports, now, reduced, arrive) {
   const dt = Math.min(0.08, (now - (boat.lastTime || now)) / 1000);
   boat.lastTime = now;
   const t = now / 1000,
     still = reduced;
-  if (boat.route?.length) {
+  const sailing = boat.route?.length;
+  if (sailing) {
     const [x, y] = boat.route[0],
       dx = x - boat.x,
       dy = y - boat.y;
@@ -24,13 +25,16 @@ export function drawPorts(stage, boat, ports, now, reduced, arrive) {
       arrive(destination);
     }
   }
-  const sprite = stage.querySelector(".port-boat");
-  sprite.style.left = boat.x * 100 + "%";
-  sprite.style.top = boat.y * 100 + "%";
-  sprite.firstElementChild.style.transform = `translateY(${still ? 0 : Math.round(2.5 * Math.sin(t * 1.5))}px) scaleX(${boat.facing})`;
+  if (sailing) {
+    sprite.style.left = boat.x * 100 + "%";
+    sprite.style.top = boat.y * 100 + "%";
+  }
+  const transform = `translateY(${still ? 0 : Math.round(2.5 * Math.sin(t * 1.5))}px) scaleX(${boat.facing})`;
+  if (sprite.firstElementChild.style.transform !== transform) {
+    sprite.firstElementChild.style.transform = transform;
+  }
   if (now - (boat.waveTime || 0) < 80) return;
   boat.waveTime = now;
-  const ctx = stage.querySelector("canvas").getContext("2d");
   ctx.clearRect(0, 0, 384, 192);
   if (still) return;
   // Small rolling crests stay in navigable water outside the three shorelines.

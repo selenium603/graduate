@@ -78,7 +78,11 @@ export default function Report({ sea, occ, close }) {
           <div className="report-intro">
             <small>{sea.name} · {r.code}</small>
             <h2>职业简介</h2>
-            <p>{r.profile || occ.shortIntro}</p>
+            {Array.isArray(r.profile) ? (
+              <ul className="report-overview-points">
+                {r.profile.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+            ) : <p>{r.profile || occ.shortIntro}</p>}
             <h2>未来五年前景</h2>
             <p>{r.outlookShort}</p>
             <div className="text-xs">
@@ -161,6 +165,11 @@ export default function Report({ sea, occ, close }) {
                   <div>
                     <span className="path-avatar" aria-hidden="true">{person.initials}</span>
                     <h3>{person.name}</h3><small>{person.role}</small>
+                    {person.profileUrl && (
+                      <div className="mt-3">
+                        <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">查看知乎主页 ↗</a>
+                      </div>
+                    )}
                   </div>
                   <div>
                     <h3>{person.title}</h3>
@@ -181,7 +190,7 @@ export default function Report({ sea, occ, close }) {
             </section>
           )}
           <section className="space-y-2">
-            <div className="flex justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="font-black">✅ 下一步行动清单</h2>
               <span className="px-badge">
                 {completed.length}/{r.actions.length} 已完成
@@ -190,10 +199,11 @@ export default function Report({ sea, occ, close }) {
             {r.actions.map((a, i) => (
               <label
                 key={a}
-                className="flex items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer"
+                className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer leading-6"
               >
                 <input
                   type="checkbox"
+                  className="h-4 w-4 mt-1"
                   checked={completed.includes(i)}
                   onChange={() => toggle(i)}
                 />

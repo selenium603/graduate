@@ -79,15 +79,11 @@ export default function Sea({ sea }) {
   useLayoutEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const element = stage.current;
-    return animate((now) =>
-      drawPorts(
-        element,
-        boat.current,
-        chart.ports,
-        now,
-        motion.matches,
-        setSelected,
-      ),
+    const sprite = element.querySelector(".port-boat");
+    const water = element.querySelector("canvas").getContext("2d");
+    return animate(
+      (now) => drawPorts(sprite, water, boat.current, chart.ports, now, motion.matches, setSelected),
+      1000 / 30,
     );
   }, [chart]);
   function sail(index) {

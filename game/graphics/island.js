@@ -74,8 +74,8 @@ export function drawIsland(c, occ, doneSet, model, art) {
   const dx = model.player.tx - model.player.x;
   const dy = model.player.ty - model.player.y;
   if (Math.hypot(dx, dy) > 0.008) {
-    model.player.x += dx * 0.1;
-    model.player.y += dy * 0.1;
+    model.player.x += dx * 0.19;
+    model.player.y += dy * 0.19;
     model.player.walking = true;
   } else {
     model.player.walking = false;

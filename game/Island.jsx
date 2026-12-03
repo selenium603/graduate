@@ -158,7 +158,7 @@ function Scene({ occ, done, model, open }) {
     obs.observe(c.parentElement);
     resize();
     art.current ??= loadIslandArt();
-    const stop = animate(() => drawIsland(c, occ, done, model.current, art.current));
+    const stop = animate(() => drawIsland(c, occ, done, model.current, art.current), 1000 / 30);
     return () => {
       stop();
       obs.disconnect();
@@ -304,7 +304,7 @@ export default function Island({ sea, occ, initialReport = false }) {
             <strong>🌿 岛上空地 · 点击从业者，与 AI 分身对话</strong>
             <span>{occ.npcs.length} 位从业者在岛上</span>
           </header>
-          <div className="relative aspect-[2/1] bg-cover bg-center" style={{ backgroundImage: 'url("/AI研发岛初稿/临海工作室.png")', imageRendering: "pixelated" }}>
+          <div className="relative aspect-[2/1] bg-cover bg-center" style={{ backgroundImage: 'url("/AI研发岛初稿/临海工作室.webp")', imageRendering: "pixelated" }}>
             <Scene occ={occ} done={done} model={model} open={setPanel} />
           </div>
           {panel?.type === "npc" && (
