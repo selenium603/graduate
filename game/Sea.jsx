@@ -9,6 +9,7 @@ import { Wind, Source, boatArt, animate } from "./shared";
 
 function ShoreLetter({ sea, occ, art, close }) {
   const [source, setSource] = useState(false);
+  const references = occ.sources ?? (occ.source ? [occ.source] : []);
   const position = ["0% 39%", "52% 73%", "100% 27%"][
     sea.occupations.indexOf(occ)
   ];
@@ -33,13 +34,13 @@ function ShoreLetter({ sea, occ, art, close }) {
         </button>
       </div>
       <article className="letter-body">
-        <p>看山，你来得正好。</p>
+        <p>{occ.letterCredit ? "知乎职业资料" : "看山，你来得正好。"}</p>
         <p>
           {occ.id === "ai-app"
             ? "下午就要演示了，客服助手却还在一本正经地答错。你会先翻它检索到的资料，还是先检查它答错过哪些问题？"
-            : occ.quests[0].scenario}
+            : occ.quests?.[0]?.scenario ?? occ.shortIntro}
         </p>
-        <p className="letter-sign">—— 岛上的{occ.name}</p>
+        <p className="letter-sign">{occ.letterCredit ?? "—— 岛上的" + occ.name}</p>
         <details>
           <summary>查看职业前景与一线观察</summary>
           <h3>职业速览</h3>
@@ -49,20 +50,21 @@ function ShoreLetter({ sea, occ, art, close }) {
           <h3>一线观察</h3>
           <p>{occ.obs}</p>
           <p>{occ.conclusion}</p>
-          <button className="px-btn" onClick={() => setSource(true)}>
-            查看知乎原文溯源 ↗
-          </button>
+          {references.length > 0 && (
+            <button className="px-btn" onClick={() => setSource(true)}>
+              {occ.sources ? "查看原文和依据 ↗" : "查看知乎原文溯源 ↗"}
+            </button>
+          )}
         </details>
       </article>
       <footer>
-        <Link
-          className="px-btn px-btn-grass block text-center"
-          href={"/sea/" + sea.id + "/" + occ.id}
-        >
-          登岛，体验这一天 →
-        </Link>
+        {occ.report ? (
+          <Link className="px-btn px-btn-grass block text-center" href={"/sea/" + sea.id + "/" + occ.id}>
+            登岛，体验这一天 →
+          </Link>
+        ) : <p>职业体验准备中</p>}
       </footer>
-      {source && <Source source={occ.source} close={() => setSource(false)} />}
+      {source && <Source source={occ.sources ?? occ.source} close={() => setSource(false)} />}
     </aside>
   );
 }
@@ -141,6 +143,7 @@ export default function Sea({ sea }) {
             <Wind port />
             {sea.occupations.map((o, i) => {
               const [x, y, w, h] = chart.ports[i].area;
+              const explored = log.islands.includes(o.id);
               return (
                 <button
                   className="port-target"
@@ -154,8 +157,11 @@ export default function Sea({ sea }) {
                   }}
                 >
                   <span>
-                    {log.islands.includes(o.id) ? "✓ " : ""}
+                    {explored ? "✓ " : ""}
                     {o.name}
+                    {o.id === "llm-algo" && explored && (
+                      <small className="block text-[10px] text-[#446444]">已探索</small>
+                    )}
                   </span>
                 </button>
               );

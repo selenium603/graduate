@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
-import { Dialog, Source, animate } from "./shared";
+import { Dialog, EvidenceLinks, Source, animate } from "./shared";
 import { drawIsland } from "./graphics/island";
 
 function Quest({ quest, complete, close }) {
@@ -32,7 +32,7 @@ function Quest({ quest, complete, close }) {
               ))}
             </div>
             <p className="text-xs text-center">
-              没有标准答案，选一个更贴近你直觉的做法
+              {quest.source ? "选一个处理办法，翻卡查看案例反馈" : "没有标准答案，选一个更贴近你直觉的做法"}
             </p>
           </div>
           {choice && (
@@ -43,7 +43,8 @@ function Quest({ quest, complete, close }) {
               <p>{choice.reply}</p>
               <div className="p-3 bg-[#FEF3E2] border-2 border-[#C99348]">
                 <strong>💌 知乎从业者的真实成就瞬间</strong>
-                <p>“{quest.joy}”</p>
+                <p>{quest.source ? quest.joy : "“" + quest.joy + "”"}</p>
+                {quest.source && <EvidenceLinks sources={[quest.source]} />}
               </div>
               <button className="px-btn px-btn-grass" onClick={close}>
                 收进小背包，继续漫游 →
@@ -55,23 +56,57 @@ function Quest({ quest, complete, close }) {
     </Dialog>
   );
 }
-function Npc({ occ, npc, close, miss }) {
+function Npc({ occ, npc, recentQuest, close, miss }) {
   const { chats, setChats } = useVoyage();
   const key = occ.id + "/" + npc.id;
+  const simulated = npc.tags.includes("角色模拟");
+  const sourceOnly = npc.sourceOnly;
   const history = chats[key] || [{ role: "npc", text: npc.greeting }];
   const [question, setQuestion] = useState(""),
-    [source, setSource] = useState(false);
+    [source, setSource] = useState(null);
   const body = useRef(null);
+  const request = useRef(null);
   useEffect(() => {
     body.current.scrollTop = body.current.scrollHeight;
   }, [history.length]);
-  function ask(raw) {
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function ask(raw) {
     const text = raw.trim();
-    if (!text) return;
-    const hit = npc.kb.find((item) =>
-      item.keys.some((k) => text.toLowerCase().includes(k)),
-    );
+    if (!text || request.current) return;
+    const caseSource = recentQuest?.source?.url;
+    let hit;
+    if (sourceOnly && occ.id === "llm-algo") {
+      const controller = new AbortController();
+      request.current = controller;
+      const last = history.findLast((item) => item.passageId && item.caseSource === caseSource);
+      setQuestion("");
+      try {
+        const response = await fetch("/api/careers/" + encodeURIComponent(occ.id) + "/dialogue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            npcId: npc.id,
+            text,
+            caseSource,
+            passageId: last?.passageId,
+            previousQuestion: history.findLast((item) => item.role === "user")?.text,
+          }),
+          signal: controller.signal,
+        });
+        if (response.ok) hit = await response.json();
+      } catch {
+        hit = null;
+      } finally {
+        request.current = null;
+      }
+      if (controller.signal.aborted) return;
+    } else {
+      hit = npc.kb?.find((item) => item.keys.some((k) => text.toLowerCase().includes(k)));
+      setQuestion("");
+    }
     if (!hit) miss();
+    const references = hit?.sources;
     setChats((prev) => ({
       ...prev,
       [key]: [
@@ -81,15 +116,21 @@ function Npc({ occ, npc, close, miss }) {
           role: "npc",
           text:
             hit?.answer ||
-            "没有检索到 TA 关于这个问题的公开经验，你可以把这个问题带回知乎直接向本人提问。",
-          ref: hit?.ref,
+            (sourceOnly
+              ? "TA 的知乎公开资料里暂未找到对应内容。你可以换一个与这篇文章相关的问题。"
+              : simulated
+                ? "现有资料没覆盖这个问题。可以试试下方的建议问题。"
+                : "没有检索到 TA 关于这个问题的公开经验，你可以把这个问题带回知乎直接向本人提问。"),
+          ref: references ? (references.length > 1 ? "查看对应的知乎原文" : "查看知乎原文") : hit?.ref,
+          source: references ? (references.length > 1 ? references : references[0]) : hit?.source,
+          passageId: sourceOnly ? hit?.id : undefined,
+          caseSource: sourceOnly ? caseSource : undefined,
         },
       ],
     }));
-    setQuestion("");
   }
   return (
-    <Dialog title={npc.name} close={close} className="npc-sheet">
+    <Dialog title={npc.author ?? npc.name} close={close} className="npc-sheet">
       <div className="flex gap-2">
         {npc.tags.map((t) => (
           <span className="px-badge" key={t}>
@@ -97,7 +138,7 @@ function Npc({ occ, npc, close, miss }) {
           </span>
         ))}
       </div>
-      <p className="text-xs">基于 TA 的知乎公开回答生成 · 仅检索真实过往经验</p>
+      <p className="text-xs">{simulated && !sourceOnly ? "模拟角色。回复整理自公开案例和访谈。" : "基于 TA 的知乎公开回答生成 · 仅检索真实过往经验"}</p>
       <div
         ref={body}
         role="log"
@@ -113,11 +154,11 @@ function Npc({ occ, npc, close, miss }) {
                 : "bg-white")
             }
           >
-            {m.text}
+            {m.passageId ? <div className="whitespace-pre-line">{m.text}</div> : m.text}
             {m.ref && (
               <button
                 className="block text-xs text-blue-700 underline"
-                onClick={() => setSource(true)}
+                onClick={() => setSource(m.source ?? occ.source)}
               >
                 📎 {m.ref} ↗
               </button>
@@ -148,7 +189,7 @@ function Npc({ occ, npc, close, miss }) {
         />
         <button className="px-btn px-btn-grass">发送</button>
       </form>
-      {source && <Source source={occ.source} close={() => setSource(false)} />}
+      {source && <Source source={source} close={() => setSource(null)} />}
     </Dialog>
   );
 }
@@ -206,6 +247,62 @@ function Scene({ occ, done, model, open }) {
     </>
   );
 }
+function Threshold({ occ, sea, close, finish }) {
+  const loadFromApi = Boolean(occ.thresholdSources?.length);
+  const isLlmCareer = occ.id === "llm-algo";
+  const [state, setState] = useState({ decision: null, error: false });
+  useEffect(() => {
+    if (!loadFromApi) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ industryId: sea.id });
+    fetch("/api/careers/" + encodeURIComponent(occ.id) + "?" + params, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw Error("Career unavailable");
+        return response.json();
+      })
+      .then((decision) => {
+        if (decision.careerId !== occ.id || decision.industryId !== sea.id) throw Error("Career mismatch");
+        if (!controller.signal.aborted) setState({ decision, error: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ decision: null, error: true });
+      });
+    return () => controller.abort();
+  }, [loadFromApi, occ.id, sea.id]);
+
+  const returnPath = "/sea/" + sea.id;
+  const decision = loadFromApi ? state.decision : {
+    summary: occ.summary,
+    threshold: occ.threshold,
+    sources: [],
+    returnPath,
+    reportPath: returnPath + "/" + occ.id + "/report",
+  };
+  return (
+    <Dialog title={"🗼 " + occ.name + " · 离岛总结"} close={close}>
+      {decision ? (
+        <>
+          <p>{decision.summary}</p>
+          <div className="p-3 bg-[#FEF3E2] border-2 border-[#C99348]">
+            <strong>{loadFromApi ? "入行准备与岗位门槛" : "现实硬性门槛"}</strong>
+            <p className={isLlmCareer ? "whitespace-pre-line" : undefined}>{decision.threshold}</p>
+            <EvidenceLinks sources={decision.sources} />
+          </div>
+          <p>体验完这一天，你对这座职业岛感兴趣吗？</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="px-btn" onClick={() => finish(decision.returnPath)}>
+              {isLlmCareer ? "不感兴趣，返回职业列表" : "换座岛看看"}
+            </button>
+            <button className="px-btn px-btn-grass" onClick={() => finish(decision.reportPath)}>
+              {isLlmCareer ? "感兴趣，查看探索报告 ✨" : "感兴趣，生成探索报告 ✨"}
+            </button>
+          </div>
+        </>
+      ) : <p role="status">{state.error ? "暂时无法加载这个岗位的资料，请关闭后重试。" : "正在加载岗位门槛…"}</p>}
+    </Dialog>
+  );
+}
+
 const empty = [];
 export default function Island({ sea, occ }) {
   const router = useRouter(),
@@ -213,6 +310,7 @@ export default function Island({ sea, occ }) {
   const indices = quests[occ.id] || empty;
   const done = useMemo(() => new Set(indices), [indices]);
   const [panel, setPanel] = useState(null);
+  const lastQuest = useRef(null);
   const model = useRef({
     player: { x: 0.12, y: 0.74, tx: 0.12, ty: 0.74, facing: 1 },
     tick: 0,
@@ -230,10 +328,10 @@ export default function Island({ sea, occ }) {
   }, []);
   const seaPath = "/sea/" + sea.id;
   const close = () => setPanel(null);
-  function finish(report) {
+  function finish(path) {
     record("islands", occ.id);
     close();
-    router.push(report ? seaPath + "/" + occ.id + "/report" : seaPath);
+    router.push(path);
   }
   return (
     <main className="flex flex-col h-screen overflow-hidden bg-[#F7F3E8]">
@@ -278,7 +376,9 @@ export default function Island({ sea, occ }) {
           <span className="px-panel-sm p-2 text-xs font-bold">
             {done.size === 3
               ? "🗼 右侧灯塔已点亮！点击灯塔查看职业门槛与报告"
-              : "👆 点击岛上的时段节点体验微抉择，或点击知乎从业者与 TA 对话"}
+              : occ.thresholdSources?.length
+                ? "👆 点击时段节点体验工作案例，或向任务导览提问"
+                : "👆 点击岛上的时段节点体验微抉择，或点击知乎从业者与 TA 对话"}
           </span>
           {done.size === 3 && (
             <button
@@ -293,7 +393,10 @@ export default function Island({ sea, occ }) {
       {panel?.type === "quest" && (
         <Quest
           quest={occ.quests[panel.index]}
-          complete={() => complete(occ.id, panel.index)}
+          complete={() => {
+            lastQuest.current = panel.index;
+            complete(occ.id, panel.index);
+          }}
           close={close}
         />
       )}
@@ -301,6 +404,7 @@ export default function Island({ sea, occ }) {
         <Npc
           occ={occ}
           npc={occ.npcs[panel.index]}
+          recentQuest={occ.quests[lastQuest.current ?? indices.at(-1)]}
           close={close}
           miss={() => {
             model.current.marks[occ.npcs[panel.index].id] = 160;
@@ -308,25 +412,7 @@ export default function Island({ sea, occ }) {
         />
       )}
       {panel?.type === "threshold" && (
-        <Dialog title={"🗼 " + occ.name + " · 离岛总结"} close={close}>
-          <p>{occ.summary}</p>
-          <div className="p-3 bg-[#FEF3E2] border-2 border-[#C99348]">
-            <strong>现实硬性门槛</strong>
-            <p>{occ.threshold}</p>
-          </div>
-          <p>体验完这一天，你对这座职业岛感兴趣吗？</p>
-          <div className="flex flex-wrap gap-2">
-            <button className="px-btn" onClick={() => finish(false)}>
-              换座岛看看
-            </button>
-            <button
-              className="px-btn px-btn-grass"
-              onClick={() => finish(true)}
-            >
-              感兴趣，生成探索报告 ✨
-            </button>
-          </div>
-        </Dialog>
+        <Threshold occ={occ} sea={sea} close={close} finish={finish} />
       )}
     </main>
   );

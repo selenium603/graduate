@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useVoyage } from "./Voyage";
+import { EvidenceLinks } from "./shared";
 
 export default function Report({ sea, occ }) {
   const { checks, setChecks, quests } = useVoyage();
@@ -9,6 +10,7 @@ export default function Report({ sea, occ }) {
     [manual, setManual] = useState("");
   const r = occ.report,
     completed = checks[occ.id] || [];
+  const compact = occ.id === "llm-algo";
   function toggle(i) {
     setChecks((prev) => {
       const list = prev[occ.id] || [];
@@ -36,9 +38,9 @@ export default function Report({ sea, occ }) {
     }
   }
   return (
-    <main className="min-h-screen bg-[#8FAAC2] py-8 px-4">
+    <main className={"min-h-screen bg-[#8FAAC2] px-4 " + (compact ? "py-4" : "py-8")}>
       <article className="max-w-3xl mx-auto px-panel overflow-hidden animate-pop">
-        <header className="bg-[#34523A] text-[#F7F3E8] p-6 flex flex-wrap justify-between items-start gap-4">
+        <header className={"bg-[#34523A] text-[#F7F3E8] flex flex-wrap justify-between items-start gap-4 " + (compact ? "px-5 py-4" : "p-6")}>
           <div className="flex-1 min-w-[220px] space-y-2">
             <span className="px-badge bg-[#C8E06C]">{r.code}</span>　
             <small>🌊 {sea.name} · 一页纸探索报告</small>
@@ -57,7 +59,8 @@ export default function Report({ sea, occ }) {
               : "快速直达"}
           </div>
         </header>
-        <div className="p-6 space-y-6">
+        <div className={compact ? "px-5 py-4 space-y-4" : "p-6 space-y-6"}>
+          {r.profile && <section><h2 className="font-black">职业画像</h2><p>{r.profile}</p></section>}
           <section className="space-y-3">
             <h2 className="font-black">🎓 推荐大学专业 & 核心必修课</h2>
             <div className="flex flex-wrap gap-2">
@@ -89,7 +92,7 @@ export default function Report({ sea, occ }) {
             {r.actions.map((a, i) => (
               <label
                 key={a}
-                className="flex items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer"
+                  className={"flex items-start gap-3 bg-white border-2 border-[#2C3E32] cursor-pointer " + (compact ? "px-3 py-2" : "p-3")}
               >
                 <input
                   type="checkbox"
@@ -102,11 +105,14 @@ export default function Report({ sea, occ }) {
               </label>
             ))}
           </section>
-          <section className="p-4 bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] text-center">
+          <section className={"bg-[#ECE5D3] border-2 border-dashed border-[#4E744B] text-center " + (compact ? "p-3" : "p-4")}>
             <h2>✦ 温暖人文寄语</h2>
             <strong>“{r.wish}”</strong>
           </section>
-          <details className="space-y-3">
+          {r.sources?.length > 0 && (
+            <details><summary className="px-btn cursor-pointer">查看课程、招聘与前景来源</summary><EvidenceLinks sources={r.sources} /></details>
+          )}
+          {r.routes?.length > 0 && <details className="space-y-3">
             <summary className="px-btn cursor-pointer">
               📌 查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
             </summary>
@@ -128,7 +134,7 @@ export default function Report({ sea, occ }) {
                 </p>
               ))}
             </div>
-          </details>
+          </details>}
           <footer className="flex justify-between flex-wrap gap-2">
             <Link className="px-btn" href={"/sea/" + sea.id}>
               ← 返回海域继续探索

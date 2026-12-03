@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { SEAS } from "../../../game/data";
+import { hasExperience } from "../../../game/catalog";
 import Sea from "../../../game/Sea";
 import Island from "../../../game/Island";
 import Report from "../../../game/Report";
@@ -8,7 +9,7 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return SEAS.flatMap((sea) => [
     { route: [sea.id] },
-    ...sea.occupations.flatMap((o) => [
+    ...sea.occupations.filter(hasExperience).flatMap((o) => [
       { route: [sea.id, o.id] },
       { route: [sea.id, o.id, "report"] },
     ]),
@@ -22,7 +23,7 @@ export default async function SeaRoute({ params }) {
   if (!sea) notFound();
   if (!job) return <Sea key={id} sea={sea} />;
   const occ = sea.occupations.find((o) => o.id === job);
-  if (!occ) notFound();
+  if (!hasExperience(occ)) notFound();
   const seaInfo = { id: sea.id, name: sea.name };
   if (!view) return <Island key={job} sea={seaInfo} occ={occ} />;
   if (view === "report") return <Report sea={seaInfo} occ={occ} />;

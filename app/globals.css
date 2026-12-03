@@ -171,13 +171,13 @@ canvas.pixel-canvas {
 .sea-zone[data-sea="cs"]{inset:5% 52% 48% 3%}
 .sea-zone[data-sea="semi"]{inset:5% 3% 66% 61%}
 .sea-zone[data-sea="air"]{inset:34% 21% 36% 49%}
-.sea-zone[data-sea="finance"]{inset:61% 54% 7% 5%}
+.sea-zone[data-sea="silver"]{inset:61% 54% 7% 5%}
 .sea-zone[data-sea="energy"]{inset:66% 3% 5% 56%}
 .sea-zone::before{content:"";position:absolute;inset:0;opacity:0;--arm:clamp(10px,1.4vw,19px);--bar:linear-gradient(#fff4cd,#fff4cd);background:var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom,var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom;background-size:var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,3px var(--arm),3px var(--arm),3px var(--arm),3px var(--arm);background-repeat:no-repeat;filter:drop-shadow(1px 1px 0 #30463d)}
 .sea-zone:focus-visible{outline:none}
 .sea-zone:is(:hover,:focus-visible,:active)::before{opacity:1}
 .sea-name{display:block;background:#fff0cc;padding:3px 5px;border:1px solid #544b38;box-shadow:1px 2px 0 #3d433a99}
-.sea-name i{display:block;width:var(--label-width);height:16px;background:url("/海域像素字.png") no-repeat 0 var(--row);image-rendering:pixelated}
+.sea-name{font-size:clamp(9px,1.4vw,16px);font-weight:800;line-height:1.3;color:#302e23;text-align:center}.sea-name small{display:block;font-size:.72em}.sea-zone[data-matched] .sea-name{background:#e7efa7;border-color:#456447;box-shadow:0 0 0 2px #70924f}.sea-zone[data-matched]::before{opacity:1}
 .atlas-notice:not(:empty){position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#2c4039;color:#fff1d8;border:1px solid #f5dba3;font-size:13px;white-space:nowrap;pointer-events:none}
 .atlas-log{margin-top:12px}.atlas-log h3{font-size:14px}.atlas-entries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:5px}
 .atlas-entry{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 4px;border-top:1px solid #bcaf91;font-size:13px}.atlas-entry span{color:#5d6557}
