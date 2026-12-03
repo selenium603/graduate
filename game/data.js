@@ -7,6 +7,7 @@ const careerGroups = [
         occupations: [
           {
             id: 'ai-app',
+            funTitle: 'AI 接线员',
             name: 'AI 应用研发工程师',
             islandPos: { x: 0.24, y: 0.44 },
             ruinStyle: 'tower',
@@ -113,6 +114,7 @@ const careerGroups = [
           llmCareer,
           {
             id: 'fullstack',
+            funTitle: '交互搭建师',
             name: '全栈/前端架构师',
             islandPos: { x: 0.76, y: 0.36 },
             ruinStyle: 'arch',
@@ -223,6 +225,7 @@ const careerGroups = [
         occupations: [
           {
             id: 'digital-ic',
+            funTitle: '硅片建筑师',
             name: '数字 IC 设计工程师',
             islandPos: { x: 0.24, y: 0.44 },
             ruinStyle: 'tower',
@@ -328,6 +331,7 @@ const careerGroups = [
           },
           {
             id: 'ic-verify',
+            funTitle: '波形侦探',
             name: '芯片验证工程师',
             islandPos: { x: 0.52, y: 0.62 },
             ruinStyle: 'arch',
@@ -432,6 +436,7 @@ const careerGroups = [
           },
           {
             id: 'pie',
+            funTitle: '良率追踪者',
             name: '工艺整合工程师',
             islandPos: { x: 0.76, y: 0.36 },
             ruinStyle: 'citadel',
@@ -544,6 +549,7 @@ const careerGroups = [
         occupations: [
           {
             id: 'industry-res',
+            funTitle: '财报侦探',
             name: '社区养老服务协调员',
             islandPos: { x: 0.24, y: 0.44 },
             ruinStyle: 'tower',
@@ -649,6 +655,7 @@ const careerGroups = [
           },
           {
             id: 'monetization',
+            funTitle: '付费关卡设计师',
             name: '适老化改造设计师',
             islandPos: { x: 0.52, y: 0.62 },
             ruinStyle: 'arch',
@@ -754,6 +761,7 @@ const careerGroups = [
           },
           {
             id: 'quant-data',
+            funTitle: '策略实验员',
             name: '老年辅具产品经理',
             islandPos: { x: 0.76, y: 0.36 },
             ruinStyle: 'citadel',

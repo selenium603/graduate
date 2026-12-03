@@ -43,6 +43,7 @@ function ShoreLetter({ sea, occ, art, close }) {
         <p className="letter-sign">{occ.letterCredit ?? "—— 岛上的" + occ.name}</p>
         <details>
           <summary>查看职业前景与一线观察</summary>
+          {!occ.report && occ.funTitle && <span className="px-badge bg-[#e0e8bf]">{occ.funTitle}</span>}
           <h3>职业速览</h3>
           <p>{occ.shortIntro}</p>
           <h3>未来五年前景</h3>

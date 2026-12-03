@@ -76,7 +76,7 @@ export default function Report({ sea, occ, close }) {
             <img src="/AI研发岛初稿/看山-挥手.png" alt="挥手的看山" />
           </div>
           <div className="report-intro">
-            <small>{sea.name} · {r.code}</small>
+            {occ.funTitle && <div className="mb-4"><span className="px-badge bg-[#e0e8bf]">{occ.funTitle}</span></div>}
             <h2>职业简介</h2>
             {Array.isArray(r.profile) ? (
               <ul className="report-overview-points">
