@@ -1,8 +1,7 @@
 'use strict';
 
-const { copyFileSync, mkdirSync } = require('node:fs');
-const { join } = require('node:path');
+const { execSync } = require('node:child_process');
 
-const output = join(__dirname, 'dist');
-mkdirSync(output, { recursive: true });
-copyFileSync(join(__dirname, 'index.html'), join(output, 'index.html'));
+for (const command of ['npm ci --include=dev', 'npm run build']) {
+  execSync(command, { cwd: __dirname, stdio: 'inherit' });
+}

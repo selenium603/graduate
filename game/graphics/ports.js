@@ -1,0 +1,59 @@
+export function drawPorts(stage, boat, ports, now, reduced, arrive) {
+  const dt = Math.min(0.08, (now - (boat.lastTime || now)) / 1000);
+  boat.lastTime = now;
+  const t = now / 1000,
+    still = reduced;
+  if (boat.route?.length) {
+    const [x, y] = boat.route[0],
+      dx = x - boat.x,
+      dy = y - boat.y;
+    const distance = Math.hypot(dx, dy / 2),
+      step = dt * 0.36;
+    if (Math.abs(dx) > 0.003) boat.facing = dx > 0 ? 1 : -1;
+    if (still || distance <= step) {
+      boat.x = x;
+      boat.y = y;
+      boat.route.shift();
+    } else {
+      boat.x += (dx * step) / distance;
+      boat.y += (dy * step) / distance;
+    }
+    if (!boat.route.length) {
+      const destination = boat.destination;
+      boat.destination = null;
+      arrive(destination);
+    }
+  }
+  const sprite = stage.querySelector(".port-boat");
+  sprite.style.left = boat.x * 100 + "%";
+  sprite.style.top = boat.y * 100 + "%";
+  sprite.firstElementChild.style.transform = `translateY(${still ? 0 : Math.round(2.5 * Math.sin(t * 1.5))}px) scaleX(${boat.facing})`;
+  if (now - (boat.waveTime || 0) < 80) return;
+  boat.waveTime = now;
+  const ctx = stage.querySelector("canvas").getContext("2d");
+  ctx.clearRect(0, 0, 384, 192);
+  if (still) return;
+  // Small rolling crests stay in navigable water outside the three shorelines.
+  for (let i = 0; i < 80; i++) {
+    const x = (i * 67) % 380,
+      y = 49 + ((i * 37) % 140);
+    if (
+      ports.some(
+        ({ area: [l, top, w, h] }) =>
+          x + 13 >= l * 3.84 &&
+          x <= (l + w) * 3.84 + 3 &&
+          y >= top * 1.92 - 2 &&
+          y <= (top + h) * 1.92 + 3,
+      )
+    )
+      continue;
+    const phase = t * 1.35 + i * 0.91,
+      crest = (1 + Math.cos(phase)) / 2;
+    const u = Math.round(x + 3 * Math.sin(phase)),
+      v = y + Math.round(1.2 * Math.sin(phase));
+    ctx.fillStyle = `rgba(192,231,228,${crest * 0.46})`;
+    ctx.fillRect(u, v, 2 + Math.round((crest * y) / 29), 1);
+    ctx.fillStyle = `rgba(34,91,117,${crest * 0.2})`;
+    ctx.fillRect(u + 2, v + 1, 5, 1);
+  }
+}
