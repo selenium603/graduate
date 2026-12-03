@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sky-base: #8FAAC2;
+  --sky-deep: #7392AC;
+  --grass-light: #C8E06C;
+  --grass-mid: #9EC45B;
+  --bush-mid: #4E744B;
+  --bush-dark: #34523A;
+  --stone-warm: #B7B09C;
+  --stone-grey: #72767C;
+  --parchment: #F7F3E8;
+  --parchment-deep: #ECE5D3;
+  --ink: #2C3E32;
+  --ink-muted: #586C5E;
+  --brass: #C99348;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: var(--sky-base);
+  color: var(--ink);
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Crisp Pixel UI Panels & Buttons */
+.px-panel {
+  background-color: var(--parchment);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0px rgba(44, 62, 50, 0.35), inset 0 2px 0 #FFFFFF;
+  border-radius: 4px;
+}
+.px-panel-sm {
+  background-color: var(--parchment);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0px rgba(44, 62, 50, 0.28);
+  border-radius: 3px;
+}
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--parchment);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0px var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s;
+  user-select: none;
+}
+.px-btn:hover:not(:disabled) { background-color: #FFFFFF; }
+.px-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--ink);
+}
+.px-btn-grass {
+  background-color: var(--bush-mid);
+  color: #FFFFFF;
+}
+.px-btn-grass:hover:not(:disabled) { background-color: var(--bush-dark); }
+.px-btn-brass {
+  background-color: var(--brass);
+  color: #FFFFFF;
+}
+.px-btn-brass:hover:not(:disabled) { background-color: #B47F37; }
+.px-btn-sea {
+  background-color: var(--sky-deep);
+  color: #FFFFFF;
+}
+.px-btn-sea:hover:not(:disabled) { background-color: #5F7E99; }
+
+.px-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background-color: var(--parchment-deep);
+  color: var(--ink);
+}
+
+canvas.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* Compass Pulse Glow on P1 */
+@keyframes compassFloat {
+  0%, 100% { transform: translateY(0px); box-shadow: 3px 3px 0px #2C3E32, 0 0 0 0 rgba(201, 147, 72, 0.55); }
+  50% { transform: translateY(-4px); box-shadow: 3px 7px 0px #2C3E32, 0 0 18px 4px rgba(201, 147, 72, 0.7); }
+}
+.compass-cta {
+  animation: compassFloat 2.4s ease-in-out infinite;
+}
+
+/* 3D Flip Card for Micro-Choice */
+.perspective-1000 { perspective: 1100px; }
+.flip-inner {
+  position: relative;
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+.flip-inner.is-flipped { transform: rotateY(180deg); }
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop { animation: popIn 0.24s ease-out forwards; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--parchment-deep); }
+::-webkit-scrollbar-thumb { background: var(--bush-mid); border-radius: 2px; }
+
+.gear-sheet.npc-sheet[open]{display:flex;flex-direction:column;margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);gap:8px}
+.npc-sheet form,.npc-sheet header{flex:none}
+.npc-sheet [role="log"]{min-height:80px}
+.bay-home{position:relative;height:100svh;min-height:390px;overflow:hidden;background:#80a9bf url("/清晨海湾-纯背景.png") center/cover}
+.bay-heading{position:absolute;top:7%;left:5%;right:5%;text-align:center;color:#fff8df;text-shadow:0 2px 2px #384f58}
+.bay-heading small{color:#233e43;text-shadow:none;font-size:13px;letter-spacing:.12em}
+.bay-heading h1{font-size:clamp(22px,3.1vw,49px);line-height:1.35;margin:10px auto;font-weight:900;text-wrap:balance}
+.sailing{position:absolute;left:50%;top:63%;width:clamp(168px,17vw,270px);transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.sailing img{display:block;width:100%;transform-origin:50% 76%;image-rendering:pixelated}
+.boat-speech{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);width:max-content;max-width:87vw;margin:0;padding:8px 12px;background:#f7f3e8;font-size:clamp(12px,1vw,14px)}
+.bay-ripples{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.sea-air{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sea-air{z-index:1}
+.sea-air i{position:absolute;left:-14px;top:var(--y);width:var(--w);height:2px;background:#eaf6ee;opacity:.44;animation:breeze var(--time) linear var(--delay) infinite}
+@keyframes breeze{0%{transform:translate(0,0)}50%{transform:translate(52vw,8px)}100%{transform:translate(calc(100vw + 20px),-5px)}}
+.bay-kit{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:clamp(6px,1vw,14px);align-items:end}
+.kit-slot{position:relative;text-align:center}
+.kit-button{width:clamp(62px,6vw,84px);padding:4px 3px 5px;cursor:pointer;color:#293e38;background:#f4ebd8;border:2px solid #42564e;box-shadow:2px 3px 0 #384d4dc9;font-family:inherit;font-size:12px;font-weight:700}
+.kit-button img{display:block;width:70%;margin:0 auto 3px;image-rendering:pixelated}
+.kit-button:hover,.kit-button:focus-visible{background:#fff6dc;border-color:#97632e}
+.kit-tip{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:176px;padding:10px 12px;background:#fbf1d7;text-align:left;font-size:13px;line-height:1.6;pointer-events:none;z-index:2}
+.kit-slot[data-tip] .kit-tip{display:block}.kit-tip strong{display:block;color:#79542c}
+.gear-sheet{margin:auto;width:min(430px,92vw);max-height:85svh;overflow:auto;padding:20px;color:var(--ink)}
+.gear-sheet::backdrop{background:#19334088}.gear-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.gear-sheet h2,.gear-sheet h3{margin:0;font-weight:800}.gear-sheet h2{font-size:21px}.gear-sheet p{margin:8px 0 16px;line-height:1.65}
+.gear-sheet textarea,.gear-sheet select{width:100%;padding:8px;background:#fffaf0;border:1px solid #9a9c86;font:inherit;color:inherit;margin:6px 0 12px}
+.gear-sheet textarea{min-height:110px;resize:vertical}.sea-record{display:flex;width:100%;justify-content:space-between;margin:8px 0}.sea-record span{font-weight:400}
+.gear-sheet.atlas-wide{width:min(1060px,96vw,max(610px,calc((100svh - 198px)*1.5)));max-width:96vw;max-height:96svh;padding:clamp(10px,1.4vw,20px)}
+.atlas-chart{position:relative}
+.atlas-chart>img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.sea-zone{position:absolute;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.sea-zone[data-sea="cs"]{inset:5% 52% 48% 3%}
+.sea-zone[data-sea="semi"]{inset:5% 3% 66% 61%}
+.sea-zone[data-sea="air"]{inset:34% 21% 36% 49%}
+.sea-zone[data-sea="finance"]{inset:61% 54% 7% 5%}
+.sea-zone[data-sea="energy"]{inset:66% 3% 5% 56%}
+.sea-zone::before{content:"";position:absolute;inset:0;opacity:0;--arm:clamp(10px,1.4vw,19px);--bar:linear-gradient(#fff4cd,#fff4cd);background:var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom,var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom;background-size:var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,3px var(--arm),3px var(--arm),3px var(--arm),3px var(--arm);background-repeat:no-repeat;filter:drop-shadow(1px 1px 0 #30463d)}
+.sea-zone:focus-visible{outline:none}
+.sea-zone:is(:hover,:focus-visible,:active)::before{opacity:1}
+.sea-name{display:block;background:#fff0cc;padding:3px 5px;border:1px solid #544b38;box-shadow:1px 2px 0 #3d433a99}
+.sea-name i{display:block;width:var(--label-width);height:16px;background:url("/海域像素字.png") no-repeat 0 var(--row);image-rendering:pixelated}
+.atlas-notice:not(:empty){position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#2c4039;color:#fff1d8;border:1px solid #f5dba3;font-size:13px;white-space:nowrap;pointer-events:none}
+.atlas-log{margin-top:12px}.atlas-log h3{font-size:14px}.atlas-entries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:5px}
+.atlas-entry{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 4px;border-top:1px solid #bcaf91;font-size:13px}.atlas-entry span{color:#5d6557}
+@media(max-width:650px){.atlas-entries{grid-template-columns:1fr;gap:0}.atlas-entry{padding:5px 2px}}
+@media(max-width:520px){.bay-heading{top:9%}.bay-heading h1{max-width:16em}.kit-slot:first-child .kit-tip{left:0;transform:none}.kit-slot:last-child .kit-tip{left:auto;right:0;transform:none}}
+@media(max-height:510px){.sailing{width:125px;top:58%}.bay-heading{top:3%}.bay-kit{bottom:8px}.kit-button img{width:32px}}
+@media(prefers-reduced-motion:reduce){.sailing img{animation:none}.sea-air,.bay-ripples{display:none}}
+.ports-page{height:100svh;min-height:350px;display:flex;flex-direction:column;overflow:hidden}
+.ports-page>header{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 14px;border-bottom:3px solid #304438;background:#f7f3e8}
+.ports-page>div{position:relative;flex:1;min-height:0;overflow:hidden}
+.island-scene{position:absolute;inset:0;display:grid;place-items:center;container-type:size;background:linear-gradient(#80aed3,#98c4dc 38%,#599db4 54%,#5093aa)}
+.island-stage{position:relative;width:min(100cqw,200cqh);aspect-ratio:2}
+.island-art,.port-waves{display:block;width:100%;height:100%;image-rendering:pixelated}
+.port-waves{position:absolute;inset:0;pointer-events:none}
+.port-target{position:absolute;display:flex;align-items:flex-end;justify-content:center;background:none;border:none;cursor:pointer;padding:0}
+.port-target span{background:#fff2cf;color:#293e37;border:2px solid #496256;box-shadow:2px 2px #354e5666;padding:2px 6px;line-height:1.4;font-size:clamp(10px,1vw,15px);font-weight:700;white-space:nowrap}
+.port-target:hover span,.port-target:focus-visible span{background:#ffdc96}
+.port-boat{position:absolute;left:14%;top:76%;width:clamp(58px,9%,147px);pointer-events:none;transform:translate(-50%,-75%)}
+.port-boat img{display:block;width:100%;image-rendering:auto}
+.ports-page .island-scene + div{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:6px 12px;background:#f7f3e8;font-size:13px;text-align:center;pointer-events:none}
+.ports-page aside{position:absolute;top:12px;right:12px;bottom:12px;width:min(410px,94%);display:flex;flex-direction:column;overflow:hidden}
+.ports-page aside>div{padding:12px}.ports-page aside>div:nth-child(2){overflow:auto;flex:1}
+@media(max-aspect-ratio:1/1){.island-scene{background:linear-gradient(#80aed3 18%,#8ab5d6 48%,#5093aa 55%)}.ports-page aside{inset:auto 2% 0;width:96%;max-height:53%}.ports-page>header{font-size:13px}.port-target span{padding:1px 2px}}
+aside.shore-letter{position:absolute;z-index:20;inset:12px 12px auto auto;width:min(395px,94%);max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden;background:#faf4df}
+aside.shore-letter .letter-picture{position:relative;flex:none;height:clamp(82px,17vh,150px);padding:0;border-bottom:2px solid #b1ad8e;background-image:url("/静海群岛-384x192.png");background-size:245% auto;image-rendering:pixelated}
+.letter-close{position:absolute;right:8px;top:8px;width:32px;height:32px;background:#faf4df;color:#30453b;border:2px solid #455b48;font:22px/1 sans-serif;cursor:pointer}
+.letter-body{overflow:auto;min-height:0;padding:16px 20px 10px;color:#304339}
+.letter-body p{font:16px/1.75 "Songti SC","STSong","SimSun",serif;margin:0 0 10px}
+.letter-body .letter-sign{text-align:right;color:#675d47;font-size:14px}
+.letter-body details{border-top:1px dashed #acac90;padding-top:10px;font-size:14px}.letter-body summary{cursor:pointer;font-weight:bold}.letter-body h3{margin:12px 0 4px;font-weight:bold}
+.shore-letter footer{padding:6px 20px 16px}.shore-letter footer .px-btn{width:100%}
+@media(max-width:650px){aside.shore-letter{inset:auto 2% 0;width:96%;max-height:64%}.shore-letter .letter-picture{max-height:85px}.letter-body{padding:10px 14px}}
