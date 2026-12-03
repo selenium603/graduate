@@ -148,7 +148,7 @@ function Npc({ occ, npc, close, miss }) {
         />
         <button className="px-btn px-btn-grass">发送</button>
       </form>
-      {source && <Source source={occ.source} close={() => setSource(false)} />}
+      {source && <Source source={occ.islandSource ?? occ.source} close={() => setSource(false)} />}
     </Dialog>
   );
 }
