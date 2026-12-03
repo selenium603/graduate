@@ -1,16 +1,16 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SEAS } from "./data";
+import { SEAS, matchCompassSea } from "./data";
 import { useVoyage } from "./Voyage";
 import { Dialog } from "./shared";
 
 const regions = [
-  ["cs", "计算机海域"],
-  ["semi", "半导体海域"],
+  [SEAS[0].id, SEAS[0].name],
+  [SEAS[1].id, SEAS[1].name],
   ["air", "低空经济海域"],
-  ["finance", "金融与泛商科海域"],
-  ["energy", "能源海域"],
+  [SEAS[2].id, SEAS[2].name],
+  ["energy", "新能源产业海域"],
 ];
 function Atlas({ sail }) {
   const { log } = useVoyage();
@@ -28,7 +28,7 @@ function Atlas({ sail }) {
     <>
       <div className="atlas-chart">
         <img src="/像素海域地图.png" alt="职业群岛海图" />
-        {regions.map(([id, label], i) => (
+        {regions.map(([id, label]) => (
           <button
             key={id}
             className="sea-zone"
@@ -41,12 +41,7 @@ function Atlas({ sail }) {
             }
           >
             <span className="sea-name" aria-hidden="true">
-              <i
-                style={{
-                  "--label-width": 12 * label.length + "px",
-                  "--row": -i * 16 + "px",
-                }}
-              />
+              {label}
             </span>
           </button>
         ))}
@@ -71,15 +66,8 @@ function Atlas({ sail }) {
 function Compass({ sail }) {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
-  const unavailable = term.includes("低空") || term.includes("能源");
-  const match =
-    term &&
-    !unavailable &&
-    SEAS.find((s) =>
-      s.keywords.some(
-        (k) => term.includes(k) || (term.length >= 2 && k.includes(term)),
-      ),
-    );
+  const destination = matchCompassSea(term);
+  const match = destination?.id ? destination : null;
   const angle = match
     ? match.angle
     : term
@@ -87,37 +75,29 @@ function Compass({ sail }) {
       : 0;
   return (
     <div className="space-y-3">
-      <div className="relative mx-auto w-24 h-24" aria-hidden="true">
-        <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
-          <path
-            d="M10 2h12v2h4v2h2v4h2v12h-2v4h-2v2h-4v2H10v-2H6v-2H4v-4H2V10h2V6h2V4h4z"
-            fill="#c99348"
-            stroke="#2c3e32"
-            strokeWidth="2"
-          />
-          <rect x="7" y="7" width="18" height="18" fill="#f7f3e8" />
-          <g
-            style={{
-              transformOrigin: "16px 16px",
-              transform: "rotate(" + angle + "deg)",
-              transition: "transform .5s",
-            }}
-          >
-            <path fill="#c85a4b" d="M15 6h2v10h-2z" />
-            <path fill="#7392ac" d="M15 16h2v10h-2z" />
-          </g>
-        </svg>
+      <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
+        <img src="/航海道具/罗盘表盘.png" alt="" width="96" height="96" />
+        <img
+          src="/航海道具/罗盘指针.png"
+          alt=""
+          width="96"
+          height="96"
+          className="absolute inset-0 transition-transform duration-500 motion-reduce:transition-none"
+          style={{ transformOrigin: "50.52% 60.94%", transform: `rotate(${angle}deg)` }}
+        />
       </div>
       <p role="status">
         {match
           ? "✨ 指针已锁定：" + match.name
-          : term
-            ? "风向偏离，该海域正在勘探中…"
+          : destination
+            ? destination.name + " · 暂未开放"
+            : term
+            ? "暂未找到对应海域"
             : "输入行业关键词，指针将自动锁定风向"}
       </p>
       <input
         aria-label="行业关键词"
-        placeholder="输入行业坐标，如计算机、AI、芯片、金融…"
+        placeholder="输入行业关键词，如 AI、芯片、养老…"
         className="w-full p-2 border-2 border-[#2c3e32]"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -141,7 +121,7 @@ function Compass({ sail }) {
       ) : (
         term && (
           <div>
-            <p>「{query}」暂未开放，可先前往以下海域。</p>
+            <p>也可以直接选择已开放的海域。</p>
             {SEAS.map((s) => (
               <button
                 className="px-btn m-1"
@@ -181,7 +161,7 @@ function Telescope({ sail }) {
           ))}
         </select>
       </label>
-      <p>{occ.quests[0].scenario}</p>
+      <p>{occ.shoreScenario ?? occ.quests[0].scenario}</p>
       <button className="px-btn px-btn-sea" onClick={() => sail(id, job)}>
         前往这座岛
       </button>

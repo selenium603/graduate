@@ -37,7 +37,7 @@ function ShoreLetter({ sea, occ, art, close }) {
         <p>
           {occ.id === "ai-app"
             ? "下午就要演示了，客服助手却还在一本正经地答错。你会先翻它检索到的资料，还是先检查它答错过哪些问题？"
-            : occ.quests[0].scenario}
+            : occ.shoreScenario ?? occ.quests[0].scenario}
         </p>
         <p className="letter-sign">—— 岛上的{occ.name}</p>
         <details>
@@ -49,9 +49,9 @@ function ShoreLetter({ sea, occ, art, close }) {
           <h3>一线观察</h3>
           <p>{occ.obs}</p>
           <p>{occ.conclusion}</p>
-          <button className="px-btn" onClick={() => setSource(true)}>
+          {occ.source && <button className="px-btn" onClick={() => setSource(true)}>
             查看知乎原文溯源 ↗
-          </button>
+          </button>}
         </details>
       </article>
       <footer>
@@ -108,7 +108,7 @@ export default function Sea({ sea }) {
     <main className="flex flex-col h-screen overflow-hidden relative ports-page">
       <header className="shrink-0 z-20 bg-[#F7F3E8] border-b-[3px] border-[#2C3E32] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <strong>🌊 当前海域：{sea.name}</strong>
+          <strong>当前海域：{sea.name}</strong>
           <span className="px-badge bg-[#C8E06C]/45">
             已探索{" "}
             {sea.occupations.filter((o) => log.islands.includes(o.id)).length}/
