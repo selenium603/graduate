@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: graduate
+    runtime: node
+    plan: free
+    buildCommand: node build.js
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: ZHIHU_ACCESS_SECRET
+        sync: false
