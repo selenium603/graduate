@@ -35,11 +35,15 @@ export default function Home() {
       <Wind />
       <canvas className="bay-ripples" ref={water} aria-hidden="true" />
       <header className="bay-heading">
-        <h1>未来五年，职业如何发展？</h1>
+        <small>知海航图 · 知乎真实职场体验</small>
+        <h1>别急着“上岸”，先看看岸上的人</h1>
+        <p className="bay-intro">
+          我们总把一场成功当作上岸。不如先登上未来的岛，看看毕业后岸上的人真实经历了什么，再选今天的路。
+        </p>
       </header>
       <div className="sailing">
-        <p className="boat-speech px-panel-sm">
-          「风起啦，要校准罗盘，去哪片海看看？」
+        <p className="boat-speech">
+          「风起啦，先去看看岸上的人，再决定去哪片海吧？」
         </p>
         <img ref={boat} src={boatArt} alt="看山坐在迎风的帆船上" />
       </div>

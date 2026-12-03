@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>大模型算法工程师岛 · 知海航图</title>
+<style>
+  /* =========================================================================
+     1. 治愈系阳光像素色板 (Cozy Sunlit Pixel Art Palette)
+     严格锁定低饱和莫兰迪自然色系，统一使用深炭灰 #263238 描边，禁止纯黑与霓虹色
+     ========================================================================= */
+  :root {
+    --sky-main: #8BAEC0;
+    --sky-light: #B8D4DF;
+    --sea-mid: #6E97AF;
+    --sea-deep: #5B849E;
+    --grass-light: #C5E072;
+    --grass-mid: #84AD5A;
+    --forest-dark: #4C6E42;
+    --parchment: #F6F2E4;
+    --parchment-deep: #EBE4CF;
+    --stone: #6E757A;
+    --accent: #E08E45;
+    --lantern-glow: #FFE082;
+    --ink: #263238;
+    --ink-soft: #546E7A;
+    --warn-red: #C85A4B;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--sky-main);
+    color: var(--ink);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  .pixel-img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* =========================================================================
+     2. 像素手账基础 UI 组件
+     ========================================================================= */
+  .px-panel {
+    background: var(--parchment);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+    border-radius: 2px;
+  }
+
+  .px-btn {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 2px;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease;
+  }
+  .px-btn:hover:not(:disabled) {
+    background: var(--parchment-deep);
+    transform: translate3d(0, -1px, 0);
+  }
+  .px-btn:active:not(:disabled) {
+    transform: translate3d(2px, 2px, 0);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .px-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .px-btn.primary { background: var(--accent); color: var(--parchment); }
+  .px-btn.primary:hover:not(:disabled) { background: #CE7E37; }
+  .px-btn.forest { background: var(--forest-dark); color: var(--parchment); }
+  .px-btn.forest:hover:not(:disabled) { background: #3D5B35; }
+
+  .px-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* =========================================================================
+     3. 页面切换与全局拖拽导入遮罩
+     ========================================================================= */
+  .page {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.38s ease;
+    overflow: hidden;
+  }
+  .page.active { opacity: 1; pointer-events: auto; }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    background: rgba(38, 50, 56, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .drop-overlay.active { display: flex; }
+  .drop-box {
+    background: var(--parchment);
+    border: 4px dashed var(--accent);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 26px 34px;
+    text-align: center;
+    max-width: 440px;
+  }
+
+  /* =========================================================================
+     4. PAGE 1: 首页（治愈系像素海景甲板）
+     ========================================================================= */
+  #page-home {
+    background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 51%, #6E97AF 51%, #5B849E 100%);
+  }
+
+  .home-horizon-svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 39%;
+    width: 100%;
+    height: 14%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .home-cloud {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    animation: cloudDrift 48s linear infinite;
+  }
+  @keyframes cloudDrift {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-40px, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  .wind-streak {
+    position: absolute;
+    height: 2px;
+    background: rgba(246, 242, 228, 0.55);
+    pointer-events: none;
+    z-index: 3;
+    animation: windFly 7s linear infinite;
+  }
+  @keyframes windFly {
+    0% { transform: translate3d(-60px, 0, 0); opacity: 0; }
+    20% { opacity: 0.7; }
+    80% { opacity: 0.7; }
+    100% { transform: translate3d(220px, 16px, 0); opacity: 0; }
+  }
+
+  .sea-ripple {
+    position: absolute;
+    height: 3px;
+    background: rgba(246, 242, 228, 0.65);
+    pointer-events: none;
+    z-index: 3;
+    animation: rippleFloat 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes rippleFloat {
+    from { transform: translate3d(-8px, 0, 0); opacity: 0.45; }
+    to { transform: translate3d(10px, 0, 0); opacity: 0.9; }
+  }
+
+  .corner-cliff {
+    position: absolute;
+    bottom: 0;
+    width: clamp(110px, 14vw, 190px);
+    height: clamp(64px, 9vw, 110px);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .corner-cliff.left { left: 0; }
+  .corner-cliff.right { right: 0; transform: scaleX(-1); }
+
+  .home-header {
+    position: absolute;
+    top: clamp(26px, 5.5vh, 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: min(92vw, 740px);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .home-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--ink);
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+  .home-title {
+    font-size: clamp(24px, 4.2vw, 40px);
+    font-weight: 900;
+    color: var(--parchment);
+    text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+  .home-sub {
+    font-size: clamp(12px, 1.55vw, 14px);
+    font-weight: 700;
+    color: var(--ink);
+    background: rgba(246, 242, 228, 0.8);
+    border: 2px solid var(--ink);
+    display: inline-block;
+    padding: 5px 14px;
+    line-height: 1.5;
+  }
+
+  .home-center-boat {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .boat-speech {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    position: relative;
+    max-width: 88vw;
+    text-align: center;
+  }
+  .boat-speech::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 10px;
+    height: 10px;
+    background: var(--parchment);
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+  .boat-bob {
+    animation: boatBob 2.8s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes boatBob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-6px) rotate(1.5deg); }
+  }
+
+  .home-dock {
+    position: absolute;
+    bottom: clamp(22px, 4.5vh, 42px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    gap: 12px;
+    max-width: 94vw;
+  }
+  .dock-square {
+    width: clamp(68px, 16vw, 84px);
+    height: clamp(68px, 16vw, 84px);
+    background: var(--parchment);
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease, background-color 0.14s ease;
+  }
+  .dock-square:hover { background: var(--parchment-deep); transform: translate3d(0, -3px, 0); }
+  .dock-square:active { transform: translate3d(2px, 2px, 0); box-shadow: 1px 1px 0 var(--ink); }
+  .dock-square-icon { font-size: 26px; line-height: 1; }
+  .dock-square-label { font-size: 12px; font-weight: 800; color: var(--ink); }
+
+  /* =========================================================================
+     5. 真实光学望远镜（仅远眺观测 + 实时轮播 ☁️ 吐槽 / ✨ 微光）
+     ========================================================================= */
+  #telescope-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: var(--ink);
+    display: none;
+    overflow: hidden;
+  }
+  #telescope-overlay.open { display: block; }
+  .scope-viewport {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scope-lens {
+    width: min(72vh, 86vw);
+    height: min(72vh, 86vw);
+    border-radius: 50%;
+    border: 8px solid #37474F;
+    box-shadow: 0 0 0 9999px var(--ink), inset 0 0 38px rgba(38, 50, 56, 0.7);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 55%, #6E97AF 55%, #5B849E 100%);
+    cursor: grab;
+  }
+  .scope-lens:active { cursor: grabbing; }
+  .scope-ruler {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: rgba(246, 242, 228, 0.92);
+    border: 2px solid var(--ink);
+    padding: 2px 10px;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+  .scope-crosshair::before, .scope-crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(38, 50, 56, 0.28);
+    pointer-events: none;
+    z-index: 8;
+  }
+  .scope-crosshair::before { left: 50%; top: 10%; bottom: 10%; width: 2px; transform: translateX(-50%); }
+  .scope-crosshair::after { top: 50%; left: 10%; right: 10%; height: 2px; transform: translateY(-50%); }
+
+  .scope-panorama {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2100px;
+    height: 100%;
+    transition: transform 0.24s ease-out;
+  }
+  .scope-panorama.dragging { transition: none; }
+
+  .scope-island-spot {
+    position: absolute;
+    bottom: 20%;
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .scope-murmur-bubble {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    max-width: 260px;
+    text-align: center;
+  }
+  .scope-murmur-bubble.joy { background: #F1F7DD; border-left: 5px solid var(--forest-dark); }
+  .scope-murmur-bubble.rant { background: #FAF0E4; border-left: 5px solid var(--accent); }
+
+  .scope-island-frame {
+    width: 230px;
+    height: 128px;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--parchment-deep);
+    overflow: hidden;
+  }
+  .scope-island-frame img, .scope-island-frame svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .scope-island-name {
+    background: var(--ink);
+    color: var(--parchment);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+  }
+
+  .scope-hud {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 130;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    max-width: 94vw;
+  }
+  .scope-live-feed {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--parchment-deep);
+    border: 2px dashed var(--stone);
+    padding: 4px 10px;
+    text-align: center;
+    max-width: 520px;
+  }
+
+  /* =========================================================================
+     6. 互动海图弹窗（🗺️ 地图）
+     ========================================================================= */
+  .seamap-modal-card {
+    width: min(95vw, 960px);
+    height: min(86vh, 600px);
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+    position: relative;
+  }
+  @media (max-width: 720px) {
+    .seamap-modal-card { flex-direction: column; height: 90vh; }
+  }
+  .seamap-ocean {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 22%, #6E97AF 22%, #5B849E 100%);
+    overflow: hidden;
+    min-height: 240px;
+  }
+  .seamap-island-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s ease;
+    background: none;
+    border: none;
+  }
+  .seamap-island-btn:hover { transform: translate(-50%, -54%); }
+  .seamap-island-thumb {
+    width: clamp(110px, 15vw, 150px);
+    height: clamp(66px, 9vw, 90px);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--parchment);
+    overflow: hidden;
+  }
+  .seamap-island-btn.selected .seamap-island-thumb {
+    border-color: var(--accent);
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+  .seamap-island-thumb img, .seamap-island-thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .seamap-island-pill {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .seamap-island-btn.selected .seamap-island-pill {
+    background: var(--accent);
+    color: var(--parchment);
+  }
+
+  .seamap-drawer {
+    width: 330px;
+    background: var(--parchment);
+    border-left: 3px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (max-width: 720px) {
+    .seamap-drawer { width: 100%; border-left: none; border-top: 3px solid var(--ink); flex: 1; }
+  }
+  .seamap-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .seamap-drawer-footer {
+    padding: 12px 14px;
+    background: var(--parchment-deep);
+    border-top: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* =========================================================================
+     7. PAGE 2: 日常任务页（无画框外太阳 + 星露谷时钟 + 左下角木码头归航灯笼）
+     ========================================================================= */
+  #page-island { transition: background 1.2s ease; }
+  #page-island[data-time="morning"] { background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 58%, #6E97AF 58%, #5B849E 100%); }
+  #page-island[data-time="noon"]    { background: linear-gradient(180deg, #78AAC7 0%, #C4E0EA 58%, #6899B5 58%, #5483A0 100%); }
+  #page-island[data-time="dusk"]    { background: linear-gradient(180deg, #D98F6C 0%, #EFC38C 58%, #9A7A76 58%, #7C6362 100%); }
+  #page-island[data-time="night"]   { background: linear-gradient(180deg, #27364F 0%, #3E5575 58%, #233247 58%, #1A2638 100%); }
+
+  .top-hud {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .top-hud-group {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* 右上角星露谷像素时钟 HUD */
+  .stardew-clock {
+    background: var(--parchment);
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 2px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .clock-icon {
+    width: 26px;
+    height: 26px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+  .clock-time { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; display: block; }
+  .clock-sub { font-size: 10px; font-weight: 700; color: var(--ink-soft); display: block; }
+
+  .onboarding-banner {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 55;
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    border-left: 6px solid var(--accent);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 92vw;
+    transition: opacity 0.28s ease;
+  }
+  .onboarding-banner.hidden { opacity: 0; pointer-events: none; }
+
+  /* 16:9 岛屿主舞台 */
+  .island-stage-wrap {
+    position: absolute;
+    inset: 64px 14px 62px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .island-canvas-frame {
+    position: relative;
+    width: min(94vw, 980px);
+    aspect-ratio: 16 / 9;
+    max-height: 100%;
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--sky-main);
+  }
+  .island-bg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: filter 1.2s ease;
+    pointer-events: none;
+  }
+  .island-bg-layer img, .island-bg-layer svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #page-island[data-time="morning"] .island-bg-layer { filter: brightness(1) saturate(1); }
+  #page-island[data-time="noon"]    .island-bg-layer { filter: brightness(1.06) saturate(1.04); }
+  #page-island[data-time="dusk"]    .island-bg-layer { filter: brightness(0.92) sepia(0.18) saturate(1.08); }
+  #page-island[data-time="night"]   .island-bg-layer { filter: brightness(0.62) contrast(1.08) saturate(0.84); }
+
+  .ambient-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+    mix-blend-mode: multiply;
+    transition: background 1.2s ease;
+  }
+  #page-island[data-time="morning"] .ambient-overlay { background: rgba(255, 255, 255, 0); }
+  #page-island[data-time="noon"]    .ambient-overlay { background: rgba(255, 250, 232, 0.06); }
+  #page-island[data-time="dusk"]    .ambient-overlay { background: rgba(224, 142, 69, 0.24); }
+  #page-island[data-time="night"]   .ambient-overlay { background: rgba(38, 50, 56, 0.46); }
+
+  /* 场景内的夜晚星光与萤火虫 */
+  .scene-night-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 17;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  #page-island[data-time="night"] .scene-night-fx { opacity: 1; }
+  .star-px {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--parchment);
+    animation: twinkle 2.2s steps(2, end) infinite;
+  }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  .firefly-px {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--lantern-glow);
+    animation: fireflyFloat 4.2s ease-in-out infinite alternate;
+  }
+  @keyframes fireflyFloat {
+    0% { transform: translate3d(0, 0, 0); opacity: 0.35; }
+    50% { opacity: 1; }
+    100% { transform: translate3d(20px, -16px, 0); opacity: 0.45; }
+  }
+
+  /* =========================================================================
+     方案 A：左下角木码头「归航灯笼」（白天隐藏，夜晚/完成后亮起）
+     ========================================================================= */
+  .dock-lantern-node {
+    position: absolute;
+    left: 15%;
+    bottom: 13%;
+    transform: translate(-50%, 0);
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    cursor: pointer;
+  }
+  .dock-lantern-node.lit {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dock-lantern-badge {
+    background: var(--accent);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    margin-bottom: 5px;
+    animation: pulseTag 1.1s steps(2, end) infinite;
+  }
+  @keyframes pulseTag { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+  .dock-lantern-halo {
+    position: relative;
+    width: 34px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dock-lantern-halo::before {
+    content: "";
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 130, 0.72) 0%, rgba(224, 142, 69, 0.25) 55%, rgba(224, 142, 69, 0) 75%);
+    animation: lanternGlowPulse 2s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes lanternGlowPulse {
+    from { transform: scale(0.92); opacity: 0.8; }
+    to { transform: scale(1.16); opacity: 1; }
+  }
+
+  /* =========================================================================
+     主角与自然状态机活态 NPC
+     ========================================================================= */
+  .actor-node {
+    position: absolute;
+    transform: translate(-50%, -88%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ground-shadow {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 9px;
+    background: rgba(38, 50, 56, 0.34);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #player-node {
+    transform: translate(-50%, -100%);
+    z-index: 19;
+    transition: left 0.7s linear, top 0.7s linear;
+    pointer-events: none;
+  }
+  .player-sprite-box {
+    width: clamp(46px, 5.2vw, 58px);
+    height: clamp(54px, 6.2vw, 68px);
+    position: relative;
+    transform-origin: bottom center;
+  }
+  .player-sprite-box.flip { transform: scaleX(-1); }
+  .player-sprite-inner { width: 100%; height: 100%; transform-origin: bottom center; }
+  .player-sprite-inner img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    transform: translateY(6.25%);
+  }
+  .player-sprite-box .ground-shadow { width: 42%; height: 6px; bottom: -3px; }
+  .player-sprite-inner.walking { animation: playerHop 0.24s steps(2, end) infinite; }
+  @keyframes playerHop {
+    0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+    50% { transform: translateY(-5px) rotate(2.5deg); }
+  }
+  .player-tag {
+    background: var(--grass-light);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    margin-bottom: 3px;
+  }
+
+  .npc-node { z-index: 15; cursor: pointer; }
+  .npc-node:hover { z-index: 21; }
+
+  .npc-bubble {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    margin-bottom: 4px;
+  }
+  .npc-bubble.task-active {
+    background: var(--accent);
+    color: var(--parchment);
+    animation: pulseTag 1.1s steps(2, end) infinite;
+  }
+  .npc-bubble.task-done {
+    background: var(--grass-light);
+    color: var(--ink);
+  }
+  .npc-bubble.hidden-locked {
+    display: none;
+  }
+
+  /* 提前点击未解锁 NPC 或自发碎碎念气泡 */
+  .npc-ambient-msg {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(246, 242, 228, 0.96);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    z-index: 26;
+  }
+  .npc-ambient-msg.show { opacity: 1; }
+
+  .npc-red-q {
+    position: absolute;
+    top: -18px;
+    right: -10px;
+    background: var(--warn-red);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    font-weight: 900;
+    font-size: 12px;
+    padding: 0 5px;
+    display: none;
+    z-index: 28;
+  }
+  .npc-red-q.show { display: block; animation: pulseTag 0.5s steps(2, end) infinite; }
+
+  .npc-sprite-wrap {
+    position: relative;
+    width: clamp(48px, 5.6vw, 62px);
+    height: clamp(56px, 6.6vw, 74px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+  }
+  .npc-sprite-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+    transition: transform 0.25s ease;
+  }
+  .npc-sprite-inner img, .npc-sprite-inner svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .npc-sprite-inner.facing-left { transform: scaleX(-1); }
+  .npc-sprite-inner.state-typing { animation: microType 0.22s steps(2, end) 6; }
+  @keyframes microType { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+  .npc-sprite-inner.state-coffee { animation: microCoffee 0.7s ease-in-out 2; }
+  @keyframes microCoffee { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.97) translateY(1px); } }
+  .npc-sprite-inner.state-bounce { animation: gentleBounce 0.3s ease-out; }
+  @keyframes gentleBounce { 0% { transform: scale(1.08, 0.92); } 60% { transform: scale(0.96, 1.04); } 100% { transform: scale(1, 1); } }
+
+  .npc-fx-particle {
+    position: absolute;
+    top: -6px;
+    right: -12px;
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 0 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .npc-fx-particle.show { opacity: 1; animation: sparkFloat 0.9s steps(2, end) infinite; }
+  @keyframes sparkFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  .bottom-progress-bar {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    max-width: 94vw;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* =========================================================================
+     8. 弹窗体系：双模日常任务 & 带顶部名片的自由输入知乎 RAG 对话
+     ========================================================================= */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(38, 50, 56, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-mask.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .wecom-header {
+    background: var(--forest-dark);
+    color: var(--parchment);
+    padding: 10px 14px;
+    border-bottom: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wecom-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--parchment-deep);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 200px;
+    max-height: 52vh;
+  }
+  .wecom-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+    animation: msgPop 0.2s ease-out;
+  }
+  @keyframes msgPop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  .wecom-msg.me { align-self: flex-end; align-items: flex-end; }
+  .wecom-sender { font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-bottom: 3px; }
+  .wecom-bubble {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 8px 11px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .wecom-msg.me .wecom-bubble { background: var(--grass-light); }
+  .wecom-typing { font-size: 11px; font-weight: 700; color: var(--ink-soft); padding: 4px 12px; display: none; background: var(--parchment-deep); }
+
+  .micro-theater {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    border-left: 5px solid var(--accent);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .theater-progress {
+    width: 100%;
+    height: 14px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    overflow: hidden;
+  }
+  .theater-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--grass-mid);
+    transition: width 0.2s linear;
+  }
+
+  .wecom-truth-card {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    padding: 11px 12px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .wecom-footer {
+    padding: 12px 14px;
+    background: var(--parchment);
+    border-top: 3px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 顶部常驻「从业者手账名片」 */
+  .npc-profile-card {
+    background: var(--parchment);
+    border-bottom: 3px solid var(--ink);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .npc-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .npc-profile-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .npc-profile-avatar img, .npc-profile-avatar svg { width: 92%; height: 92%; object-fit: contain; }
+
+  /* 3D 翻转手账卡片（正面：☁️ 工作吐槽 / 背面：✨ 职业微光） */
+  .flip-card-scene {
+    width: 100%;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-top: 2px;
+  }
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 74px;
+    transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card-scene.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 2px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .flip-front {
+    background: var(--parchment-deep);
+    border-left: 5px solid var(--stone);
+  }
+  .flip-back {
+    background: var(--parchment);
+    border-left: 5px solid var(--accent);
+    transform: rotateY(180deg);
+  }
+  .flip-face-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .flip-hint {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--ink);
+    padding: 1px 5px;
+  }
+
+  /* 素材管理抽屉网格 */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 10px;
+  }
+  .asset-slot-card {
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .asset-slot-preview {
+    width: 100%;
+    height: 76px;
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .asset-slot-preview img, .asset-slot-preview svg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .rag-cite {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--forest-dark);
+    background: var(--parchment-deep);
+    border: 1px solid var(--ink);
+    padding: 2px 6px;
+  }
+
+  /* 报告维度进度条 */
+  .report-bar-track {
+    height: 12px;
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    margin-top: 3px;
+  }
+  .report-bar-fill {
+    height: 100%;
+    background: var(--grass-mid);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 180;
+    background: var(--ink);
+    color: var(--parchment);
+    border: 2px solid var(--parchment);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+    text-align: center;
+    max-width: 90vw;
+  }
+  .toast.show { display: block; }
+  body, #page-island[data-time] { background: transparent; }
+  .island-canvas-frame { width: min(100%, calc((100dvh - 136px) * 16 / 9)); }
+  </style>
+</head>
+<body>
+  <section id="page-island" class="page active" data-time="morning">
+
+
+    <!-- 新手引导条（随阶段动态更新） -->
+    <div class="onboarding-banner" id="onboarding-banner">
+      <span id="onboarding-text">已登岛！请先点击亮起角标的上午从业者，体验 TA 真实的一天。</span>
+      <button class="px-btn" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('onboarding-banner').classList.add('hidden')">知道了</button>
+    </div>
+
+    <!-- 16:9 岛屿主舞台 -->
+    <div class="island-stage-wrap">
+      <div class="island-canvas-frame">
+        <header class="top-hud">
+          <div class="top-hud-group">
+            <div class="stardew-clock">
+              <div class="clock-icon" id="clock-icon">🌅</div>
+              <div>
+                <span class="clock-time" id="clock-time">09:00 上午</span>
+                <span class="clock-sub" id="clock-weather">晴 · 阳光正好</span>
+              </div>
+              <button class="px-btn" style="padding:3px 8px; font-size:11px; margin-left:4px;" onclick="cycleTime()">切换时段</button>
+            </div>
+          </div>
+        </header>
+        <div class="island-bg-layer" id="island-bg-layer"></div>
+        <div class="ambient-overlay"></div>
+
+        <!-- 场景内夜晚星空与萤火虫 -->
+        <div class="scene-night-fx">
+          <div class="star-px" style="top:8%; left:18%;"></div>
+          <div class="star-px" style="top:14%; left:42%; animation-delay:0.6s;"></div>
+          <div class="star-px" style="top:10%; left:68%; animation-delay:1.1s;"></div>
+          <div class="star-px" style="top:16%; left:84%; animation-delay:0.3s;"></div>
+          <div class="firefly-px" style="bottom:32%; left:26%;"></div>
+          <div class="firefly-px" style="bottom:38%; left:58%; animation-delay:1.2s;"></div>
+          <div class="firefly-px" style="bottom:26%; left:74%; animation-delay:2.1s;"></div>
+        </div>
+
+        <!-- 草帽主角（从左下角木码头出发） -->
+        <div class="actor-node" id="player-node" style="left: 22%; top: 76%;">
+          <div class="player-tag">🧭 刘看山</div>
+          <div class="player-sprite-box" id="player-sprite-box">
+            <div class="ground-shadow"></div>
+            <div class="player-sprite-inner" id="player-sprite-inner">
+              <img class="pixel-img" src="/AI研发岛初稿/看山-侧身站立-v2.png" alt="刘看山">
+            </div>
+          </div>
+        </div>
+
+        <!-- 岛上 NPC 容器 -->
+        <div id="npc-layer"></div>
+      </div>
+    </div>
+
+    <div class="bottom-progress-bar px-panel" id="bottom-progress"></div>
+  </section>
+  <div class="modal-mask" id="modal-wecom">
+    <div class="modal-card px-panel">
+      <div class="wecom-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:800; font-size:14px;" id="wecom-title">💬 知海企微 · 项目群</span>
+          <span class="px-tag" id="wecom-slot-tag" style="background:var(--accent); color:var(--parchment);">🌅 上午工作</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="px-btn" id="btn-skip-chat" style="padding:3px 8px; font-size:11px;" onclick="skipWecomStream()">跳过动画 ⏭</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="closeModal('modal-wecom')">✕</button>
+        </div>
+      </div>
+      <div class="wecom-body" id="wecom-body"></div>
+      <div class="wecom-typing" id="wecom-typing">对方正在输入...</div>
+      <div class="wecom-footer" id="wecom-footer"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       弹窗：自由输入知乎 RAG Agent 对话（顶部常驻「从业者手账名片」）
+       ========================================================================= -->
+  <div class="modal-mask" id="modal-rag">
+    <div class="modal-card px-panel" style="max-width:540px;">
+      <div class="wecom-header" style="background:var(--ink);">
+        <span style="font-weight:800; font-size:14px;">💬 与从业者自由对话 · 知乎真实语料库</span>
+        <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="closeModal('modal-rag')">关闭 ✕</button>
+      </div>
+      <!-- 顶部固定：从业者手账名片（简介 + ☁️ 吐槽 + ✨ 微光） -->
+      <div class="npc-profile-card" id="rag-profile-card"></div>
+      <!-- 滚动聊天记录 -->
+      <div class="wecom-body" id="rag-chat-body" style="max-height:34vh; min-height:160px;"></div>
+      <!-- 快捷问题 + 自由输入框 -->
+      <div class="wecom-footer">
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('这行平时加班狠吗？')">加班</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('入行门槛和学历要求高吗？')">门槛</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('应届生薪资待遇怎么样？')">薪资</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('平时日常都在做什么？')">日常</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('明天天气怎么样？')">测防幻觉</button>
+        </div>
+        <form onsubmit="handleRagSubmit(event)" style="display:flex; gap:6px;">
+          <input id="rag-input" type="text" placeholder="向 TA 自由提问，仅检索知乎真实回答..." style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:13px;" />
+          <button type="submit" class="px-btn primary">发送</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script src="/career-island-config.js"></script>
+<script>
+  const careerConfig = careerIslandConfigs[new URLSearchParams(location.search).get("career")];
+  const assets = careerConfig?.assets ?? {
+    ai_island: "/海上梦幻科技研究岛.png",
+    aisf1: "/aisf1.svg",
+    aisf2: "/aisf2.svg",
+    aisf3: "/aisf3.svg",
+  };
+  function renderAssetHtml(key, name) { return `<img class="pixel-img" src="${assets[key]}" alt="${name}">`; }
+  const island = careerConfig?.island ?? {
+      id: "ai",
+      name: "大模型算法工程师岛",
+      assetKey: "ai_island",
+      npcs: [
+        {
+          id: "ai_1", slotIdx: 0, badgeText: "快迟到了！", name: "林工",
+          bio: "5年大模型算法 · 核心算法组",
+          rant: "炼丹三天评测集掉点 2%，80% 时间都在洗杂乱 PDF 数据。",
+          joy: "看到自己调的模型真帮用户省了半小时，瞬间满血复活！",
+          assetKey: "aisf1", roleAction: "typing", fxLabel: "⌨️ 01",
+          pos: { left: "65%", top: "46%" },
+          wecom: {
+            group: "企微群 · 客服大模型上线攻坚组 (12)",
+            messages: [
+              { sender: "业务方 · 张经理", text: "@林工 救命！下午两点要给大客户演示，模型又开始编造退款政策了！" },
+              { sender: "测试 · 小禾", text: "回归集幻觉率飙到 14%，主要集中在昨晚导入的杂乱 PDF 表格里。" }
+            ],
+            theaterType: "ai_eval",
+            choices: [
+              { label: "A. 对退款类高敏意图先切规则兜底，下午重构 PDF 切片器", reply: "先稳住演示！高敏意图切规则兜底，下午彻底修切片器。", reaction: { sender: "技术负责人 · 陈哥", text: "稳！懂给模型加护栏，这才是资深工程师的手艺。" } },
+              { label: "B. 在 Prompt 里加 5 条强约束压住演示 Case，会后再重构", reply: "我先在系统 Prompt 写死退款约束压住演示，会后彻底修检索。", reaction: { sender: "测试 · 小禾", text: "收到，我马上把演示脚本里的 20 个问题全量复测！" } }
+            ],
+            truth: "AI 工程师 80% 的时间在洗数据与做评测兜底，核心价值是用“工程确定性”驯服“模型不确定性”。"
+          }
+        },
+        {
+          id: "ai_2", slotIdx: 1, badgeText: "午休结束！", name: "老周",
+          bio: "6年 AI Infra · 算力集群调度",
+          rant: "半夜三点收到 GPU 显存 OOM 告警，比咖啡还提神。",
+          joy: "把千卡集群利用率拉升 25%，帮全组省出半年实验预算！",
+          assetKey: "aisf2", roleAction: "thinking", fxLabel: "💡 GPU",
+          pos: { left: "38%", top: "62%" },
+          wecom: {
+            group: "企微群 · GPU 算力集群调度群 (28)",
+            messages: [
+              { sender: "告警机器人", text: "⚠️ [P1] Node-04 显存占用 99.4%，训练任务 #402 即将 OOM 崩溃！" },
+              { sender: "算法实习生 · 阿凯", text: "完了，我跑了 18 小时的实验千万别挂啊！" }
+            ],
+            theaterType: "ai_gpu",
+            choices: [
+              { label: "A. 热保存当前权重，调低 Batch Size 开启混合精度重跑", reply: "权重已抢救！调低 Batch Size 并开启梯度检查点，显存省一半。", reaction: { sender: "算法实习生 · 阿凯", text: "周哥你是神！！18 小时心血保住了！" } },
+              { label: "B. 配置集群显存软限额，优先保障线上推理不抖动", reply: "已配置安全显存上限，优先保住线上推理缓冲。", reaction: { sender: "技术负责人 · 陈哥", text: "用自动化规则避免重复救火，非常专业。" } }
+            ],
+            truth: "真实科研不是无限算力，AI Infra 是在昂贵硬件预算与实验速度间做精细平衡。"
+          }
+        },
+        {
+          id: "ai_3", slotIdx: 2, badgeText: "准备下班！", name: "小禾",
+          bio: "3年 AI 质量评测 · 发版守门人",
+          rant: "开源论文代码总缺关键超参，复现全靠猜和翻 Issue。",
+          joy: "傍晚看着评测面板全绿准点发版，和大家一起吃顿热饭！",
+          assetKey: "aisf3", roleAction: "coffee", fxLabel: "☕ ~",
+          pos: { left: "73%", top: "68%" },
+          wecom: {
+            group: "企微群 · 18:00 论文复现与发版复盘 (9)",
+            messages: [
+              { sender: "小禾 · AI评测", text: "新版本常规问答通过率 97%，但复现顶会论文时发现缺了一个关键随机种子配置。" },
+              { sender: "林工 · AI算法", text: "帮忙检查 3 个 Checkpoint 找出缺失项，咱们就能准点封板下班！" }
+            ],
+            theaterType: "ai_paper",
+            choices: [
+              { label: "A. 补齐 Seed=42 并跑完快速安全回归，19:00 稳稳发版", reply: "缺失项已补齐，安全边界全绿，准点发版！", reaction: { sender: "林工 · AI算法", text: "太靠谱了！今晚全组准点吃晚饭！" } },
+              { label: "B. 先对 5% 内部员工灰度发布，边收真实反馈边微调", reply: "先开 5% 内部灰度验证真实效果，确认无误再全量。", reaction: { sender: "小禾 · AI评测", text: "灰度策略稳妥又灵活，赞！" } }
+            ],
+            truth: "质量评测是发版前的最后一道守门人，用客观数据和边界意识守住产品口碑底线。"
+          }
+        }
+      ]
+  };
+  const ZHIHU_RAG_KB = [
+    { keys: ["薪资", "待遇", "工资", "钱", "年薪", "月薪"], answer: "一线城市应届生起薪在行业里属于中上梯队，但近两年已经告别“闭眼高薪”的泡沫期，薪资差距主要看你能不能独立扛起真实线上项目。", cite: "来源：知乎高赞回答 · 2.4k 赞同" },
+    { keys: ["加班", "wlb", "作息", "累", "熬夜", "996", "双休"], answer: "大版本发版或冲评测前确实会有几天忙到晚九点，但大部分规范团队双休基本能保障。把需求边界和自动化脚本提前做好，能少加一半的班。", cite: "来源：知乎高赞回答 · 1.8k 赞同" },
+    { keys: ["门槛", "学历", "转行", "非科班", "双非", "本科", "硕士"], answer: "核心科研/底层算法岗确实看重硕博学历；但应用研发、产品经理和体验设计极其看重“肉眼可见的在线作品集”和真实实习，跨专业完全有机会突围。", cite: "来源：知乎高赞回答 · 3.1k 赞同" },
+    { keys: ["日常", "每天", "工作", "干什么", "流程"], answer: "其实 70% 的日常并没有想象中那么光鲜，而是在洗数据、对齐需求、修边界 Bug 和跨部门沟通中不断推进；真正的高光来自把一团乱麻理顺的那一刻。", cite: "来源：知乎高赞回答 · 1.5k 赞同" },
+    { keys: ["ai", "替代", "前景", "未来", "5年", "淘汰"], answer: "未来 5 年 AI 会吃掉所有机械重复的样板活，但“理解业务边界、做艰难权衡、为最终结果兜底”的人反而会因为 AI 杠杆变得更值钱。", cite: "来源：知乎高赞回答 · 4.2k 赞同" },
+    { keys: ["面试", "作品集", "简历", "准备"], answer: "别只背八股文！把你做过的小工具部署上线，或者写一篇深度产品/设计拆解贴在简历最上方，面试官点开看一分钟就知道你的真实水平。", cite: "来源：知乎高赞回答 · 1.2k 赞同" }
+  ];
+  let currentTimeIdx = 0;
+  const TIME_META = [
+    { key: "morning", icon: "🌅", time: "09:00 上午", weather: "晴 · 阳光正好" },
+    { key: "noon",    icon: "☀️", time: "13:30 中午", weather: "暖阳 · 微风轻拂" },
+    { key: "dusk",    icon: "🌇", time: "17:45 傍晚", weather: "晚霞 · 橘粉余晖" },
+    { key: "night",   icon: "🌙", time: "21:00 夜晚", weather: "星夜 · 海风轻拂" }
+  ];
+  document.title = island.name + " · 知海航图";
+  const progressKey = (careerConfig ? island.id : "llm") + "-island-workday-v1";
+  let savedCount = 0;
+  try { savedCount = Number(localStorage.getItem(progressKey)); } catch {}
+  const completedSlots = new Set([0, 1, 2].filter(i => i < savedCount));
+  const playerPos = { left: 22, top: 76 };
+  let npcStateTimers = [];
+  let wecomTimers = [];
+  let activeWecomNpc = null;
+  let theaterDone = false;
+  let activeRagNpc = null;
+  const ragHistories = {};
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+    if (id === "modal-wecom") clearWecomTimers();
+  }
+  function applyTime(idx) {
+    currentTimeIdx = idx % TIME_META.length;
+    const meta = TIME_META[currentTimeIdx];
+    document.getElementById("page-island").setAttribute("data-time", meta.key);
+    document.getElementById("clock-icon").textContent = meta.icon;
+    document.getElementById("clock-time").textContent = meta.time;
+    document.getElementById("clock-weather").textContent = meta.weather;
+  }
+  function cycleTime() { applyTime(currentTimeIdx + 1); }
+  function stopNpcStateMachine() {
+    npcStateTimers.forEach(t => clearTimeout(t));
+    npcStateTimers = [];
+  }
+
+  function startNpcStateMachine(npcs) {
+    stopNpcStateMachine();
+    npcs.forEach(npc => {
+      const schedule = () => {
+        const waitMs = 2800 + Math.random() * 2400;
+        const t = setTimeout(() => {
+          const inner = document.getElementById("npc-inner-" + npc.id);
+          const fx = document.getElementById("npc-fx-" + npc.id);
+          if (!inner) return;
+          if (npc.roleAction === "typing") {
+            inner.classList.add("state-typing");
+            if (fx) fx.classList.add("show");
+            npcStateTimers.push(setTimeout(() => {
+              inner.classList.remove("state-typing");
+              if (fx) fx.classList.remove("show");
+            }, 1350));
+          } else if (npc.roleAction === "coffee") {
+            inner.classList.add("state-coffee");
+            if (fx) fx.classList.add("show");
+            npcStateTimers.push(setTimeout(() => {
+              inner.classList.remove("state-coffee");
+              if (fx) fx.classList.remove("show");
+            }, 1450));
+          } else {
+            // 思考/小踱步：轻微转身 + 灵感气泡
+            inner.classList.toggle("facing-left");
+            if (fx) fx.classList.add("show");
+            npcStateTimers.push(setTimeout(() => {
+              if (fx) fx.classList.remove("show");
+            }, 1400));
+          }
+          schedule();
+        }, waitMs);
+        npcStateTimers.push(t);
+      };
+      schedule();
+    });
+  }
+
+  function renderIsland() {
+    const cfg = island;
+    document.getElementById("island-bg-layer").innerHTML = renderAssetHtml(cfg.assetKey, cfg.name);
+
+    const doneSet = completedSlots;
+    const unlockedIdx = doneSet.size; // 0=上午, 1=中午, 2=傍晚, 3=全部完成
+
+    // 更新顶部引导条文案
+    const obText = document.getElementById("onboarding-text");
+    if (unlockedIdx === 0) obText.textContent = `已登上${cfg.name}！请先点击亮起「${cfg.npcs[0].badgeText}」的上午从业者。`;
+    else if (unlockedIdx === 1) obText.textContent = `上午已完成！可以点击「聊两句？」自由提问，或去找「${cfg.npcs[1].badgeText}」体验中午工作。`;
+    else if (unlockedIdx === 2) obText.textContent = `傍晚将至！快去找「${cfg.npcs[2].badgeText}」完成今天最后一段工作体验吧。`;
+    else obText.textContent = "今天的体验已完成，可以和三位从业者继续聊聊。";
+
+    document.getElementById("npc-layer").innerHTML = cfg.npcs.map(npc => {
+      const isDone = doneSet.has(npc.slotIdx);
+      const isCurrent = npc.slotIdx === unlockedIdx;
+      let bCls = "hidden-locked";
+      let bTxt = "";
+      if (isDone) {
+        bCls = "task-done";
+        bTxt = "聊两句？";
+      } else if (isCurrent) {
+        bCls = "task-active";
+        bTxt = npc.badgeText;
+      }
+      return `
+        <div class="actor-node npc-node" id="npc-${npc.id}" style="left:${npc.pos.left}; top:${npc.pos.top};" onclick="handleNpcClick('${npc.id}')">
+          <div class="npc-ambient-msg" id="npc-amb-${npc.id}"></div>
+          <div class="npc-bubble ${bCls}">${bTxt}</div>
+          <div class="npc-sprite-wrap">
+            <div class="ground-shadow"></div>
+            <div class="npc-red-q" id="npc-q-${npc.id}">?</div>
+            <div class="npc-fx-particle" id="npc-fx-${npc.id}">${npc.fxLabel}</div>
+            <div class="npc-sprite-inner" id="npc-inner-${npc.id}">
+              ${renderAssetHtml(npc.assetKey, npc.name)}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("bottom-progress").innerHTML = `
+      <span>🏝️ ${cfg.name}</span>
+      <span class="px-tag">今日进度：${doneSet.size} / 3</span>
+      ${doneSet.size >= 3
+        ? `<button class="px-btn" onclick="parent.postMessage('career-island-return', location.origin)">点亮归航灯笼</button>
+           <button class="px-btn primary" onclick="parent.postMessage('career-island-report', location.origin)">查看探索报告 →</button>`
+        : `<span style="color:var(--ink-soft);">按早 ➔ 中 ➔ 晚顺序解锁体验</span>`
+      }
+    `;
+
+    applyTime(Math.min(doneSet.size, 3));
+    startNpcStateMachine(cfg.npcs);
+  }
+
+  function resetPlayerToDock() {
+    playerPos.left = 22; playerPos.top = 76;
+    const p = document.getElementById("player-node");
+    p.style.transition = "none"; p.style.left = "22%"; p.style.top = "76%";
+    document.getElementById("player-sprite-box").classList.remove("flip");
+    void p.offsetWidth;
+    p.style.transition = "left 0.7s linear, top 0.7s linear";
+  }
+
+  function walkPlayerTo(tLeft, tTop, onArrive) {
+    const p = document.getElementById("player-node");
+    const box = document.getElementById("player-sprite-box");
+    const inner = document.getElementById("player-sprite-inner");
+    const dLeft = tLeft;
+    const dTop = tTop;
+    if (dLeft < playerPos.left) box.classList.add("flip"); else box.classList.remove("flip");
+    playerPos.left = dLeft; playerPos.top = dTop;
+    clearTimeout(p._wt);
+    inner.classList.add("walking");
+    p.style.left = dLeft + "%"; p.style.top = dTop + "%";
+    p._wt = setTimeout(() => { inner.classList.remove("walking"); if (onArrive) onArrive(); }, 710);
+  }
+
+  function handleNpcClick(npcId) {
+    const npc = island.npcs.find(n => n.id === npcId);
+    if (!npc) return;
+    const unlockedIdx = completedSlots.size;
+
+    // 严格线性锁定：提前点击未解锁 NPC，仅冒出 2 秒提示气泡并轻弹，不弹窗
+    if (npc.slotIdx > unlockedIdx) {
+      const amb = document.getElementById("npc-amb-" + npc.id);
+      const inner = document.getElementById("npc-inner-" + npc.id);
+      if (amb) {
+        amb.textContent = unlockedIdx === 0 ? "先忙完早上的事吧~" : "先完成上一时段吧~";
+        amb.classList.add("show");
+        clearTimeout(amb._t);
+        amb._t = setTimeout(() => amb.classList.remove("show"), 2000);
+      }
+      if (inner) {
+        inner.classList.add("state-bounce");
+        setTimeout(() => inner.classList.remove("state-bounce"), 320);
+      }
+      return;
+    }
+
+    document.getElementById("onboarding-banner").classList.add("hidden");
+    walkPlayerTo(parseFloat(npc.pos.left) - 7, parseFloat(npc.pos.top) + 2, () => {
+      if (completedSlots.has(npc.slotIdx)) {
+        openRagModal(npc);
+      } else {
+        openWecomSimulation(npc);
+      }
+    });
+  }
+
+  /* =========================================================================
+     6. 双模日常任务（知海企微群聊 + 9 个专属动手微剧场）
+     ========================================================================= */
+  function clearWecomTimers() { wecomTimers.forEach(t => clearTimeout(t)); wecomTimers = []; }
+
+  function openWecomSimulation(npc) {
+    clearWecomTimers();
+    activeWecomNpc = npc;
+    theaterDone = false;
+    const w = npc.wecom;
+    document.getElementById("wecom-title").textContent = w.group;
+    document.getElementById("wecom-slot-tag").textContent = npc.badgeText;
+    document.getElementById("wecom-body").innerHTML = "";
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">正在接收群消息…</div>`;
+    document.getElementById("btn-skip-chat").style.display = "inline-flex";
+    openModal("modal-wecom");
+
+    const typing = document.getElementById("wecom-typing");
+    let delay = 200;
+    w.messages.forEach((m, idx) => {
+      wecomTimers.push(setTimeout(() => { typing.style.display = "block"; scrollWecom(); }, delay));
+      delay += 550;
+      wecomTimers.push(setTimeout(() => {
+        typing.style.display = "none";
+        appendWecomMsg(m.sender, m.text, false);
+        if (idx === w.messages.length - 1) showMicroTheater(w.theaterType);
+      }, delay));
+      delay += 200;
+    });
+  }
+
+  function skipWecomStream() {
+    if (!activeWecomNpc) return;
+    clearWecomTimers();
+    document.getElementById("wecom-typing").style.display = "none";
+    document.getElementById("wecom-body").innerHTML = "";
+    activeWecomNpc.wecom.messages.forEach(m => appendWecomMsg(m.sender, m.text, false));
+    showMicroTheater(activeWecomNpc.wecom.theaterType);
+  }
+
+  function appendWecomMsg(sender, text, isMe) {
+    const body = document.getElementById("wecom-body");
+    const d = document.createElement("div");
+    d.className = "wecom-msg" + (isMe ? " me" : "");
+    d.innerHTML = `<div class="wecom-sender">${sender}</div><div class="wecom-bubble">${text}</div>`;
+    body.appendChild(d);
+    scrollWecom();
+  }
+  function scrollWecom() { const b = document.getElementById("wecom-body"); b.scrollTop = b.scrollHeight; }
+
+  function showMicroTheater(type) {
+    document.getElementById("btn-skip-chat").style.display = "none";
+    const body = document.getElementById("wecom-body");
+    const box = document.createElement("div");
+    box.className = "micro-theater";
+
+    if (type === "design_color") {
+      box.innerHTML = `
+        <strong>🎨 动手微剧场 · 挑选最和谐的莫兰迪强调色</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="px-btn" style="background:#FF1744; color:#fff;" onclick="showToast('太刺眼啦！会破坏治愈莫兰迪氛围')">荧光霓虹红</button>
+          <button class="px-btn" style="background:#E08E45; color:#F6F2E4;" onclick="unlockWecomChoices('🎨 选中暖陶橙 #E08E45，高级又抓眼球！')">暖陶橙 #E08E45</button>
+          <button class="px-btn" style="background:#90A4AE; color:#fff;" onclick="showToast('对比度太低，按钮不够清晰')">冷灰蓝</button>
+        </div>`;
+    } else if (type === "design_pixel") {
+      box.innerHTML = `
+        <strong>🔍 动手微剧场 · 切换像素网格渲染模式</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="px-btn" onclick="showToast('平滑插值会让像素边缘发糊哦')">平滑模糊插值</button>
+          <button class="px-btn forest" onclick="unlockWecomChoices('📐 已开启 1px 锐利像素网格对齐！')">1px 锐利像素对齐</button>
+        </div>`;
+    } else if (type === "design_feedback") {
+      box.innerHTML = `
+        <strong>📬 动手微剧场 · 为两条客户反馈分类</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="px-btn forest" onclick="unlockWecomChoices('✨ 分流完成：手机端字号+1px（有效痛点） / 改赛博风（伪需求）')">✅ 归类：字号=有效痛点，赛博风=伪需求</button>
+        </div>`;
+    } else if (type === "pm_board") {
+      box.innerHTML = `
+        <strong>📋 动手微剧场 · 点击将最紧急的 P0 便利贴钉到白板顶部</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="px-btn" onclick="showToast('这是锦上添花的新想法，先处理更急的！')">💡 老板 AI 推荐</button>
+          <button class="px-btn primary" onclick="unlockWecomChoices('📌 已将【P0 支付卡死 Bug】钉至白板最上方！')">🔥 P0 支付卡死 Bug</button>
+        </div>`;
+    } else if (type === "pm_wireframe") {
+      box.innerHTML = `
+        <strong>✂️ 动手微剧场 · 点击删掉线框图里 2 个冗余干扰按钮（剩余 <span id="wf-left">2</span>）</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="px-btn" onclick="removeWfBtn(this)">✕ 满屏红包弹窗</button>
+          <button class="px-btn" onclick="removeWfBtn(this)">✕ 强制签到浮窗</button>
+        </div>`;
+    } else if (type === "pm_stamp") {
+      box.innerHTML = `
+        <strong>✅ 动手微剧场 · 勾选 3 项发布核查并盖章</strong>
+        <label><input type="checkbox" onchange="checkStampReady()" class="st-chk"/> 核心支付用例 100% 通过</label>
+        <label><input type="checkbox" onchange="checkStampReady()" class="st-chk"/> 灰度回滚预案已就绪</label>
+        <label><input type="checkbox" onchange="checkStampReady()" class="st-chk"/> 客服话术已同步</label>
+        <button class="px-btn primary" id="btn-stamp" disabled onclick="unlockWecomChoices('💮 咔哒！已盖下【准予上线】红章！')">💮 盖章「准予上线」</button>`;
+    } else if (type === "ai_eval") {
+      box.innerHTML = `
+        <strong>🧪 动手微剧场 · 运行大模型评测脚本</strong>
+        <div class="theater-progress"><div class="theater-progress-fill" id="th-bar"></div></div>
+        <div id="th-log" style="font-family:monospace; color:var(--ink-soft);">等待启动评测集 (200 cases)…</div>
+        <button class="px-btn primary" id="th-btn" onclick="runAiEval()">▸ 运行评测脚本</button>`;
+    } else if (type === "ai_gpu") {
+      box.innerHTML = `
+        <strong>⚡ 动手微剧场 · 调节 GPU 显存分配避免 OOM</strong>
+        <label style="font-weight:700;">当前 Batch Size: <span id="gpu-val">128</span>（显存：<span id="gpu-mem" style="color:var(--warn-red);">99% ⚠️ OOM</span>）</label>
+        <input type="range" min="16" max="128" step="16" value="128" oninput="updateGpuSlider(this.value)" />
+        <div style="font-size:11px; color:var(--ink-soft);">提示：将 Batch Size 降至 64 及以下释放安全显存</div>`;
+    } else if (type === "ai_paper") {
+      box.innerHTML = `
+        <strong>📑 动手微剧场 · 排查 3 个超参节点，找出缺失的随机种子</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="px-btn" onclick="showToast('✅ LR=1e-4 配置正常')">LR=1e-4</button>
+          <button class="px-btn" onclick="showToast('✅ Weight Decay=0.01 正常')">WD=0.01</button>
+          <button class="px-btn primary" onclick="unlockWecomChoices('🎯 找到缺失项：已补齐 Seed=42！')">⚠️ Seed=null</button>
+        </div>`;
+    }
+
+    body.appendChild(box);
+    scrollWecom();
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">👆 请先完成上方动手微剧场操作，即可解锁职场决策</div>`;
+  }
+
+  function runAiEval() {
+    const btn = document.getElementById("th-btn");
+    if (btn) btn.disabled = true;
+    const bar = document.getElementById("th-bar");
+    const log = document.getElementById("th-log");
+    let p = 0;
+    const iv = setInterval(() => {
+      p += 25;
+      if (bar) bar.style.width = p + "%";
+      if (log) log.textContent = p < 100 ? `Running eval... ${p}%` : `⚠️ Done! 命中 14% 幻觉（PDF 表格切片异常）`;
+      if (p >= 100) { clearInterval(iv); unlockWecomChoices("🧪 评测日志已定位故障根因！"); }
+    }, 350);
+  }
+  function updateGpuSlider(v) {
+    document.getElementById("gpu-val").textContent = v;
+    const mem = document.getElementById("gpu-mem");
+    if (Number(v) <= 64) {
+      mem.textContent = "52% ✅ 安全"; mem.style.color = "var(--forest-dark)";
+      unlockWecomChoices("⚡ Batch Size 已安全降至 " + v + "，显存危机解除！");
+    } else {
+      mem.textContent = "96% ⚠️ OOM"; mem.style.color = "var(--warn-red)";
+    }
+  }
+function removeWfBtn(btn) {
+    btn.style.display = "none";
+    const left = document.getElementById("wf-left");
+    const n = Math.max(0, Number(left.textContent) - 1);
+    left.textContent = n;
+    if (n === 0) unlockWecomChoices("✂️ 冗余按钮已清除，主路径瞬间清爽！");
+  }
+  function checkStampReady() {
+    const all = Array.from(document.querySelectorAll(".st-chk")).every(c => c.checked);
+    const btn = document.getElementById("btn-stamp");
+    if (btn) btn.disabled = !all;
+  }
+
+  function unlockWecomChoices(toastMsg) {
+    if (theaterDone) return;
+    theaterDone = true;
+    showToast(toastMsg);
+    const w = activeWecomNpc.wecom;
+    document.getElementById("wecom-footer").innerHTML = `
+      <div style="font-size:12px; font-weight:800; color:var(--forest-dark);">⚡ 现在轮到你拍板了：</div>
+      ${w.choices.map((c, i) => `<button class="px-btn" style="justify-content:flex-start; text-align:left;" onclick="chooseWecomOption(${i})">▸ ${c.label}</button>`).join("")}
+    `;
+    scrollWecom();
+  }
+
+  function chooseWecomOption(idx) {
+    const npc = activeWecomNpc;
+    const chosen = npc.wecom.choices[idx];
+    appendWecomMsg("我（体验中）", chosen.reply, true);
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">同事正在回复…</div>`;
+    wecomTimers.push(setTimeout(() => {
+      appendWecomMsg(chosen.reaction.sender, chosen.reaction.text, false);
+      const card = document.createElement("div");
+      card.className = "wecom-truth-card";
+      card.innerHTML = `<strong style="color:var(--forest-dark);">📖 职业真相手账卡</strong><div style="margin-top:4px;">${npc.wecom.truth}</div>`;
+      document.getElementById("wecom-body").appendChild(card);
+      scrollWecom();
+      document.getElementById("wecom-footer").innerHTML = `
+        <button class="px-btn primary" style="padding:10px;" onclick="finishWecomTask()">✅ 完成这段体验，推进时间 →</button>
+      `;
+    }, 420));
+  }
+
+  function finishWecomTask() {
+    completedSlots.add(activeWecomNpc.slotIdx);
+    try { localStorage.setItem(progressKey, completedSlots.size); } catch {}
+    closeModal("modal-wecom");
+    renderIsland();
+    const cnt = completedSlots.size;
+    if (cnt >= 3) showToast("今天的三个任务已完成，可以点击从业者继续聊天。");
+    else showToast(`✨ 已解锁下一时段！也可以点击已完成的 NPC「聊两句？」`);
+  }
+
+  /* =========================================================================
+     7. 自由输入知乎 RAG Agent 对话（顶部常驻「从业者手账名片 + 3D 翻转吐槽/微光卡」）
+     ========================================================================= */
+  function openRagModal(npc) {
+    activeRagNpc = npc;
+    document.getElementById("rag-profile-card").innerHTML = `
+      <div class="npc-profile-top">
+        <div class="npc-profile-avatar">${renderAssetHtml(npc.assetKey, npc.name)}</div>
+        <div>
+          <div style="font-weight:900; font-size:15px;">${npc.name}</div>
+          <div style="font-size:12px; color:var(--ink-soft); font-weight:700;">${npc.bio}</div>
+        </div>
+      </div>
+      <div class="flip-card-scene" onclick="this.classList.toggle('flipped')" title="点击翻转查看职业微光">
+        <div class="flip-card-inner">
+          <div class="flip-card-face flip-front">
+            <div class="flip-face-head">
+              <strong style="color:var(--ink);">☁️ 工作吐槽</strong>
+              <span class="flip-hint">↻ 点击翻转看微光</span>
+            </div>
+            <div>${npc.rant}</div>
+          </div>
+          <div class="flip-card-face flip-back">
+            <div class="flip-face-head">
+              <strong style="color:var(--accent);">✨ 职业微光</strong>
+              <span class="flip-hint">↻ 点击翻回看吐槽</span>
+            </div>
+            <div>${npc.joy}</div>
+          </div>
+        </div>
+      </div>
+    `;
+    if (!ragHistories[npc.id]) {
+      ragHistories[npc.id] = [{ role: "npc", text: `嗨！刚才的工作体验还顺利吗？关于这份职业的加班、门槛、薪资或真实日常，你可以直接在下面自由提问~`, cite: null }];
+    }
+    renderRagBody();
+    openModal("modal-rag");
+    setTimeout(() => document.getElementById("rag-input").focus(), 100);
+  }
+
+  function renderRagBody() {
+    const hist = ragHistories[activeRagNpc.id] || [];
+    const body = document.getElementById("rag-chat-body");
+    body.innerHTML = hist.map(m => `
+      <div class="wecom-msg ${m.role === "user" ? "me" : ""}">
+        <div class="wecom-sender">${m.role === "user" ? "我" : activeRagNpc.name}</div>
+        <div class="wecom-bubble">
+          <div class="message-text"></div>
+          ${m.cite ? `<div class="rag-cite">${m.cite}</div>` : ""}
+        </div>
+      </div>
+    `).join("");
+    body.querySelectorAll(".message-text").forEach((el, i) => { el.textContent = hist[i].text; });
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function handleRagSubmit(e) {
+    e.preventDefault();
+    const inp = document.getElementById("rag-input");
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = "";
+    sendRagQuestion(q);
+  }
+
+  function sendRagQuestion(q) {
+    if (!activeRagNpc) return;
+    const hist = ragHistories[activeRagNpc.id];
+    hist.push({ role: "user", text: q, cite: null });
+    hist.push({ role: "npc", text: "🔍 正在检索知乎答主公开回答库…", cite: null });
+    renderRagBody();
+
+    setTimeout(() => {
+      hist.pop();
+      const lower = q.toLowerCase();
+      const hit = ZHIHU_RAG_KB.find(item => item.keys.some(k => lower.includes(k)));
+      if (hit) {
+        hist.push({ role: "npc", text: hit.answer, cite: hit.cite });
+      } else {
+        hist.push({
+          role: "npc",
+          text: "❓ 抱歉，知乎公开语料库里没查到 TA 关于这个问题的真实回答，建议带回知乎向本人提问~",
+          cite: null
+        });
+        const qEl = document.getElementById("npc-q-" + activeRagNpc.id);
+        if (qEl) {
+          qEl.classList.add("show");
+          setTimeout(() => qEl.classList.remove("show"), 3200);
+        }
+      }
+      renderRagBody();
+    }, 480);
+  }
+
+  const stage = document.querySelector(".island-canvas-frame");
+  stage.addEventListener("click", event => {
+    if (event.target.closest(".npc-node, .top-hud")) return;
+    const rect = stage.getBoundingClientRect();
+    const left = (event.clientX - rect.left - stage.clientLeft) / stage.clientWidth * 100;
+    const top = (event.clientY - rect.top - stage.clientTop) / stage.clientHeight * 100;
+    walkPlayerTo(left, top);
+  });
+  resetPlayerToDock();
+  renderIsland();
+</script>
+</body>
+</html>

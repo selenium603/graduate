@@ -5,10 +5,11 @@ const careerGroups = [
       {
         id: 'cs',
         occupations: [
+          llmCareer,
           {
             id: 'ai-app',
             funTitle: 'AI 接线员',
-            name: 'AI 应用研发工程师',
+            name: 'AI产品经理工程师',
             islandPos: { x: 0.24, y: 0.44 },
             ruinStyle: 'tower',
             shortIntro: '把大模型能力稳定接进真实业务流，负责 Agent 编排、知识库检索与系统工程落地。',
@@ -111,11 +112,10 @@ const careerGroups = [
               ]
             }
           },
-          llmCareer,
           {
             id: 'fullstack',
             funTitle: '交互搭建师',
-            name: '全栈/前端架构师',
+            name: 'AI创意体验设计师',
             islandPos: { x: 0.76, y: 0.36 },
             ruinStyle: 'arch',
             shortIntro: '离用户指尖最近的工程师，负责复杂交互画布、丝滑网页体验与全栈产品独立交付。',
@@ -877,7 +877,7 @@ const openSeas = INDUSTRIES.filter((industry) => industry.status === "open")
 export const SEAS = [...openSeas, careerGroups.find((group) => group.id === "finance")];
 
 export const archipelagos = {
-  cs:{art:'静海群岛-384x192.png',ports:[
+  cs:{art:'人工智能海域-400.png',ports:[
   { area:[2,25,36,30], dock:[.20,.59] },
   { area:[27,48,51,34], dock:[.50,.87] },
   { area:[58,24,40,18], dock:[.86,.46] }

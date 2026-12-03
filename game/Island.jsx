@@ -257,6 +257,46 @@ function Threshold({ occ, sea, close, finish }) {
 
 const empty = [];
 export default function Island({ sea, occ, initialReport = false }) {
+  if (sea.id === "cs" && ["llm-algo", "ai-app", "fullstack"].includes(occ.id)) {
+    return <CareerIsland sea={sea} occ={occ} initialReport={initialReport} />;
+  }
+  return <ClassicIsland sea={sea} occ={occ} initialReport={initialReport} />;
+}
+
+function CareerIsland({ sea, occ, initialReport }) {
+  const router = useRouter();
+  const frame = useRef(null);
+  const [reportOpen, setReportOpen] = useState(initialReport);
+  const { record } = useVoyage();
+  useEffect(() => {
+    function handleSceneAction(event) {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
+      if (event.data !== "career-island-report" && event.data !== "career-island-return") return;
+      record("islands", occ.id);
+      if (event.data === "career-island-return") router.push("/sea/" + sea.id);
+      else setReportOpen(true);
+    }
+    window.addEventListener("message", handleSceneAction);
+    return () => window.removeEventListener("message", handleSceneAction);
+  }, [occ.id, record, router, sea.id]);
+  function closeReport() {
+    setReportOpen(false);
+    if (initialReport) window.history.replaceState(null, "", "/sea/" + sea.id + "/" + occ.id);
+  }
+  return (
+    <main className="island-page" style={{ paddingBottom: 0 }}>
+      <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start" }}>
+        <Link className="px-btn" href={"/sea/" + sea.id}>← 返回海域</Link>
+        <strong>{sea.name}　›　{occ.name}岛</strong>
+      </div></header>
+      <iframe ref={frame} title={occ.name + "岛探索场景"} src={"/llm-island-scene.html?career=" + occ.id}
+        style={{ display: "block", width: "min(100%, max(80vw, 640px))", height: "calc(100dvh - 56px)", margin: "0 auto", border: 0 }} />
+      {reportOpen && <Report occ={occ} sea={sea} close={closeReport} />}
+    </main>
+  );
+}
+
+function ClassicIsland({ sea, occ, initialReport }) {
   const router = useRouter(),
     { quests, complete, record } = useVoyage();
   const indices = quests[occ.id] || empty;
