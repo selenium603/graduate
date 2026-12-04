@@ -68,7 +68,7 @@ const careerIslandConfigs = {
         }
       ]
   }},
-"ai-infra": {assets: {"creative_island": "/像素艺术海岛创意工作室.png", "shej1": "/shej1.svg", "shej2": "/shej2.svg", "shej3": "/shej3.svg"}, island: {
+"fullstack": {assets: {"creative_island": "/像素艺术海岛创意工作室.png", "shej1": "/shej1.svg", "shej2": "/shej2.svg", "shej3": "/shej3.svg"}, island: {
       id: "creative",
       name: "AI创意体验设计师岛",
       assetKey: "creative_island",

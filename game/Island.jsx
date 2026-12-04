@@ -256,7 +256,7 @@ function Threshold({ occ, sea, close, finish }) {
 }
 
 const empty = [];
-const CAREER_ISLAND_WHITELIST = ["llm-algo", "ai-product-manager", "ai-infra"];
+const CAREER_ISLAND_WHITELIST = ["llm-algo", "ai-product-manager", "fullstack"];
 
 export default function Island({ sea, occ, initialReport = false }) {
   const isWhitelisted = sea.id === "cs" && CAREER_ISLAND_WHITELIST.includes(occ.id);
