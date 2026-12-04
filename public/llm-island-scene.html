@@ -1238,6 +1238,7 @@
   .island-canvas-frame { width: min(100%, calc((100dvh - 136px) * 16 / 9)); }
   </style>
   <link rel="stylesheet" href="/career-island-ui.css">
+  <link rel="stylesheet" href="/dialog-frames/frames.css">
 </head>
 <body class="career-ui">
   <section id="page-island" class="page active" data-time="morning">
@@ -1290,6 +1291,8 @@
             <header class="wecom-header"><strong id="welcome-title">岛上领路人</strong></header>
             <div class="welcome-copy"><p id="welcome-role"></p><p id="welcome-day"></p></div>
             <div class="wecom-footer"><button class="px-btn primary" onclick="finishWelcome()">开始体验这一天 →</button></div>
+          </div>
+        </div>
 
         <!-- 左下角木码头「归航灯笼」 -->
         <div class="dock-lantern-node" id="dock-lantern" role="button" tabindex="0" aria-label="归航灯笼" onclick="handleLanternClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleLanternClick();}">

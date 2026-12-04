@@ -7,6 +7,7 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="zh-CN">
+      <head><link rel="stylesheet" href="/dialog-frames/frames.css" /></head>
       <body>
         <VoyageProvider>{children}</VoyageProvider>
       </body>
