@@ -384,7 +384,7 @@ const careerGroups = [
             threshold: '硬性学历门槛高：半导体核心芯片设计岗通常要求微电子/集成电路/电子信息类硕士及以上学历，本科直接就业概率极低。',
             report: {
               code: 'SILICON-01 · 硅片建筑师',
-              outlookShort: '未来 5 年 AI 推理芯片与车规芯片需求稳健，高门槛与强抗周期并存。',
+              outlookShort: '数据中心算力需求和国内集成电路攻关，有望带动处理器和 AI 加速器项目。知乎车规 GPU 实习记录也展示了怎样在现有模块上继续开发。值得关注计算模块设计和整芯片集成，工程师要用仿真检查模块能否协同工作，并比较性能和功耗。招聘机会会随企业立项节奏变化。',
               majors: ['集成电路设计与集成系统', '微电子科学与工程', '电子信息工程'],
               courses: [
                 { name: '《数字电路与逻辑设计》', why: '芯片设计第一块敲门砖，帮你建立“硬件并行思维”而非软件顺序思维。' },
@@ -392,9 +392,16 @@ const careerGroups = [
                 { name: '《Verilog HDL 与 FPGA 实验》', why: '一线数字前端工程师每天吃饭的家伙，决定你能不能写出可综合的硬件代码。' }
               ],
               actions: [
-                "在纸上画两只开关和一盏灯。列出两只开关的四种状态，只在两只都打开时给灯涂上颜色。",
-                "读总线案例，用三个方框画出信号从发出、经过模块到输出的路线，圈出工程师开始查看波形的地方。",
-                "在一所大学官网找微电子相关专业的培养方案，圈出一门名字带「电路」的课，记下你想从这门课弄懂的一个问题。",
+                "对比两条大学专业路线。点开「电子信息工程」和「集成电路设计与集成系统」，各看一门特色课，找出哪门课会教你把逻辑功能做成芯片电路。",
+                "试听一段数字电路入门课。选讲加法器的小节，记下它的输入和输出，再看看「接手旧设计」里的实习生为什么从小模块练起。",
+                "看一条跨专业路线。读「浮生」的知乎来稿，记下他从机电转向芯片设计时补了哪些知识、做过什么项目。",
+              ],
+              sources: [
+                { title: "服务器与数据中心芯片需求预测", author: "麦肯锡", url: "https://www.mckinsey.com/industries/semiconductors/our-insights/the-2-point-3-trillion-dollar-horizon-how-ai-is-rewriting-the-semiconductor-story" },
+                { title: "《电子信息制造业发展“十五五”规划》解读", author: "工业和信息化部", url: "https://nmca.miit.gov.cn/zwgk/zcwj/zcjd/art/2026/art_b39c514e3c0345f0aad01630dea29587.html" },
+                { title: "数字 IC 设计工程师（CPU 设计方向）校招", author: "奕斯伟", url: "https://campus.eswin.com/campusxq?jobId=311184907" },
+                { title: "芯原数字 IC 实习经历", author: "知乎 · 流云踏雪", url: "https://zhuanlan.zhihu.com/p/639509951" },
+                { title: "SoC 从业者谈模块复用和职业发展", author: "知乎 · sven", url: "https://www.zhihu.com/question/471874986/answer/2052912743" },
               ],
               wish: '在纳米级的硅片世界里，你的每一次严谨推演，都在推动人类算力的边界向前迈进。',
               people: [
@@ -541,7 +548,7 @@ const careerGroups = [
             threshold: '通常要求电子信息、通信、微电子、自动化或计算机类硕士学历；部分大厂对具备扎实 FPGA/UVM 实战项目的优秀本科生开放。',
             report: {
               code: 'DV-GUARD · 硅片福尔摩斯',
-              outlookShort: '芯片复杂度提升带动验证占比走高，未来 5 年招聘需求稳健且体量大。',
+              outlookShort: '验证机会有望更多集中在系统级验证和自动化。知乎从业者记录了怎样验证单个模块、子系统和整颗芯片，芯粒互连规范也提出了跨芯片测试要求。工具能减少重复运行，工程师更需要找出容易漏测的情形、复现偶发故障，并定位最早出错的模块或接口。',
               majors: ['电子信息工程', '通信工程', '微电子科学与工程 / 计算机'],
               courses: [
                 { name: '《数字逻辑与 Verilog》', why: '看懂设计同事写的硬件代码与波形图，是开展芯片验证的前提。' },
@@ -549,9 +556,16 @@ const careerGroups = [
                 { name: '《脚本编程 (Python/Linux)》', why: '芯片验证每天在 Linux 服务器跑海量自动化回归，懂脚本效率翻倍。' }
               ],
               actions: [
-                "拿「60 分及格」当规则。在纸上写下 59、60、61 三种输入和各自的预期结果，请同学用同一条规则核对一遍。",
-                "找一道自己算错过的题，把原解法和正确解法并排写下来，圈出第一次出现差异的步骤。",
-                "画出两只开关的四种开关组合，随手勾掉你已检查的三种，写下还需补测的是哪一种。",
+                "对比两条大学专业路线。点开「电子信息工程」和「计算机」，各看一门特色课，看看哪门帮你读懂数字电路、哪门帮你理解处理器怎样工作。",
+                "跟着工程师找一次错误。翻开「找第一处差异」，记下团队拿仿真结果和什么做对照、怎样缩小排查范围。",
+                "读一段验证工程师的经历。打开潘登的知乎自述，看看他实习时做过什么，入行后验证过哪两类芯片。",
+              ],
+              sources: [
+                { title: "UCIe 芯粒互连规范与合规测试", author: "UCIe 联盟", url: "https://www.uciexpress.org/specifications/ucie-3-0" },
+                { title: "验证自动化与测试覆盖率分析", author: "Synopsys", url: "https://www.synopsys.com/ai/ai-powered-eda/vso-ai.html" },
+                { title: "数字 IC 验证工程师招聘", author: "奕斯伟", url: "https://campus.eswin.com/socialxq?class=1&jobId=311205145" },
+                { title: "芯片验证的工作心得随笔", author: "知乎 · 锅大C", url: "https://zhuanlan.zhihu.com/p/698994523" },
+                { title: "IC 验证覆盖率的合并、查看和分析", author: "知乎 · 马青年", url: "https://zhuanlan.zhihu.com/p/636401133" },
               ],
               wish: '你是流片前的最后一道防线，每一个被你揪出的微小瑕疵，都在守护千万设备的平稳运转。',
               people: [
@@ -698,7 +712,7 @@ const careerGroups = [
             threshold: '头部晶圆厂核心 PIE 岗普遍偏好微电子、材料、物理、化学类硕士学历；部分产线单一模块工程师接受优秀本科生。',
             report: {
               code: 'FAB-PRO · 良率侦探',
-              outlookShort: '未来 5 年国产晶圆制造与先进封装持续攻坚，人才需求稳健刚性。',
+              outlookShort: '晶圆厂扩产和工艺升级有望带来更多工艺整合工作。中芯国际披露月产能同比增加，知乎从业记录也讲清了研发和量产的分工。研发岗侧重新产品试跑、找出稳定的工艺条件，量产岗侧重排查批次异常、提高良率。招聘节奏会随各地项目投产进度变化。',
               majors: ['微电子科学与工程', '材料科学与工程', '应用物理学'],
               courses: [
                 { name: '《半导体物理与器件》', why: '理解晶体管为何失效、漏电的底层原理，查良率异常全靠它做理论归因。' },
@@ -706,9 +720,16 @@ const careerGroups = [
                 { name: '《概率论与工程统计》', why: '晶圆厂每天产生海量检测数据，懂统计过程控制（SPC）才能快速定位真凶。' }
               ],
               actions: [
-                "看完上午速写，画出「提出要求 → 试跑 → 检查结果」三个方框，标出发现结果不合格时要回到哪一步。",
-                "画两张各有 16 格的方格图，把四个缺陷点分别画成「都在边缘」和「分散在各处」。圈出你会先去查看的区域。",
-                "用同样的纸折两架纸飞机，只改变一处折法。各飞三次，记下距离，再写出要公平比较还应固定的一个条件。",
+                "对比两条大学专业路线。点开「微电子科学与工程」和「材料科学与工程」，各看一门特色课，找出哪门讲半导体器件、哪门教你观察材料。",
+                "跟一次晶圆厂排查。翻开「读晶圆缺陷图」，记下缺陷集中在哪里，以及工程师对照了哪些工序的检测图。",
+                "看看新产品怎样进产线。读人物路线里「星火点灯有个梦」的知乎自述，写下试产时要和谁配合、满足什么条件才转入量产。",
+              ],
+              sources: [
+                { title: "晶圆厂设备投资展望", author: "SEMI", url: "https://www.semi.org/en/semi-press-release/global-300mm-fab-equipment-spending-to-reach-227-billion-in-2029-as-buildout-accelerates-semi-projects" },
+                { title: "2026 年第三季度报告（产能与运营数据）", author: "中芯国际", url: "https://static.cninfo.com.cn/finalpage/2026-11-13/1225669092.PDF#page=5" },
+                { title: "工艺整合工程师校招", author: "中芯国际", url: "https://smics.zhiye.com/campusxq?jc=2&jobId=390852296" },
+                { title: "研发与量产工艺整合的分工", author: "知乎 · 星火点灯有个梦", url: "https://zhuanlan.zhihu.com/p/669534863" },
+                { title: "半导体产品良率之案例分享", author: "知乎 · 张瑞", url: "https://zhuanlan.zhihu.com/p/2003794916346717724" },
               ],
               wish: '大国重器的每一次突破，都藏在洁净室里那 0.1% 的良率执着之中。',
               people: [
