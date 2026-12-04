@@ -1258,6 +1258,13 @@
 
         <!-- 岛上 NPC 容器 -->
         <div id="npc-layer"></div>
+        <div class="modal-mask" id="modal-welcome" role="dialog" aria-labelledby="welcome-title">
+          <div class="modal-card px-panel">
+            <header class="wecom-header"><strong id="welcome-title">岛上领路人</strong></header>
+            <div class="welcome-copy"><p id="welcome-role"></p><p id="welcome-day"></p></div>
+            <div class="wecom-footer"><button class="px-btn primary" onclick="finishWelcome()">开始体验这一天 →</button></div>
+          </div>
+        </div>
   <div class="modal-mask" id="modal-wecom">
     <div class="modal-card px-panel">
       <div class="wecom-header">
@@ -1413,6 +1420,27 @@
   let savedCount = 0;
   try { savedCount = Number(localStorage.getItem(progressKey)); } catch {}
   const completedSlots = new Set([0, 1, 2].filter(i => i < savedCount));
+  const welcome = {
+    ai: ["ai_algorithm_engineer.svg", "看山，欢迎上岛！我们做大模型算法，要挑训练数据、调模型，再用评测弄清它什么时候会答错。", "今天你可以跟同事过一天：上午处理模型编造的答案，中午看显存，傍晚一起做发布前的检查。"],
+    pm: ["pm.svg", "看山，欢迎上岛！做产品经理，每天都要弄清用户卡在哪儿，再和设计、研发商量先解决哪件事。", "今天你来试试：早会上排需求，中午动手精简页面，傍晚决定这个版本能不能上线。"],
+    creative: ["shej2.svg", "看山，欢迎来工作室！我们做创意体验设计，要把想法变成看得懂、用得顺手的界面，再根据反馈一点点打磨。", "来跟大家过一天吧：上午选强调色，中午调清楚像素边缘，傍晚一起看看客户的反馈该怎么改。"],
+  }[island.id];
+  let introduced = completedSlots.size > 0;
+  try { introduced ||= localStorage.getItem(progressKey + "-intro") === "1"; } catch {}
+  function meetGuide() {
+    walkPlayerTo(39, 65, () => {
+      document.getElementById("welcome-role").textContent = welcome[1];
+      document.getElementById("welcome-day").textContent = welcome[2];
+      openModal("modal-welcome");
+      document.querySelector("#modal-welcome button").focus();
+    });
+  }
+  function finishWelcome() {
+    introduced = true;
+    try { localStorage.setItem(progressKey + "-intro", "1"); } catch {}
+    closeModal("modal-welcome");
+    renderIsland();
+  }
   // Positions are percentages of each 16:9 island painting, measured at the feet.
   const terrain = {
     ai: {
@@ -1507,6 +1535,17 @@
   function renderIsland() {
     const cfg = island;
     document.getElementById("island-bg-layer").innerHTML = renderAssetHtml(cfg.assetKey, cfg.name);
+    if (!introduced) {
+      document.getElementById("npc-layer").innerHTML = `
+        <button class="actor-node npc-node island-guide" aria-label="与岛上领路人交谈" onclick="meetGuide()">
+          <span class="npc-bubble task-active">！</span>
+          <span class="npc-sprite-wrap"><span class="ground-shadow"></span>
+            <span class="npc-sprite-inner"><img class="pixel-img" src="/${welcome[0]}" alt=""></span>
+          </span>
+        </button>`;
+      document.getElementById("bottom-progress").textContent = "点击「！」，和领路人打个招呼";
+      return;
+    }
 
     const doneSet = completedSlots;
     const unlockedIdx = doneSet.size; // 0=上午, 1=中午, 2=傍晚, 3=全部完成
@@ -1792,7 +1831,7 @@ function removeWfBtn(btn) {
       document.getElementById("wecom-body").appendChild(card);
       scrollWecom();
       document.getElementById("wecom-footer").innerHTML = `
-        <button class="px-btn primary" style="padding:10px;" onclick="finishWecomTask()">✅ 完成这段体验，推进时间 →</button>
+        <button class="px-btn primary" style="padding:10px;" onclick="finishWecomTask()">${npc.slotIdx === island.npcs.length - 1 ? "完成今天的体验，打开探索报告 →" : "完成这段体验，推进时间 →"}</button>
       `;
     }, 420));
   }
@@ -1803,7 +1842,7 @@ function removeWfBtn(btn) {
     closeModal("modal-wecom");
     renderIsland();
     const cnt = completedSlots.size;
-    if (cnt >= 3) showToast("今天的三个任务已完成，可以点击从业者继续聊天。");
+    if (cnt === island.npcs.length) parent.postMessage("career-island-report", location.origin);
     else showToast(`✨ 已解锁下一时段！也可以点击已完成的 NPC「聊两句？」`);
   }
 

@@ -79,3 +79,8 @@
 .career-ui .modal-mask { position: absolute; inset: 0; }
 .career-ui .modal-card { max-height: 100%; overflow-y: auto; }
 .career-ui .wecom-body { min-height: min(110px, 18vh); }
+.island-guide { left: 45%; top: 63%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.island-guide .npc-sprite-wrap, .island-guide .npc-sprite-inner { display: block; }
+.island-guide .npc-bubble { font-size: 16px; font-weight: 900; }
+.welcome-copy { padding: 16px; line-height: 1.7; overflow: auto; }
+.welcome-copy p + p { margin-top: 10px; }
