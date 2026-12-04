@@ -256,9 +256,37 @@ function Threshold({ occ, sea, close, finish }) {
 }
 
 const empty = [];
+const CAREER_ISLAND_WHITELIST = ["llm-algo", "ai-product-manager", "ai-infra"];
+
 export default function Island({ sea, occ, initialReport = false }) {
-  if (sea.id === "cs" && ["llm-algo", "ai-app", "fullstack"].includes(occ.id)) {
+  const isWhitelisted = sea.id === "cs" && CAREER_ISLAND_WHITELIST.includes(occ.id);
+  const [dynamicMode, setDynamicMode] = useState(isWhitelisted ? "career" : "pending");
+
+  useEffect(() => {
+    if (isWhitelisted) {
+      setDynamicMode("career");
+      return;
+    }
+    const controller = new AbortController();
+    setDynamicMode("pending");
+    fetch("/api/career/" + encodeURIComponent(occ.id), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setDynamicMode(data && data.npcs ? "career" : "classic");
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDynamicMode("classic");
+      });
+    return () => controller.abort();
+  }, [isWhitelisted, occ.id]);
+
+  if (dynamicMode === "career") {
     return <CareerIsland sea={sea} occ={occ} initialReport={initialReport} />;
+  }
+  if (dynamicMode === "pending") {
+    return <main className="island-page" aria-busy="true" />;
   }
   return <ClassicIsland sea={sea} occ={occ} initialReport={initialReport} />;
 }

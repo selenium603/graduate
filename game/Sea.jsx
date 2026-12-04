@@ -36,7 +36,7 @@ function ShoreLetter({ sea, occ, art, close }) {
       <article className="letter-body">
         <p>看山，你来得正好。</p>
         <p>
-          {occ.id === "ai-app"
+          {occ.id === "ai-product-manager"
             ? "下午就要演示了，客服助手却还在一本正经地答错。你会先翻它检索到的资料，还是先检查它答错过哪些问题？"
             : occ.shoreScenario ?? occ.quests?.[0]?.scenario ?? occ.shortIntro}
         </p>

@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { legacyCareerIds } from "./career-ids.mjs";
 import { isOpenIndustry } from "./industries";
 const Context = createContext(null);
 const prefix = "zhihai-bay-";
@@ -29,9 +30,11 @@ export function VoyageProvider({ children }) {
   const [chats, setChats] = useState({});
   useEffect(() => {
     const restore = () => {
+      const islandIds = read("islands").split(",").filter(Boolean);
+      const islands = [...new Set(islandIds.map((id) => legacyCareerIds.get(id) ?? id))];
       current.current = {
         seas: read("seas").split(",").filter(Boolean),
-        islands: read("islands").split(",").filter(Boolean),
+        islands,
         note: read("note"),
       };
       setLog(current.current);
