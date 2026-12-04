@@ -1210,16 +1210,11 @@
   body, #page-island[data-time] { background: transparent; }
   .island-canvas-frame { width: min(100%, calc((100dvh - 136px) * 16 / 9)); }
   </style>
+  <link rel="stylesheet" href="/career-island-ui.css">
 </head>
-<body>
+<body class="career-ui">
   <section id="page-island" class="page active" data-time="morning">
 
-
-    <!-- 新手引导条（随阶段动态更新） -->
-    <div class="onboarding-banner" id="onboarding-banner">
-      <span id="onboarding-text">已登岛！请先点击亮起角标的上午从业者，体验 TA 真实的一天。</span>
-      <button class="px-btn" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('onboarding-banner').classList.add('hidden')">知道了</button>
-    </div>
 
     <!-- 16:9 岛屿主舞台 -->
     <div class="island-stage-wrap">
@@ -1251,7 +1246,7 @@
         </div>
 
         <!-- 草帽主角（从左下角木码头出发） -->
-        <div class="actor-node" id="player-node" style="left: 22%; top: 76%;">
+        <div class="actor-node" id="player-node">
           <div class="player-tag">🧭 刘看山</div>
           <div class="player-sprite-box" id="player-sprite-box">
             <div class="ground-shadow"></div>
@@ -1263,11 +1258,6 @@
 
         <!-- 岛上 NPC 容器 -->
         <div id="npc-layer"></div>
-      </div>
-    </div>
-
-    <div class="bottom-progress-bar px-panel" id="bottom-progress"></div>
-  </section>
   <div class="modal-mask" id="modal-wecom">
     <div class="modal-card px-panel">
       <div class="wecom-header">
@@ -1315,6 +1305,12 @@
       </div>
     </div>
   </div>
+
+      </div>
+    </div>
+
+    <div class="bottom-progress-bar px-panel" id="bottom-progress"></div>
+  </section>
   <div class="toast" id="toast"></div>
 
 <script src="/career-island-config.js"></script>
@@ -1417,7 +1413,31 @@
   let savedCount = 0;
   try { savedCount = Number(localStorage.getItem(progressKey)); } catch {}
   const completedSlots = new Set([0, 1, 2].filter(i => i < savedCount));
-  const playerPos = { left: 22, top: 76 };
+  // Positions are percentages of each 16:9 island painting, measured at the feet.
+  const terrain = {
+    ai: {
+      dock: [26, 79],
+      lawn: [[36,56],[40,57],[44,60],[53,60],[60,55],[65,49],[70,50],[64,61],[58,69],[49,71],[36,72],[39,63]],
+    },
+    pm: {
+      dock: [22,82],
+      lawn: [[36,50],[50,44],[66,44],[66,54],[61,63],[53,66],[49,74],[34,75],[37,65],[41,60]],
+    },
+    creative: {
+      dock: [26,82],
+      lawn: [[36,56],[46,46],[57,46],[66,49],[62,54],[54,54],[51,61],[48,70],[43,69],[41,63]],
+    },
+  }[island.id];
+  function onCentralLawn(x, y) {
+    let inside = false;
+    const points = terrain.lawn;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const [ax, ay] = points[i], [bx, by] = points[j];
+      if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;
+    }
+    return inside;
+  }
+  const playerPos = { left: terrain.dock[0], top: terrain.dock[1] };
   let npcStateTimers = [];
   let wecomTimers = [];
   let activeWecomNpc = null;
@@ -1459,28 +1479,21 @@
         const waitMs = 2800 + Math.random() * 2400;
         const t = setTimeout(() => {
           const inner = document.getElementById("npc-inner-" + npc.id);
-          const fx = document.getElementById("npc-fx-" + npc.id);
           if (!inner) return;
           if (npc.roleAction === "typing") {
             inner.classList.add("state-typing");
-            if (fx) fx.classList.add("show");
             npcStateTimers.push(setTimeout(() => {
               inner.classList.remove("state-typing");
-              if (fx) fx.classList.remove("show");
             }, 1350));
           } else if (npc.roleAction === "coffee") {
             inner.classList.add("state-coffee");
-            if (fx) fx.classList.add("show");
             npcStateTimers.push(setTimeout(() => {
               inner.classList.remove("state-coffee");
-              if (fx) fx.classList.remove("show");
             }, 1450));
           } else {
             // 思考/小踱步：轻微转身 + 灵感气泡
             inner.classList.toggle("facing-left");
-            if (fx) fx.classList.add("show");
             npcStateTimers.push(setTimeout(() => {
-              if (fx) fx.classList.remove("show");
             }, 1400));
           }
           schedule();
@@ -1497,13 +1510,6 @@
 
     const doneSet = completedSlots;
     const unlockedIdx = doneSet.size; // 0=上午, 1=中午, 2=傍晚, 3=全部完成
-
-    // 更新顶部引导条文案
-    const obText = document.getElementById("onboarding-text");
-    if (unlockedIdx === 0) obText.textContent = `已登上${cfg.name}！请先点击亮起「${cfg.npcs[0].badgeText}」的上午从业者。`;
-    else if (unlockedIdx === 1) obText.textContent = `上午已完成！可以点击「聊两句？」自由提问，或去找「${cfg.npcs[1].badgeText}」体验中午工作。`;
-    else if (unlockedIdx === 2) obText.textContent = `傍晚将至！快去找「${cfg.npcs[2].badgeText}」完成今天最后一段工作体验吧。`;
-    else obText.textContent = "今天的体验已完成，可以和三位从业者继续聊聊。";
 
     document.getElementById("npc-layer").innerHTML = cfg.npcs.map(npc => {
       const isDone = doneSet.has(npc.slotIdx);
@@ -1524,7 +1530,6 @@
           <div class="npc-sprite-wrap">
             <div class="ground-shadow"></div>
             <div class="npc-red-q" id="npc-q-${npc.id}">?</div>
-            <div class="npc-fx-particle" id="npc-fx-${npc.id}">${npc.fxLabel}</div>
             <div class="npc-sprite-inner" id="npc-inner-${npc.id}">
               ${renderAssetHtml(npc.assetKey, npc.name)}
             </div>
@@ -1534,12 +1539,12 @@
     }).join("");
 
     document.getElementById("bottom-progress").innerHTML = `
-      <span>🏝️ ${cfg.name}</span>
-      <span class="px-tag">今日进度：${doneSet.size} / 3</span>
+      <strong>探索进度</strong>
+      <span class="shift-track" aria-label="已完成 ${doneSet.size} 个时段">${["上午","中午","傍晚"].map((label, i) => `<span class="${i < unlockedIdx ? "done" : i === unlockedIdx ? "current" : ""}">${i < unlockedIdx ? "✓ " : ""}${label}</span>`).join("")}</span>
       ${doneSet.size >= 3
         ? `<button class="px-btn" onclick="parent.postMessage('career-island-return', location.origin)">点亮归航灯笼</button>
            <button class="px-btn primary" onclick="parent.postMessage('career-island-report', location.origin)">查看探索报告 →</button>`
-        : `<span style="color:var(--ink-soft);">按早 ➔ 中 ➔ 晚顺序解锁体验</span>`
+        : `<span style="color:var(--ink-soft);">找${cfg.npcs[unlockedIdx].name}谈谈</span>`
       }
     `;
 
@@ -1548,9 +1553,9 @@
   }
 
   function resetPlayerToDock() {
-    playerPos.left = 22; playerPos.top = 76;
+    [playerPos.left, playerPos.top] = terrain.dock;
     const p = document.getElementById("player-node");
-    p.style.transition = "none"; p.style.left = "22%"; p.style.top = "76%";
+    p.style.transition = "none"; p.style.left = playerPos.left + "%"; p.style.top = playerPos.top + "%";
     document.getElementById("player-sprite-box").classList.remove("flip");
     void p.offsetWidth;
     p.style.transition = "left 0.7s linear, top 0.7s linear";
@@ -1592,7 +1597,6 @@
       return;
     }
 
-    document.getElementById("onboarding-banner").classList.add("hidden");
     walkPlayerTo(parseFloat(npc.pos.left) - 7, parseFloat(npc.pos.top) + 2, () => {
       if (completedSlots.has(npc.slotIdx)) {
         openRagModal(npc);
@@ -1899,11 +1903,11 @@ function removeWfBtn(btn) {
 
   const stage = document.querySelector(".island-canvas-frame");
   stage.addEventListener("click", event => {
-    if (event.target.closest(".npc-node, .top-hud")) return;
+    if (event.target.closest(".npc-node, .top-hud, .modal-mask")) return;
     const rect = stage.getBoundingClientRect();
     const left = (event.clientX - rect.left - stage.clientLeft) / stage.clientWidth * 100;
     const top = (event.clientY - rect.top - stage.clientTop) / stage.clientHeight * 100;
-    walkPlayerTo(left, top);
+    if (onCentralLawn(left, top)) walkPlayerTo(left, top);
   });
   resetPlayerToDock();
   renderIsland();

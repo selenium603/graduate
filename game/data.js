@@ -877,7 +877,7 @@ const openSeas = INDUSTRIES.filter((industry) => industry.status === "open")
 export const SEAS = [...openSeas, careerGroups.find((group) => group.id === "finance")];
 
 export const archipelagos = {
-  cs:{art:'人工智能海域-400.png',ports:[
+  cs:{art:'islands-pixel-500.png',ports:[
   { area:[2,25,36,30], dock:[.20,.59] },
   { area:[27,48,51,34], dock:[.50,.87] },
   { area:[58,24,40,18], dock:[.86,.46] }

@@ -1,0 +1,81 @@
+.career-ui {
+  --paper: #f8f1e2;
+  --line: #293738;
+  --leaf: #c7df83;
+  --moss: #597644;
+  --water: #adccda;
+  color: var(--line);
+}
+.career-ui.island-page, .career-ui .island-bar { background: var(--paper); }
+.career-ui .island-bar { border-bottom: 3px double var(--moss); }
+.career-ui .px-btn {
+  border: 0;
+  border-radius: 0;
+  color: var(--line);
+  background-color: var(--paper);
+  box-shadow: inset 0 2px #fff9, inset 0 -3px #0002, -2px 0 var(--line), 2px 0 var(--line), 0 -2px var(--line), 0 2px var(--line), 2px 4px #78949a;
+  margin: 2px;
+  font-weight: 750;
+}
+.career-ui .px-btn.primary, .career-ui .px-btn.forest, .career-ui .px-btn-grass {
+  color: var(--line); background-color: var(--leaf);
+}
+.career-ui .top-hud .px-btn, .career-ui .island-bar .px-btn { background: var(--water); }
+.career-ui .bottom-progress-bar .px-btn:not(.primary) { background: #e9a361; }
+.career-ui .px-btn:hover:not(:disabled) { filter: brightness(1.05); color: var(--line); }
+.career-ui .px-btn:focus-visible { outline: 3px dashed var(--moss); outline-offset: 4px; }
+.career-ui .island-canvas-frame {
+  border: 3px solid var(--moss);
+  outline: 2px solid var(--line);
+  box-shadow: 0 0 0 5px var(--paper), 0 0 0 7px var(--moss), 4px 8px 0 4px #889986;
+}
+.career-ui .stardew-clock, .career-ui .bottom-progress-bar, .career-ui .modal-card, .career-ui .island-report {
+  background: var(--paper);
+  border: 5px double var(--moss);
+  border-radius: 2px;
+  box-shadow: 3px 4px 0 #526459;
+}
+.career-ui .bottom-progress-bar { width: max-content; flex-wrap: wrap; justify-content: center; padding: 8px 16px; }
+.shift-track { display: inline-flex; gap: 3px; }
+.shift-track span { padding: 3px 8px; background: #e8e1d2; color: #53594d; }
+.shift-track .current { background: var(--water); color: var(--line); }
+.shift-track .done { background: var(--leaf); color: var(--line); }
+.career-ui .player-tag, .career-ui .npc-bubble.task-done {
+  background: var(--paper); color: var(--line); border: 2px solid var(--moss); box-shadow: 2px 2px #75856a;
+}
+.career-ui .npc-bubble.task-active { background: var(--leaf); color: var(--line); border-color: var(--line); box-shadow: 2px 3px #5d7846; }
+.career-ui .wecom-header, .career-ui #modal-rag .wecom-header, .career-ui .island-report > header {
+  background: #e5edcb !important; color: var(--line); border-bottom: 3px double var(--moss);
+}
+.career-ui .wecom-body { background: #f1ebdd; }
+.career-ui .wecom-footer, .career-ui .npc-profile-card { background: var(--paper); border-color: var(--moss); }
+.career-ui .wecom-bubble { border: 1px solid #9b9986; background: #fffaf0; box-shadow: 1px 2px #cbc4b4; }
+.career-ui .wecom-msg.me .wecom-bubble { background: #e2edcb; }
+.career-ui .micro-theater, .career-ui .wecom-truth-card { background: var(--paper); border: 3px double var(--moss); }
+.career-ui .micro-theater strong { color: #425b35; }
+.career-ui .wecom-footer .px-btn { white-space: normal; text-align: left; }
+.career-ui.island-page {
+  background-color: #77b5c4;
+  background-image:
+    linear-gradient(90deg, #e0f2e75c 14px, transparent 14px),
+    linear-gradient(90deg, #c4e9df52 6px, transparent 6px),
+    linear-gradient(90deg, #46899c40 20px, transparent 20px),
+    linear-gradient(#9acbd1, #68aabd);
+  background-size: 137px 2px, 137px 2px, 197px 2px, 100% 100%;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+}
+.career-ui.island-page::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: url("/island-water-ripples.svg") repeat;
+  animation: island-water-drift 7s steps(6) infinite alternate;
+}
+@keyframes island-water-drift { to { background-position: 8px 2px; } }
+@media (prefers-reduced-motion: reduce) { .career-ui.island-page::before { animation: none; } }
+.career-ui.island-page iframe { position: relative; }
+.career-ui #page-island { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 22px; padding: 14px 14px 12px; }
+.career-ui .island-stage-wrap { position: relative; inset: auto; min-height: 0; container-type: size; }
+.career-ui .island-canvas-frame { width: min(100cqw, 177.7778cqh); }
+.career-ui .bottom-progress-bar { position: static; transform: none; justify-self: center; }
+.career-ui .modal-mask { position: absolute; inset: 0; }
+.career-ui .modal-card { max-height: 100%; overflow-y: auto; }
+.career-ui .wecom-body { min-height: min(110px, 18vh); }

@@ -284,7 +284,8 @@ function CareerIsland({ sea, occ, initialReport }) {
     if (initialReport) window.history.replaceState(null, "", "/sea/" + sea.id + "/" + occ.id);
   }
   return (
-    <main className="island-page" style={{ paddingBottom: 0 }}>
+    <main className="island-page career-ui" style={{ paddingBottom: 0 }}>
+      <link rel="stylesheet" href="/career-island-ui.css" precedence="island-theme" />
       <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start" }}>
         <Link className="px-btn" href={"/sea/" + sea.id}>← 返回海域</Link>
         <strong>{sea.name}　›　{occ.name}岛</strong>
