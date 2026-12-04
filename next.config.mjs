@@ -5,6 +5,10 @@ const legacyCreativeReportPath = "/sea/cs/fullstack/report";
 
 export default {
   devIndicators: false,
+  outputFileTracingIncludes: {
+    "/api/npc-chat": ["./corpus/zhihu-island-samples.md"],
+    "/api/careers/*/dialogue": ["./corpus/zhihu-island-samples.md"],
+  },
   redirects() {
     return [
       { source: legacyCreativeReportPath, destination: creativeReportPath, permanent: true },

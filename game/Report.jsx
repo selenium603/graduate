@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
+import { normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { Dialog, EvidenceLinks } from "./shared";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 
@@ -31,9 +32,25 @@ function SketchCard({ quest }) {
   );
 }
 
-export default function Report({ sea, occ, close, returnHref = "/sea/" + sea.id, returnLabel = "← 返回海域继续探索" }) {
+export default function Report({ sea, occ, close, sceneCompletedCount, returnHref = "/sea/" + sea.id, returnLabel = "← 返回海域继续探索" }) {
   const router = useRouter();
-  const { checks, setChecks, quests } = useVoyage();
+  const { checks, setChecks } = useVoyage();
+  const [savedCompletedCount, setSavedCompletedCount] = useState(0);
+  const progressKey = workdayProgressKey(occ.id);
+  useEffect(() => {
+    function readProgress(event) {
+      if (event?.key && event.key !== progressKey) return;
+      try {
+        setSavedCompletedCount(normalizeWorkdayCount(window.localStorage.getItem(progressKey)));
+      } catch {
+        setSavedCompletedCount(0);
+      }
+    }
+    readProgress();
+    window.addEventListener("storage", readProgress);
+    return () => window.removeEventListener("storage", readProgress);
+  }, [progressKey]);
+  const mementos = workdayMementos(occ.quests, sceneCompletedCount ?? savedCompletedCount);
   const [copied, setCopied] = useState(""),
     [manual, setManual] = useState("");
   const r = occ.report,
@@ -88,16 +105,14 @@ export default function Report({ sea, occ, close, returnHref = "/sea/" + sea.id,
             ) : <p>{r.profile || occ.shortIntro}</p>}
             <h2>未来五年前景</h2>
             <p>{r.outlookShort}</p>
-            <div className="text-xs">
-            登岛纪念印记
-            {" · "}
-            {quests[occ.id]?.length
-              ? quests[occ.id].map((i) => (
-                  <span key={i} title={occ.quests[i].memento.name}>
-                    {occ.quests[i].memento.icon}
-                  </span>
-                ))
-              : "快速直达"}
+            <div className="text-xs" aria-label="登岛纪念印记">
+              登岛纪念印记
+              {" · "}
+              {mementos.length
+                ? mementos.map(({ name, icon }, i) => (
+                    <span key={i} role="img" aria-label={name} title={name} className="mr-1">{icon}</span>
+                  ))
+                : "完成岛上任务后获得"}
             </div>
           </div>
         </header>

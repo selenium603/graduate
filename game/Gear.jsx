@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { industryStatusLabels } from "./industries";
 import { matchIndustries } from "./interest-match";
+import { SCOPE_STOPS } from "./telescope";
 import { useVoyage } from "./Voyage";
 import { Dialog } from "./shared";
 
@@ -24,6 +25,7 @@ function MatchDescription({ query, matches }) {
 }
 
 function Atlas({ industries, sail }) {
+  const queryId = useId();
   const { log } = useVoyage();
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
@@ -40,15 +42,14 @@ function Atlas({ industries, sail }) {
   return (
     <>
       <div className="atlas-search">
-        <label className="atlas-field">
-          行业关键词
-          <input
-            className="w-full border-2"
-            placeholder="例如：算法、芯片、康复"
-            value={query}
-            onChange={(event) => { setQuery(event.target.value); setNotice(""); }}
-          />
-        </label>
+        <label className="atlas-field" htmlFor={queryId}>行业关键词</label>
+        <input
+          id={queryId}
+          className="atlas-query w-full border-2"
+          placeholder="例如：算法、芯片、康复"
+          value={query}
+          onChange={(event) => { setQuery(event.target.value); setNotice(""); }}
+        />
         <MatchDescription query={query} matches={matches} />
       </div>
       <div className="atlas-chart">
@@ -163,103 +164,84 @@ function Compass({ industries, sail }) {
     </div>
   );
 }
-const scopeArt = {
-  "llm-algo": ["海上梦幻科技研究岛.png", "☁️ 吐槽：又在洗杂乱 PDF 语料，感觉自己是人类语料清洗机…", "✨ 微光：把检索延迟压到 0.5 秒那天，一线客服发来语音道谢！"],
-  "ai-product-manager": ["像素艺术产品经理办公岛屿.png", "☁️ 吐槽：今天说了第 18 次“这个需求咱们下期排期再做”…", "✨ 微光：删掉 3 个多余弹窗后，用户留言说打开软件心情都变好了！"],
-  fullstack: ["像素艺术海岛创意工作室.png", "☁️ 吐槽：甲方说想要“五彩斑斓的莫兰迪”，我先深呼吸三秒…", "✨ 微光：把纯黑描边换成深炭灰后，整个画面瞬间晒满阳光！"],
-};
 function Telescope({ industries, sail }) {
-  const islands = openIndustries(industries).flatMap(sea => sea.careers.map(career => ({
-    ...career, sea: sea.id, region: sea.name,
-    art: scopeArt[career.careerId]?.[0] ?? ({ semi: "semi-sea-500.png", energy: "energy-sea-500.png" }[sea.id] ?? "静海群岛-384x192.png"),
-  })));
+  const islands = openIndustries(industries).flatMap(sea => sea.careers
+    .filter(career => career.experienceAvailable && Object.hasOwn(SCOPE_STOPS, career.careerId))
+    .map(career => ({ ...career, sea: sea.id, region: sea.name, ...SCOPE_STOPS[career.careerId] })));
   const [position, setPosition] = useState(0);
   const [tick, setTick] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const drag = useRef(null);
-  const index = Math.round(position);
+  const last = islands.length - 1;
+  const index = Math.max(0, Math.min(last, Math.round(position)));
   const island = islands[index];
   useEffect(() => {
     const timer = setInterval(() => setTick(n => n + 1), 5000);
     return () => clearInterval(timer);
   }, []);
   if (!island) return <p>暂时没有可眺望的职业岛。</p>;
+  const voice = island.lines[tick % island.lines.length];
   function pan(value) {
-    setPosition(Math.max(0, Math.min(islands.length - 1, value)));
+    setPosition(Math.max(0, Math.min(last, value)));
   }
-  function release() {
-    if (!drag.current) return;
+  function release(event) {
+    if (drag.current?.id !== event.pointerId) return;
     drag.current = null;
+    setDragging(false);
     setPosition(Math.round);
   }
   return (
     <section className="scope-view">
-      <div className="scope-glass"
+      <div className="scope-glass" data-dragging={dragging}
         onPointerDown={event => {
           if (!event.isPrimary || event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { x: event.clientX, position };
+          drag.current = { id: event.pointerId, x: event.clientX, position };
+          setDragging(true);
         }}
         onPointerMove={event => {
-          if (event.isPrimary && drag.current) pan(drag.current.position + (drag.current.x - event.clientX) / event.currentTarget.clientWidth);
+          if (drag.current?.id === event.pointerId) {
+            pan(drag.current.position + (drag.current.x - event.clientX) / event.currentTarget.clientWidth);
+          }
         }}
+        onPointerUp={release}
+        onPointerCancel={release}
         onLostPointerCapture={release}>
-        <div className="scope-strip" style={{ transform: `translateX(-${position * 100}%)` }}>
-          {islands.map(item => <img key={item.sea + item.careerId} draggable="false" src={"/" + item.art} alt="" />)}
+        <div className="scope-shots" aria-hidden="true">
+          {islands.map((item, slot) => {
+            // Fetch the visible frames and their neighbors; keep the outgoing frame for the fade.
+            if (slot < Math.floor(position) - 1 || slot > Math.ceil(position) + 1) return null;
+            // Keep the lower layer opaque: only the image above it is faded in.
+            const opacity = slot === 0 ? 1 : Math.max(0, Math.min(1, position - slot + 1));
+            const offset = 8 * Math.max(-1, Math.min(1, slot - position));
+            return <img className="scope-shot" key={item.careerId} draggable="false"
+              src={"/" + item.art} alt=""
+              style={{ opacity, transform: `translateX(${offset}px) scale(1.075)` }} />;
+          })}
         </div>
-        <span className="scope-bearing">N {String(Math.round(30 + 120 * position / Math.max(1, islands.length - 1))).padStart(3, "0")}° · 4.0×</span>
+        <span className="scope-bearing">N {String(Math.round(30 + 120 * position / Math.max(1, last))).padStart(3, "0")}° · 4.0×</span>
         <span className="scope-reticle" aria-hidden="true">＋</span>
       </div>
       <div className="scope-caption" aria-live="polite"><small>{island.region}</small><h3>{island.name}岛</h3></div>
-      <p className="scope-voice">{scopeArt[island.careerId]?.[1 + tick % 2] ?? island.preview}</p>
+      <p className="scope-voice">
+        <span title={voice.text}>{voice.text}</span>
+      </p>
       <div className="scope-controls">
         <button className="px-btn" disabled={index === 0} onClick={() => pan(index - 1)}>← 向左扫视</button>
         <span>拖动镜片可扫视</span>
-        <button className="px-btn" disabled={index === islands.length - 1} onClick={() => pan(index + 1)}>向右扫视 →</button>
+        <button className="px-btn" disabled={index === last} onClick={() => pan(index + 1)}>向右扫视 →</button>
       </div>
-      <button className="px-btn px-btn-sea" onClick={() => sail(island.sea, island.experienceAvailable ? island.careerId : undefined)}>
-        {island.experienceAvailable ? "前往这座岛" : "前往该海域"}
-      </button>
+      <button className="px-btn px-btn-sea" onClick={() => sail(island.sea, island.careerId)}>前往这座岛</button>
     </section>
   );
 }
 
-function Journal() {
-  const { log, save } = useVoyage();
-  const [note, setNote] = useState(log.note),
-    [message, setMessage] = useState("");
-  return (
-    <>
-      <label>
-        这趟航行，有什么值得记下？
-        <textarea
-          placeholder="我想再了解……"
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value);
-            setMessage("");
-          }}
-        />
-      </label>
-      <button
-        className="px-btn"
-        onClick={() =>
-          setMessage(save("note", note) ? "已保存到本机" : "已保存到本次航行")
-        }
-      >
-        保存手记
-      </button>{" "}
-      <span role="status">{message}</span>
-    </>
-  );
-}
 export default function Gear({ name, close }) {
   const router = useRouter();
   const [catalog, setCatalog] = useState({ industries: null, error: false });
   const [attempt, setAttempt] = useState(0);
-  const needsCatalog = name !== "航海手记";
 
   useEffect(() => {
-    if (!needsCatalog) return;
     const controller = new AbortController();
     fetch("/api/industries", { signal: controller.signal })
       .then((response) => {
@@ -273,7 +255,7 @@ export default function Gear({ name, close }) {
         if (!controller.signal.aborted) setCatalog({ industries: null, error: true });
       });
     return () => controller.abort();
-  }, [needsCatalog, attempt]);
+  }, [attempt]);
 
   function sail(id, careerId) {
     close();
@@ -287,8 +269,8 @@ export default function Gear({ name, close }) {
 
   const { industries, error } = catalog;
   return (
-    <Dialog title={name} close={close} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : ""}>
-      {needsCatalog && !industries && (
+    <Dialog title={name} close={close} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : name === "罗盘" ? "compass-sheet" : ""}>
+      {!industries && (
         <p role="status">
           {error ? <>暂时无法加载海域。 <button className="px-btn" onClick={retry}>重试</button></> : "正在加载海域…"}
         </p>
@@ -296,7 +278,6 @@ export default function Gear({ name, close }) {
       {industries && name === "地图" && <Atlas industries={industries} sail={sail} />}
       {industries && name === "罗盘" && <Compass industries={industries} sail={sail} />}
       {industries && name === "望远镜" && <Telescope industries={industries} sail={sail} />}
-      {name === "航海手记" && <Journal />}
     </Dialog>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import Gear from "./Gear";
+import dynamic from "next/dynamic";
 import { createBayRenderer } from "./graphics/bay";
 import { boatArt, Wind, animate } from "./shared";
+const Gear = dynamic(() => import("./Gear"));
 const tools = [
   ["罗盘", "用关键词寻找海域"],
   ["地图", "选海域，查看足迹"],

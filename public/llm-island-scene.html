@@ -544,7 +544,7 @@
   }
 
   /* =========================================================================
-     7. PAGE 2: 日常任务页（无画框外太阳 + 星露谷时钟 + 左下角木码头归航灯笼）
+     7. PAGE 2: 日常任务页（星露谷时钟与各岛码头归航灯笼）
      ========================================================================= */
   #page-island { transition: background 1.2s ease; }
   #page-island[data-time="morning"] { background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 58%, #6E97AF 58%, #5B849E 100%); }
@@ -701,13 +701,13 @@
   }
 
   /* =========================================================================
-     方案 A：左下角木码头「归航灯笼」（静止本体 + 暖橙光晕 + 状态联动）
+     木码头「归航灯笼」（各岛使用独立的底图锚点）
      ========================================================================= */
   .dock-lantern-node {
     position: absolute;
-    left: 15%;
-    bottom: 13%;
-    transform: translate(-50%, 0);
+    left: var(--dock-x, 26%);
+    top: var(--dock-y, 82%);
+    transform: translate(-50%, -100%);
     z-index: 24;
     display: flex;
     flex-direction: column;
@@ -752,12 +752,13 @@
     transition: opacity 0.2s ease;
     z-index: 32;
   }
+  .dock-lantern-node[data-dock-side="east"] .dock-lantern-hint { left: auto; right: 0; }
   .dock-lantern-hint.show { opacity: 1; }
 
   .dock-lantern-halo {
     position: relative;
-    width: 34px;
-    height: 44px;
+    width: 44px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1198,16 +1199,6 @@
     display: block;
   }
 
-  .rag-cite {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--forest-dark);
-    background: var(--parchment-deep);
-    border: 1px solid var(--ink);
-    padding: 2px 6px;
-  }
 
   /* 报告维度进度条 */
   .report-bar-track {
@@ -1298,14 +1289,14 @@
           </div>
         </div>
 
-        <!-- 左下角木码头「归航灯笼」 -->
+        <!-- 木码头「归航灯笼」 -->
         <div class="dock-lantern-node" id="dock-lantern" role="button" tabindex="0" aria-label="归航灯笼" onclick="handleLanternClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleLanternClick();}">
           <div class="dock-lantern-hint" id="dock-lantern-hint"></div>
           <div class="dock-lantern-badge">🏮 准备返航？</div>
           <div class="dock-lantern-halo">
             <span class="lantern-spark s1"></span>
             <span class="lantern-spark s2"></span>
-            <svg width="28" height="38" viewBox="0 0 28 38" shape-rendering="crispEdges" aria-hidden="true">
+            <svg width="27" height="46" viewBox="0 0 28 48" shape-rendering="crispEdges" aria-hidden="true">
               <rect x="12" y="2" width="4" height="6" fill="#263238"/>
               <rect x="8" y="8" width="12" height="4" fill="#263238"/>
               <rect x="5" y="12" width="18" height="18" fill="#263238"/>
@@ -1313,6 +1304,8 @@
               <rect x="10" y="16" width="8" height="10" fill="#FFE082"/>
               <rect x="8" y="30" width="12" height="4" fill="#263238"/>
               <rect x="12" y="34" width="4" height="3" fill="#263238"/>
+              <path d="M11 37h6v7h4v4H7v-4h4z" fill="#50372B"/>
+              <path d="M12 38h3v6h4v2H9v-2h3z" fill="#B58159"/>
             </svg>
           </div>
         </div>
@@ -1350,14 +1343,14 @@
       <!-- 快捷问题 + 自由输入框 -->
       <div class="wecom-footer">
         <div style="display:flex; flex-wrap:wrap; gap:5px;">
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('这行平时加班狠吗？')">加班</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('入行门槛和学历要求高吗？')">门槛</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('应届生薪资待遇怎么样？')">薪资</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('平时日常都在做什么？')">日常</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion('明天天气怎么样？')">测防幻觉</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" data-workload-preset onclick="sendRagQuestion(quickQuestion('这行平时加班狠吗？'))">加班</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('入行门槛和学历要求高吗？'))">门槛</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('应届生薪资待遇怎么样？'))">薪资</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('平时日常都在做什么？'))">日常</button>
+          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('明天天气怎么样？'))">测防幻觉</button>
         </div>
         <form onsubmit="handleRagSubmit(event)" style="display:flex; gap:6px;">
-          <input id="rag-input" type="text" placeholder="向 TA 自由提问，仅检索知乎真实回答..." style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:13px;" />
+          <input id="rag-input" type="text" maxlength="400" placeholder="向 TA 提问，仅查询指定职业资料…" style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:13px;" />
           <button type="submit" class="px-btn primary">发送</button>
         </form>
       </div>
@@ -1398,6 +1391,10 @@
 <script>
   const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
   const careerConfig = careerIslandConfigs[careerParam];
+  const careerQuickQuestions = {"ai-product-manager":{"这行平时加班狠吗？":"AI 产品经理的工作压力主要来自哪些跨团队协调？"},"power-electronics":{"这行平时加班狠吗？":"资料里做储能设备或逆变器调试的人，平时出差和项目忙时的工作节奏怎样？","入行门槛和学历要求高吗？":"电力电子工程师入门要会看哪些图、会用哪些测试仪器？","应届生薪资待遇怎么样？":"资料里的电力电子方向有哪几个具体的校招薪资案例？只说案例，不推成行业平均。","平时日常都在做什么？":"电力电子工程师做储能设备和逆变器时，日常有哪些调试和现场工作？"}};
+  function quickQuestion(question) {
+    return careerQuickQuestions[careerParam]?.[question] || question;
+  }
   const npcSpritePrefix = {
     "pie": "gyzh",
     "digital-ic": "icsj",
@@ -1483,14 +1480,6 @@
         }
       ]
   };
-  const ZHIHU_RAG_KB = [
-    { keys: ["薪资", "待遇", "工资", "钱", "年薪", "月薪"], answer: "一线城市应届生起薪在行业里属于中上梯队，但近两年已经告别“闭眼高薪”的泡沫期，薪资差距主要看你能不能独立扛起真实线上项目。", cite: "来源：知乎高赞回答 · 2.4k 赞同" },
-    { keys: ["加班", "wlb", "作息", "累", "熬夜", "996", "双休"], answer: "大版本发版或冲评测前确实会有几天忙到晚九点，但大部分规范团队双休基本能保障。把需求边界和自动化脚本提前做好，能少加一半的班。", cite: "来源：知乎高赞回答 · 1.8k 赞同" },
-    { keys: ["门槛", "学历", "转行", "非科班", "双非", "本科", "硕士"], answer: "核心科研/底层算法岗确实看重硕博学历；但应用研发、产品经理和体验设计极其看重“肉眼可见的在线作品集”和真实实习，跨专业完全有机会突围。", cite: "来源：知乎高赞回答 · 3.1k 赞同" },
-    { keys: ["日常", "每天", "工作", "干什么", "流程"], answer: "其实 70% 的日常并没有想象中那么光鲜，而是在洗数据、对齐需求、修边界 Bug 和跨部门沟通中不断推进；真正的高光来自把一团乱麻理顺的那一刻。", cite: "来源：知乎高赞回答 · 1.5k 赞同" },
-    { keys: ["ai", "替代", "前景", "未来", "5年", "淘汰"], answer: "未来 5 年 AI 会吃掉所有机械重复的样板活，但“理解业务边界、做艰难权衡、为最终结果兜底”的人反而会因为 AI 杠杆变得更值钱。", cite: "来源：知乎高赞回答 · 4.2k 赞同" },
-    { keys: ["面试", "作品集", "简历", "准备"], answer: "别只背八股文！把你做过的小工具部署上线，或者写一篇深度产品/设计拆解贴在简历最上方，面试官点开看一分钟就知道你的真实水平。", cite: "来源：知乎高赞回答 · 1.2k 赞同" }
-  ];
   let currentTimeIdx = 0;
   const TIME_META = [
     { key: "morning", icon: "🌅", time: "09:00 上午", weather: "晴 · 阳光正好" },
@@ -1598,7 +1587,7 @@
   }
   function confirmLanternReport() {
     closeModal("modal-lantern");
-    parent.postMessage("career-island-report", location.origin);
+    parent.postMessage({ type: "career-island-report", completedCount: completedSlots.size }, location.origin);
   }
   function applyTime(idx) {
     currentTimeIdx = idx % TIME_META.length;
@@ -1661,9 +1650,44 @@
     });
   }
 
+  // Normalized positions of the pedestal feet on each island's original artwork.
+  const dockAnchors = {
+    "llm-algo": [0.291, 0.818],
+    "ai-product-manager": [0.251, 0.850],
+    "fullstack": [0.216, 0.830],
+    "digital-ic": [0.770, 0.785],
+    "ic-verify": [0.781, 0.798],
+    "pie": [0.795, 0.785],
+    "battery-cell-process": [0.779, 0.790],
+    "bms-algorithm": [0.777, 0.794],
+    "power-electronics": [0.800, 0.798],
+  };
+  const dockBackdrop = document.getElementById("island-bg-layer");
+  const dockLantern = document.getElementById("dock-lantern");
+
+  function positionDockLantern() {
+    const art = dockBackdrop.querySelector("img");
+    const width = dockBackdrop.clientWidth, height = dockBackdrop.clientHeight;
+    if (!art?.naturalWidth || !width || !height) return;
+    const [u, v] = dockAnchors[careerParam] ?? dockAnchors["llm-algo"];
+    // Match object-fit: cover (centered) so the lantern stays on the dock when cropped.
+    const scale = Math.max(width / art.naturalWidth, height / art.naturalHeight);
+    const x = width / 2 + (u - 0.5) * art.naturalWidth * scale;
+    const y = height / 2 + (v - 0.5) * art.naturalHeight * scale;
+    dockLantern.style.setProperty("--dock-x", x + "px");
+    dockLantern.style.setProperty("--dock-y", y + "px");
+    dockLantern.dataset.dockSide = u > 0.5 ? "east" : "west";
+  }
+  new ResizeObserver(positionDockLantern).observe(dockBackdrop);
+  dockBackdrop.addEventListener("load", positionDockLantern, true);
+
   function renderIsland() {
     const cfg = island;
-    document.getElementById("island-bg-layer").innerHTML = renderAssetHtml(cfg.assetKey, cfg.name);
+    if (dockBackdrop.dataset.asset !== cfg.assetKey) {
+      dockBackdrop.innerHTML = renderAssetHtml(cfg.assetKey, cfg.name);
+      dockBackdrop.dataset.asset = cfg.assetKey;
+    }
+    positionDockLantern();
     if (!introduced) {
       document.getElementById("npc-layer").innerHTML = `
         <button class="actor-node npc-node island-guide" aria-label="与岛上领路人交谈" onclick="meetGuide()">
@@ -1711,7 +1735,7 @@
       <strong>探索进度</strong>
       <span class="shift-track" aria-label="已完成 ${doneSet.size} 个时段">${["上午","中午","傍晚"].map((label, i) => `<span class="${i < unlockedIdx ? "done" : i === unlockedIdx ? "current" : ""}">${i < unlockedIdx ? "✓ " : ""}${label}</span>`).join("")}</span>
       ${doneSet.size >= 3
-        ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击左下角归航灯笼准备离岛</button>`
+        ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击归航灯笼准备离岛</button>`
         : `<button class="px-btn primary" onclick="handleNpcClick(island.npcs[${unlockedIdx}].id)">找${cfg.npcs[unlockedIdx].name}谈谈 →</button>`
       }
     `;
@@ -2060,6 +2084,8 @@ function removeWfBtn(btn) {
      7. 自由输入知乎 RAG Agent 对话（顶部常驻「从业者手账名片 + 3D 翻转吐槽/微光卡」）
      ========================================================================= */
   function openRagModal(npc) {
+    const workload = document.querySelector("#modal-rag [data-workload-preset]");
+    if (workload) workload.textContent = careerParam === "ai-product-manager" ? "压力" : careerParam === "power-electronics" ? "节奏" : "加班";
     activeRagNpc = npc;
     document.getElementById("rag-profile-card").innerHTML = `
       <div class="npc-profile-top">
@@ -2089,7 +2115,7 @@ function removeWfBtn(btn) {
       </div>
     `;
     if (!ragHistories[npc.id]) {
-      ragHistories[npc.id] = [{ role: "npc", text: `嗨！刚才的工作体验还顺利吗？关于这份职业的加班、门槛、薪资或真实日常，你可以直接在下面自由提问~`, cite: null }];
+      ragHistories[npc.id] = [{ role: "npc", text: `嗨！刚才的工作体验还顺利吗？关于这份职业的加班、门槛、薪资或真实日常，你可以直接在下面自由提问~` }];
     }
     renderRagBody();
     openModal("modal-rag");
@@ -2104,7 +2130,6 @@ function removeWfBtn(btn) {
         <div class="wecom-sender">${m.role === "user" ? "我" : activeRagNpc.name}</div>
         <div class="wecom-bubble">
           <div class="message-text"></div>
-          ${m.cite ? `<div class="rag-cite">${m.cite}</div>` : ""}
         </div>
       </div>
     `).join("");
@@ -2116,61 +2141,46 @@ function removeWfBtn(btn) {
     e.preventDefault();
     const inp = document.getElementById("rag-input");
     const q = inp.value.trim();
-    if (!q) return;
+    if (!q || q.length > 400 || !activeRagNpc || ragPending.has(activeRagNpc.id)) return;
     inp.value = "";
     sendRagQuestion(q);
   }
 
+  const ragPending = new Set();
   async function sendRagQuestion(q) {
-    if (!activeRagNpc) return;
     const npc = activeRagNpc;
+    if (!npc || ragPending.has(npc.id)) return;
     const hist = ragHistories[npc.id];
-    hist.push({ role: "user", text: q, cite: null });
-    hist.push({ role: "npc", text: "🔍 正在检索知乎答主公开回答库…", cite: null });
+    const previousQuestion = hist.findLast(m => m.role === "user")?.text;
+    const waiting = { role: "npc", text: "正在查找职业资料…" };
+    ragPending.add(npc.id);
+    hist.push({ role: "user", text: q }, waiting);
     renderRagBody();
 
-    let apiReply = null;
+    let reply;
     try {
       const res = await fetch("/api/npc-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q })
+        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion })
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && !data.fallback && data.answer) {
-          apiReply = data;
-        }
-      }
-    } catch {}
-
-    hist.pop();
-    if (apiReply) {
-      hist.push({ role: "npc", text: apiReply.answer, cite: apiReply.cite || null });
-      renderRagBody();
-      return;
+      if (res.ok || res.status === 429) reply = await res.json();
+    } catch {
+      // No local fallback: don't invent an answer during a service outage.
+    } finally {
+      ragPending.delete(npc.id);
     }
 
-    const lower = q.toLowerCase();
-    const localKb = Array.isArray(npc.ragKnowledge) ? npc.ragKnowledge : [];
-    const hit =
-      localKb.find(item => item.keys.some(k => lower.includes(String(k).toLowerCase()))) ||
-      ZHIHU_RAG_KB.find(item => item.keys.some(k => lower.includes(k)));
-    if (hit) {
-      hist.push({ role: "npc", text: hit.answer, cite: hit.cite });
+    if (reply?.status === "answered" && typeof reply.answer === "string") {
+      waiting.text = reply.answer;
+    } else if (reply?.status === "no_evidence") {
+      waiting.text = "这份职业资料里没有找到足够依据，我暂时不能回答。";
+    } else if (reply?.status === "rate_limited") {
+      waiting.text = "知乎直答请求太频繁，请稍等一会儿再试。";
     } else {
-      hist.push({
-        role: "npc",
-        text: "❓ 抱歉，知乎公开语料库里没查到 TA 关于这个问题的真实回答，建议带回知乎向本人提问~",
-        cite: null
-      });
-      const qEl = document.getElementById("npc-q-" + npc.id);
-      if (qEl) {
-        qEl.classList.add("show");
-        setTimeout(() => qEl.classList.remove("show"), 3200);
-      }
+      waiting.text = "知乎资料暂时无法查询，请稍后再试。";
     }
-    renderRagBody();
+    if (activeRagNpc?.id === npc.id) renderRagBody();
   }
 
   const stage = document.querySelector(".island-canvas-frame");

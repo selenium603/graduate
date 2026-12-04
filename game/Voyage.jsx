@@ -27,7 +27,6 @@ export function VoyageProvider({ children }) {
   const pathname = usePathname();
   const [quests, setQuests] = useState({});
   const [checks, setChecks] = useState({});
-  const [chats, setChats] = useState({});
   useEffect(() => {
     const restore = () => {
       const islandIds = read("islands").split(",").filter(Boolean);
@@ -45,7 +44,7 @@ export function VoyageProvider({ children }) {
   }, []);
   useEffect(() => {
     const sea = pathname.match(/^\/sea\/([^/]+)(?:\/|$)/)?.[1];
-    if (sea === "finance" || isOpenIndustry(sea)) record("seas", sea);
+    if (isOpenIndustry(sea)) record("seas", sea);
   }, [pathname]);
   function save(key, value) {
     current.current = { ...current.current, [key]: value };
@@ -72,8 +71,6 @@ export function VoyageProvider({ children }) {
         complete,
         checks,
         setChecks,
-        chats,
-        setChats,
       }}
     >
       {children}
