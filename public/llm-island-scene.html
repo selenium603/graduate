@@ -701,7 +701,7 @@
   }
 
   /* =========================================================================
-     方案 A：左下角木码头「归航灯笼」（白天隐藏，夜晚/完成后亮起）
+     方案 A：左下角木码头「归航灯笼」（静止本体 + 暖橙光晕 + 状态联动）
      ========================================================================= */
   .dock-lantern-node {
     position: absolute;
@@ -712,28 +712,47 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.8s ease;
     cursor: pointer;
+    user-select: none;
   }
-  .dock-lantern-node.lit {
-    opacity: 1;
-    pointer-events: auto;
+  .dock-lantern-node:not(.lit) .dock-lantern-halo {
+    filter: grayscale(0.55) brightness(0.76);
+    opacity: 0.82;
+  }
+  .dock-lantern-node:not(.lit) .dock-lantern-halo::before,
+  .dock-lantern-node:not(.lit) .dock-lantern-badge,
+  .dock-lantern-node:not(.lit) .lantern-spark {
+    display: none;
   }
   .dock-lantern-badge {
     background: var(--accent);
     color: var(--parchment);
-    border: 2px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
+    border: 2px solid #263238;
+    box-shadow: 2px 2px 0 #263238;
     padding: 3px 8px;
     font-size: 11px;
     font-weight: 800;
     white-space: nowrap;
     margin-bottom: 5px;
-    animation: pulseTag 1.1s steps(2, end) infinite;
   }
-  @keyframes pulseTag { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .dock-lantern-hint {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    background: var(--parchment);
+    color: #263238;
+    border: 2px solid #263238;
+    box-shadow: 2px 2px 0 #263238;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 32;
+  }
+  .dock-lantern-hint.show { opacity: 1; }
 
   .dock-lantern-halo {
     position: relative;
@@ -742,20 +761,36 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: filter 0.4s ease, opacity 0.4s ease;
   }
   .dock-lantern-halo::before {
     content: "";
     position: absolute;
-    width: 54px;
-    height: 54px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 224, 130, 0.72) 0%, rgba(224, 142, 69, 0.25) 55%, rgba(224, 142, 69, 0) 75%);
-    animation: lanternGlowPulse 2s ease-in-out infinite alternate;
+    background: radial-gradient(circle, rgba(255, 224, 130, 0.78) 0%, rgba(224, 142, 69, 0.34) 55%, rgba(224, 142, 69, 0) 76%);
+    animation: lanternGlowPulse 2.2s ease-in-out infinite alternate;
     pointer-events: none;
   }
   @keyframes lanternGlowPulse {
-    from { transform: scale(0.92); opacity: 0.8; }
+    from { transform: scale(0.92); opacity: 0.78; }
     to { transform: scale(1.16); opacity: 1; }
+  }
+  .lantern-spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #FFE082;
+    border: 1px solid #E08E45;
+    pointer-events: none;
+    animation: lanternSparkFloat 2.4s ease-in-out infinite;
+  }
+  .lantern-spark.s1 { top: 2px; left: -6px; animation-delay: 0s; }
+  .lantern-spark.s2 { top: -4px; right: -5px; animation-delay: 1.1s; }
+  @keyframes lanternSparkFloat {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    50% { transform: translateY(-6px); opacity: 1; }
   }
 
   /* =========================================================================
@@ -894,7 +929,6 @@
     align-items: flex-end;
     justify-content: center;
     transform-origin: bottom center;
-    transition: transform 0.25s ease;
   }
   .npc-sprite-inner img, .npc-sprite-inner svg {
     width: 100%;
@@ -902,13 +936,6 @@
     object-fit: contain;
     display: block;
   }
-  .npc-sprite-inner.facing-left { transform: scaleX(-1); }
-  .npc-sprite-inner.state-typing { animation: microType 0.22s steps(2, end) 6; }
-  @keyframes microType { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
-  .npc-sprite-inner.state-coffee { animation: microCoffee 0.7s ease-in-out 2; }
-  @keyframes microCoffee { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.97) translateY(1px); } }
-  .npc-sprite-inner.state-bounce { animation: gentleBounce 0.3s ease-out; }
-  @keyframes gentleBounce { 0% { transform: scale(1.08, 0.92); } 60% { transform: scale(0.96, 1.04); } 100% { transform: scale(1, 1); } }
 
   .npc-fx-particle {
     position: absolute;
@@ -1258,6 +1285,25 @@
 
         <!-- 岛上 NPC 容器 -->
         <div id="npc-layer"></div>
+
+        <!-- 左下角木码头「归航灯笼」 -->
+        <div class="dock-lantern-node" id="dock-lantern" role="button" tabindex="0" aria-label="归航灯笼" onclick="handleLanternClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleLanternClick();}">
+          <div class="dock-lantern-hint" id="dock-lantern-hint"></div>
+          <div class="dock-lantern-badge">🏮 准备返航？</div>
+          <div class="dock-lantern-halo">
+            <span class="lantern-spark s1"></span>
+            <span class="lantern-spark s2"></span>
+            <svg width="28" height="38" viewBox="0 0 28 38" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="12" y="2" width="4" height="6" fill="#263238"/>
+              <rect x="8" y="8" width="12" height="4" fill="#263238"/>
+              <rect x="5" y="12" width="18" height="18" fill="#263238"/>
+              <rect x="7" y="14" width="14" height="14" fill="#E08E45"/>
+              <rect x="10" y="16" width="8" height="10" fill="#FFE082"/>
+              <rect x="8" y="30" width="12" height="4" fill="#263238"/>
+              <rect x="12" y="34" width="4" height="3" fill="#263238"/>
+            </svg>
+          </div>
+        </div>
   <div class="modal-mask" id="modal-wecom">
     <div class="modal-card px-panel">
       <div class="wecom-header">
@@ -1306,6 +1352,28 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       弹窗：归航灯笼确认面板（继续探索 / 生成探索报告）
+       ========================================================================= -->
+  <div class="modal-mask" id="modal-lantern">
+    <div class="modal-card px-panel" style="max-width:440px;">
+      <div class="wecom-header">
+        <span style="font-weight:800; font-size:14px;">🏮 归航灯笼 · 准备离岛了吗？</span>
+        <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="closeModal('modal-lantern')">✕</button>
+      </div>
+      <div class="wecom-body" style="padding:16px; gap:10px;">
+        <div style="font-size:14px; font-weight:800; color:var(--ink);">码头上的暖橙灯笼已经亮起 ✨</div>
+        <p style="margin:0; font-size:13px; line-height:1.65; color:var(--ink-soft);">
+          你可以先留在岛上继续找从业者自由对话、翻看手账卡片；如果已经准备好，也可以现在收起船桨，生成专属的职业探索报告。
+        </p>
+      </div>
+      <div class="wecom-footer" style="flex-direction:row; justify-content:flex-end; gap:8px;">
+        <button class="px-btn" onclick="closeModal('modal-lantern')">继续探索</button>
+        <button class="px-btn primary" onclick="confirmLanternReport()">生成探索报告 →</button>
+      </div>
+    </div>
+  </div>
+
       </div>
     </div>
 
@@ -1315,7 +1383,8 @@
 
 <script src="/career-island-config.js"></script>
 <script>
-  const careerConfig = careerIslandConfigs[new URLSearchParams(location.search).get("career")];
+  const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
+  const careerConfig = careerIslandConfigs[careerParam];
   const assets = careerConfig?.assets ?? {
     ai_island: "/海上梦幻科技研究岛.png",
     aisf1: "/aisf1.svg",
@@ -1458,6 +1527,31 @@
     document.getElementById(id).classList.remove("open");
     if (id === "modal-wecom") clearWecomTimers();
   }
+  function isLanternLit() {
+    return completedSlots.size >= 3 || TIME_META[currentTimeIdx]?.key === "night";
+  }
+  function updateLanternState() {
+    const el = document.getElementById("dock-lantern");
+    if (!el) return;
+    el.classList.toggle("lit", isLanternLit());
+  }
+  function handleLanternClick() {
+    if (!isLanternLit()) {
+      const hint = document.getElementById("dock-lantern-hint");
+      if (hint) {
+        hint.textContent = "先体验完岛上的一天，入夜再点亮归航灯笼吧";
+        hint.classList.add("show");
+        clearTimeout(hint._t);
+        hint._t = setTimeout(() => hint.classList.remove("show"), 2600);
+      }
+      return;
+    }
+    openModal("modal-lantern");
+  }
+  function confirmLanternReport() {
+    closeModal("modal-lantern");
+    parent.postMessage("career-island-report", location.origin);
+  }
   function applyTime(idx) {
     currentTimeIdx = idx % TIME_META.length;
     const meta = TIME_META[currentTimeIdx];
@@ -1465,6 +1559,7 @@
     document.getElementById("clock-icon").textContent = meta.icon;
     document.getElementById("clock-time").textContent = meta.time;
     document.getElementById("clock-weather").textContent = meta.weather;
+    updateLanternState();
   }
   function cycleTime() { applyTime(currentTimeIdx + 1); }
   function stopNpcStateMachine() {
@@ -1472,32 +1567,46 @@
     npcStateTimers = [];
   }
 
+  const ANIM_PRESET_FX = {
+    desk_typing: "⌨️ ...",
+    coffee_chill: "☕ ~",
+    pace_think: "💡 ...",
+    phone_urgent: "📱 !",
+    focus_inspect: "🔍 ..."
+  };
+
+  function getNpcFxLabel(npc) {
+    if (npc.animPreset && ANIM_PRESET_FX[npc.animPreset]) return ANIM_PRESET_FX[npc.animPreset];
+    if (npc.fxLabel) return npc.fxLabel;
+    if (npc.roleAction === "typing") return ANIM_PRESET_FX.desk_typing;
+    if (npc.roleAction === "coffee") return ANIM_PRESET_FX.coffee_chill;
+    return ANIM_PRESET_FX.pace_think;
+  }
+
   function startNpcStateMachine(npcs) {
     stopNpcStateMachine();
-    npcs.forEach(npc => {
+    npcs.forEach((npc, idx) => {
       const schedule = () => {
-        const waitMs = 2800 + Math.random() * 2400;
+        const waitMs = 3200 + Math.random() * 2600;
         const t = setTimeout(() => {
-          const inner = document.getElementById("npc-inner-" + npc.id);
-          if (!inner) return;
-          if (npc.roleAction === "typing") {
-            inner.classList.add("state-typing");
-            npcStateTimers.push(setTimeout(() => {
-              inner.classList.remove("state-typing");
-            }, 1350));
-          } else if (npc.roleAction === "coffee") {
-            inner.classList.add("state-coffee");
-            npcStateTimers.push(setTimeout(() => {
-              inner.classList.remove("state-coffee");
-            }, 1450));
-          } else {
-            // 思考/小踱步：轻微转身 + 灵感气泡
-            inner.classList.toggle("facing-left");
-            npcStateTimers.push(setTimeout(() => {
-            }, 1400));
+          const fx = document.getElementById("npc-fx-" + npc.id);
+          if (fx) {
+            fx.textContent = getNpcFxLabel(npc);
+            fx.classList.add("show");
+            npcStateTimers.push(setTimeout(() => fx.classList.remove("show"), 1800));
+          }
+          const chatters = npc.ambientChatter;
+          if (Array.isArray(chatters) && chatters.length > 0 && Math.random() < 0.65) {
+            const amb = document.getElementById("npc-amb-" + npc.id);
+            if (amb) {
+              amb.textContent = chatters[Math.floor(Math.random() * chatters.length)];
+              amb.classList.add("show");
+              clearTimeout(amb._t);
+              amb._t = setTimeout(() => amb.classList.remove("show"), 2600);
+            }
           }
           schedule();
-        }, waitMs);
+        }, waitMs + idx * 400);
         npcStateTimers.push(t);
       };
       schedule();
@@ -1530,6 +1639,7 @@
           <div class="npc-sprite-wrap">
             <div class="ground-shadow"></div>
             <div class="npc-red-q" id="npc-q-${npc.id}">?</div>
+            <div class="npc-fx-particle" id="npc-fx-${npc.id}">${getNpcFxLabel(npc)}</div>
             <div class="npc-sprite-inner" id="npc-inner-${npc.id}">
               ${renderAssetHtml(npc.assetKey, npc.name)}
             </div>
@@ -1542,8 +1652,7 @@
       <strong>探索进度</strong>
       <span class="shift-track" aria-label="已完成 ${doneSet.size} 个时段">${["上午","中午","傍晚"].map((label, i) => `<span class="${i < unlockedIdx ? "done" : i === unlockedIdx ? "current" : ""}">${i < unlockedIdx ? "✓ " : ""}${label}</span>`).join("")}</span>
       ${doneSet.size >= 3
-        ? `<button class="px-btn" onclick="parent.postMessage('career-island-return', location.origin)">点亮归航灯笼</button>
-           <button class="px-btn primary" onclick="parent.postMessage('career-island-report', location.origin)">查看探索报告 →</button>`
+        ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击左下角归航灯笼准备离岛</button>`
         : `<span style="color:var(--ink-soft);">找${cfg.npcs[unlockedIdx].name}谈谈</span>`
       }
     `;
@@ -1580,19 +1689,14 @@
     if (!npc) return;
     const unlockedIdx = completedSlots.size;
 
-    // 严格线性锁定：提前点击未解锁 NPC，仅冒出 2 秒提示气泡并轻弹，不弹窗
+    // 严格线性锁定：提前点击未解锁 NPC，仅冒出 2 秒提示气泡，不弹窗
     if (npc.slotIdx > unlockedIdx) {
       const amb = document.getElementById("npc-amb-" + npc.id);
-      const inner = document.getElementById("npc-inner-" + npc.id);
       if (amb) {
         amb.textContent = unlockedIdx === 0 ? "先忙完早上的事吧~" : "先完成上一时段吧~";
         amb.classList.add("show");
         clearTimeout(amb._t);
         amb._t = setTimeout(() => amb.classList.remove("show"), 2000);
-      }
-      if (inner) {
-        inner.classList.add("state-bounce");
-        setTimeout(() => inner.classList.remove("state-bounce"), 320);
       }
       return;
     }
@@ -1631,7 +1735,7 @@
       wecomTimers.push(setTimeout(() => {
         typing.style.display = "none";
         appendWecomMsg(m.sender, m.text, false);
-        if (idx === w.messages.length - 1) showMicroTheater(w.theaterType);
+        if (idx === w.messages.length - 1) showMicroTheater(w.miniGameType || w.theaterType, w.miniGameConfig);
       }, delay));
       delay += 200;
     });
@@ -1643,7 +1747,8 @@
     document.getElementById("wecom-typing").style.display = "none";
     document.getElementById("wecom-body").innerHTML = "";
     activeWecomNpc.wecom.messages.forEach(m => appendWecomMsg(m.sender, m.text, false));
-    showMicroTheater(activeWecomNpc.wecom.theaterType);
+    const w = activeWecomNpc.wecom;
+    showMicroTheater(w.miniGameType || w.theaterType, w.miniGameConfig);
   }
 
   function appendWecomMsg(sender, text, isMe) {
@@ -1656,13 +1761,40 @@
   }
   function scrollWecom() { const b = document.getElementById("wecom-body"); b.scrollTop = b.scrollHeight; }
 
-  function showMicroTheater(type) {
+  function showMicroTheater(type, config) {
     document.getElementById("btn-skip-chat").style.display = "none";
     const body = document.getElementById("wecom-body");
     const box = document.createElement("div");
     box.className = "micro-theater";
 
-    if (type === "design_color") {
+    if (type === "progress_run") {
+      const cfg = config || {};
+      box.innerHTML = `
+        <strong>🧪 动手微剧场 · ${cfg.prompt || "运行任务脚本排查问题"}</strong>
+        <div class="theater-progress"><div class="theater-progress-fill" id="th-bar"></div></div>
+        <div id="th-log" style="font-family:monospace; color:var(--ink-soft);">${cfg.idleLabel || "等待启动…"}</div>
+        <button class="px-btn primary" id="th-btn" onclick="runGenericProgress()">${cfg.actionLabel || "▸ 开始执行"}</button>`;
+    } else if (type === "priority_pick") {
+      const cfg = config || {};
+      const items = cfg.items || [];
+      box.innerHTML = `
+        <strong>📌 动手微剧场 · ${cfg.prompt || "选出最关键的优先项"}</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${items.map((it, idx) => `<button class="px-btn ${it.correct ? "primary" : ""}" onclick="pickGenericPriority(${idx})">${it.label}</button>`).join("")}
+        </div>`;
+    } else if (type === "slider_tune") {
+      const cfg = config || {};
+      const s = cfg.slider || {};
+      const min = s.min ?? 4;
+      const max = s.max ?? 64;
+      const initial = s.initial ?? max;
+      const targetMax = s.targetMax ?? Math.floor((min + max) / 2);
+      box.innerHTML = `
+        <strong>⚡ 动手微剧场 · ${cfg.prompt || "调节参数至安全区间"}</strong>
+        <label style="font-weight:700;">${s.label || "当前数值"}: <span id="gen-sl-val">${initial}${s.unit || ""}</span>（状态：<span id="gen-sl-st" style="color:var(--warn-red);">⚠️ 超限</span>）</label>
+        <input type="range" min="${min}" max="${max}" step="1" value="${initial}" oninput="updateGenericSlider(this.value, ${targetMax})" />
+        <div style="font-size:11px; color:var(--ink-soft);">提示：将其调至 ${targetMax}${s.unit || ""} 及以下即可达标</div>`;
+    } else if (type === "design_color") {
       box.innerHTML = `
         <strong>🎨 动手微剧场 · 挑选最和谐的莫兰迪强调色</strong>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1765,6 +1897,46 @@ function removeWfBtn(btn) {
     const all = Array.from(document.querySelectorAll(".st-chk")).every(c => c.checked);
     const btn = document.getElementById("btn-stamp");
     if (btn) btn.disabled = !all;
+  }
+  function runGenericProgress() {
+    const cfg = activeWecomNpc?.wecom?.miniGameConfig || {};
+    const btn = document.getElementById("th-btn");
+    if (btn) btn.disabled = true;
+    const bar = document.getElementById("th-bar");
+    const log = document.getElementById("th-log");
+    let p = 0;
+    const iv = setInterval(() => {
+      p += 25;
+      if (bar) bar.style.width = p + "%";
+      if (log) log.textContent = p < 100 ? (cfg.runningLabel || `执行中… ${p}%`) : (cfg.successText || "已完成定位！");
+      if (p >= 100) {
+        clearInterval(iv);
+        unlockWecomChoices(cfg.successText || "🧪 执行完成，已定位关键问题！");
+      }
+    }, 320);
+  }
+  function pickGenericPriority(idx) {
+    const items = activeWecomNpc?.wecom?.miniGameConfig?.items || [];
+    const item = items[idx];
+    if (!item) return;
+    if (item.correct) {
+      unlockWecomChoices(item.feedback || "📌 已锁定最关键的优先项！");
+    } else {
+      showToast(item.feedback || "这一项不是最紧迫的，再看看~");
+    }
+  }
+  function updateGenericSlider(v, targetMax) {
+    const cfg = activeWecomNpc?.wecom?.miniGameConfig?.slider || {};
+    const valEl = document.getElementById("gen-sl-val");
+    if (valEl) valEl.textContent = v + (cfg.unit || "");
+    const st = document.getElementById("gen-sl-st");
+    if (Number(v) <= targetMax) {
+      if (st) { st.textContent = "✅ 安全达标"; st.style.color = "var(--forest-dark)"; }
+      unlockWecomChoices(cfg.successText || `⚡ 参数已稳妥调至 ${v}！`);
+    } else if (st) {
+      st.textContent = "⚠️ 超限";
+      st.style.color = "var(--warn-red)";
+    }
   }
 
   function unlockWecomChoices(toastMsg) {
@@ -1872,33 +2044,56 @@ function removeWfBtn(btn) {
     sendRagQuestion(q);
   }
 
-  function sendRagQuestion(q) {
+  async function sendRagQuestion(q) {
     if (!activeRagNpc) return;
-    const hist = ragHistories[activeRagNpc.id];
+    const npc = activeRagNpc;
+    const hist = ragHistories[npc.id];
     hist.push({ role: "user", text: q, cite: null });
     hist.push({ role: "npc", text: "🔍 正在检索知乎答主公开回答库…", cite: null });
     renderRagBody();
 
-    setTimeout(() => {
-      hist.pop();
-      const lower = q.toLowerCase();
-      const hit = ZHIHU_RAG_KB.find(item => item.keys.some(k => lower.includes(k)));
-      if (hit) {
-        hist.push({ role: "npc", text: hit.answer, cite: hit.cite });
-      } else {
-        hist.push({
-          role: "npc",
-          text: "❓ 抱歉，知乎公开语料库里没查到 TA 关于这个问题的真实回答，建议带回知乎向本人提问~",
-          cite: null
-        });
-        const qEl = document.getElementById("npc-q-" + activeRagNpc.id);
-        if (qEl) {
-          qEl.classList.add("show");
-          setTimeout(() => qEl.classList.remove("show"), 3200);
+    let apiReply = null;
+    try {
+      const res = await fetch("/api/npc-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && !data.fallback && data.answer) {
+          apiReply = data;
         }
       }
+    } catch {}
+
+    hist.pop();
+    if (apiReply) {
+      hist.push({ role: "npc", text: apiReply.answer, cite: apiReply.cite || null });
       renderRagBody();
-    }, 480);
+      return;
+    }
+
+    const lower = q.toLowerCase();
+    const localKb = Array.isArray(npc.ragKnowledge) ? npc.ragKnowledge : [];
+    const hit =
+      localKb.find(item => item.keys.some(k => lower.includes(String(k).toLowerCase()))) ||
+      ZHIHU_RAG_KB.find(item => item.keys.some(k => lower.includes(k)));
+    if (hit) {
+      hist.push({ role: "npc", text: hit.answer, cite: hit.cite });
+    } else {
+      hist.push({
+        role: "npc",
+        text: "❓ 抱歉，知乎公开语料库里没查到 TA 关于这个问题的真实回答，建议带回知乎向本人提问~",
+        cite: null
+      });
+      const qEl = document.getElementById("npc-q-" + npc.id);
+      if (qEl) {
+        qEl.classList.add("show");
+        setTimeout(() => qEl.classList.remove("show"), 3200);
+      }
+    }
+    renderRagBody();
   }
 
   const stage = document.querySelector(".island-canvas-frame");
@@ -1909,8 +2104,42 @@ function removeWfBtn(btn) {
     const top = (event.clientY - rect.top - stage.clientTop) / stage.clientHeight * 100;
     if (onCentralLawn(left, top)) walkPlayerTo(left, top);
   });
-  resetPlayerToDock();
-  renderIsland();
+
+  function applyCareerDataOverride(data) {
+    if (!data || !Array.isArray(data.npcs) || data.npcs.length === 0) return;
+    if (data.careerName) island.name = data.careerName;
+    if (Array.isArray(data.telescopeWhispers)) island.telescopeWhispers = data.telescopeWhispers;
+    island.npcs = island.npcs.map((baseNpc, idx) => {
+      const inc = data.npcs.find(n => n.slotIdx === baseNpc.slotIdx) || data.npcs[idx];
+      if (!inc) return baseNpc;
+      return {
+        ...baseNpc,
+        id: inc.id || baseNpc.id,
+        name: inc.name || baseNpc.name,
+        bio: inc.bio || baseNpc.bio,
+        badgeText: inc.badge || inc.badgeText || baseNpc.badgeText,
+        animPreset: inc.animPreset || baseNpc.animPreset,
+        ambientChatter: Array.isArray(inc.ambientChatter) ? inc.ambientChatter : baseNpc.ambientChatter,
+        rant: inc.flipCard?.complaint || inc.rant || baseNpc.rant,
+        joy: inc.flipCard?.glimmer || inc.joy || baseNpc.joy,
+        wecom: inc.workTheater || inc.wecom || baseNpc.wecom,
+        ragKnowledge: Array.isArray(inc.ragKnowledge) ? inc.ragKnowledge : baseNpc.ragKnowledge
+      };
+    });
+  }
+
+  async function initCareerIsland() {
+    try {
+      const res = await fetch("/api/career/" + encodeURIComponent(careerParam));
+      if (res.ok) {
+        const data = await res.json();
+        applyCareerDataOverride(data);
+      }
+    } catch {}
+    resetPlayerToDock();
+    renderIsland();
+  }
+  initCareerIsland();
 </script>
 </body>
 </html>
