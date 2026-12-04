@@ -98,7 +98,7 @@ function Npc({ occ, npc, recentQuest, close, miss }) {
           <div
             key={i}
             className={
-              "border-2 border-[#2C3E32] p-3 max-w-[88%] " +
+              "border-2 border-[#2C3E32] p-3 w-fit max-w-[88%] [overflow-wrap:anywhere] " +
               (m.role === "user"
                 ? "ml-auto bg-[#4e744b] text-white"
                 : "bg-white")
@@ -256,10 +256,14 @@ function Threshold({ occ, sea, close, finish }) {
 }
 
 const empty = [];
-const CAREER_ISLAND_WHITELIST = ["llm-algo", "ai-product-manager", "fullstack"];
+const CAREER_ISLANDS = {
+  cs: ["llm-algo", "ai-product-manager", "fullstack"],
+  semi: ["digital-ic", "ic-verify", "pie"],
+  energy: ["battery-cell-process", "bms-algorithm", "power-electronics"],
+};
 
 export default function Island({ sea, occ, initialReport = false }) {
-  const isWhitelisted = sea.id === "cs" && CAREER_ISLAND_WHITELIST.includes(occ.id);
+  const isWhitelisted = CAREER_ISLANDS[sea.id]?.includes(occ.id) ?? false;
   const [dynamicMode, setDynamicMode] = useState(isWhitelisted ? "career" : "pending");
 
   useEffect(() => {

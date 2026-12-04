@@ -1,5 +1,6 @@
 import { INDUSTRIES } from "./industries";
-import { llmCareer, silverCareers } from "./career-samples";
+import { llmCareer } from "./career-samples";
+import { newEnergyReports } from "./new-energy-reports";
 
 const translationProduct = {
   title: "一个AI产品经理工作10年的复盘思考",
@@ -1171,7 +1172,7 @@ const careerGroups = [
           }
         ]
       },
-      { id: "silver", occupations: silverCareers },
+      { id: "energy", occupations: newEnergyReports },
     ];
 
 const openSeas = INDUSTRIES.filter((industry) => industry.status === "open")
@@ -1186,7 +1187,7 @@ export const archipelagos = {
   { area:[27,48,51,34], dock:[.50,.87] },
   { area:[58,24,40,18], dock:[.86,.46] }
   ]},
-  semi:{art:'半导体海域-晶石群岛.png',ports:[
+  semi:{art:'semi-sea-500.png',ports:[
     {area:[3,26,32,27],dock:[.23,.57]},
     {area:[26,45,53,39],dock:[.49,.87]},
     {area:[57,26,38,18],dock:[.79,.47]}
@@ -1196,7 +1197,7 @@ export const archipelagos = {
     {area:[27,45,53,36],dock:[.60,.85]},
     {area:[57,24,38,18],dock:[.85,.46]}
   ]},
-  silver:{art:'静海群岛-384x192.png',ports:[
+  energy:{art:'energy-sea-500.png',ports:[
     {area:[2,24,37,31],dock:[.25,.59]},
     {area:[27,45,53,36],dock:[.60,.85]},
     {area:[57,24,38,18],dock:[.85,.46]}

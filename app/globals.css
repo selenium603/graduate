@@ -194,17 +194,21 @@ canvas.pixel-canvas {
 .gear-sheet h2,.gear-sheet h3{margin:0;font-weight:800}.gear-sheet h2{font-size:21px}.gear-sheet p{margin:8px 0 16px;line-height:1.65}
 .gear-sheet textarea,.gear-sheet select{width:100%;padding:8px;background:#fffaf0;border:1px solid #9a9c86;font:inherit;color:inherit;margin:6px 0 12px}
 .gear-sheet textarea{min-height:110px;resize:vertical}.sea-record{display:flex;width:100%;justify-content:space-between;margin:8px 0}.sea-record span{font-weight:400}
-.gear-sheet.atlas-wide{width:min(1060px,96vw,calc((96svh - 170px)*1.5));max-width:96vw;max-height:96svh;padding:6px clamp(10px,1.4vw,20px) 10px}
-.atlas-wide header{margin-bottom:5px}
+.gear-sheet.atlas-wide[open]{display:grid;grid-template-columns:minmax(0,1fr) 178px;grid-template-rows:auto auto minmax(0,1fr);column-gap:14px;width:min(1120px,96vw,calc((96svh - 180px)*1.5 + 268px));max-width:96vw;max-height:96svh;overflow:hidden;padding:6px clamp(10px,1.4vw,20px) 10px}
+.atlas-wide header{grid-column:1/-1;margin-bottom:5px}
 .atlas-wide header .px-btn{padding:3px 12px}
-.atlas-chart{position:relative}
-.atlas-chart>img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.atlas-search{grid-column:1;display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr);align-items:center;gap:0 12px;margin-bottom:6px}
+.atlas-field{display:block;font-size:13px;font-weight:700;line-height:1.35;color:#34463d}
+.atlas-field input{margin-top:2px;padding:4px 8px;font-size:14px;background:#fffaf0;color:inherit}
+.atlas-search p{margin:0;font-size:12px;line-height:1.55;color:#586c5e}
+.atlas-chart{grid-column:1;position:relative;min-height:0;width:fit-content;max-width:100%;margin:0 auto}
+.atlas-chart>img{display:block;width:auto;max-width:100%;max-height:calc(96svh - 180px);image-rendering:pixelated}
 .sea-zone{position:absolute;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
 .sea-zone[data-sea="cs"]{inset:5% 52% 48% 3%}
 .sea-zone[data-sea="semi"]{inset:5% 3% 66% 61%}
 .sea-zone[data-sea="air"]{inset:34% 21% 36% 49%}
-.sea-zone[data-sea="silver"]{inset:61% 54% 7% 5%}
-.sea-zone[data-sea="energy"]{inset:66% 3% 5% 56%}
+.sea-zone[data-sea="energy"]{inset:61% 54% 7% 5%}
+.sea-zone[data-sea="silver"]{inset:66% 3% 5% 56%}
 .sea-zone::before{content:"";position:absolute;inset:0;opacity:0;--arm:clamp(10px,1.4vw,19px);--bar:linear-gradient(#fff4cd,#fff4cd);background:var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom,var(--bar) left top,var(--bar) right top,var(--bar) left bottom,var(--bar) right bottom;background-size:var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,var(--arm) 3px,3px var(--arm),3px var(--arm),3px var(--arm),3px var(--arm);background-repeat:no-repeat;filter:drop-shadow(1px 1px 0 #30463d)}
 .sea-zone:focus-visible{outline:none}
 .sea-zone:is(:hover,:focus-visible,:active)::before{opacity:1}
@@ -212,13 +216,17 @@ canvas.pixel-canvas {
 .sea-name{font-size:12px;font-weight:700;line-height:16px;white-space:nowrap;color:#344336}
 .sea-name small{display:block;font-size:.72em}.sea-zone[data-matched] .sea-name{background:#e7efa7;border-color:#456447;box-shadow:0 0 0 2px #70924f}.sea-zone[data-matched]::before{opacity:1}
 .atlas-notice:not(:empty){position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#2c4039;color:#fff1d8;border:1px solid #f5dba3;font-size:13px;white-space:nowrap;pointer-events:none}
-.atlas-log{margin-top:7px}.atlas-log h3{font-size:14px}.atlas-entries{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
-.atlas-entry{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 4px;border-top:1px solid #bcaf91;font-size:13px}.atlas-entry span{color:#5d6557}
-@media(max-width:650px){.atlas-entries{grid-template-columns:1fr;gap:0}.atlas-entry{padding:5px 2px}}
-@media (orientation:landscape) and (max-height:500px){
-  .gear-sheet.atlas-wide[open]{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:12px;align-items:start;width:min(96vw,calc((96svh - 64px)*1.5 + 180px))}
-  .atlas-wide header{grid-column:1/-1}
-  .atlas-log{margin:0}.atlas-entries{grid-template-columns:1fr;gap:0}.atlas-entry{padding:5px 2px}
+.atlas-log{grid-column:2;grid-row:2/4;margin:0;min-height:0;overflow:auto;padding-left:12px;border-left:1px dashed #bcaf91}
+.atlas-log h3{font-size:13px}
+.atlas-entries{display:grid;grid-template-columns:1fr;gap:0;margin-top:4px}
+.atlas-entry{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 2px;border-top:1px solid #bcaf91;font-size:12.5px;line-height:1.35}.atlas-entry span{color:#5d6557}
+@media(max-width:720px){
+  .gear-sheet.atlas-wide[open]{display:block;overflow:auto;width:96vw}
+  .atlas-search{display:block}
+  .atlas-search p{margin-top:4px}
+  .atlas-chart{width:auto}
+  .atlas-chart>img{width:100%;height:auto;max-height:none}
+  .atlas-log{grid-row:auto;margin-top:7px;padding-left:0;border-left:0;overflow:visible}
 }
 @media(max-width:520px){.bay-heading{top:9%}.bay-heading h1{max-width:16em}.kit-slot:first-child .kit-tip{left:0;transform:none;--tip-anchor:31px}.kit-slot:last-child .kit-tip{left:auto;right:0;transform:none;--tip-anchor:calc(100% - 31px)}}
 @media(max-height:510px){.sailing{width:125px;top:58%}.bay-heading{top:3%}.bay-kit{bottom:8px}.kit-button img{width:32px}}
@@ -239,15 +247,54 @@ canvas.pixel-canvas {
 .ports-page aside{position:absolute;top:12px;right:12px;bottom:12px;width:min(410px,94%);display:flex;flex-direction:column;overflow:hidden}
 .ports-page aside>div{padding:12px}.ports-page aside>div:nth-child(2){overflow:auto;flex:1}
 @media(max-aspect-ratio:1/1){.island-scene{background:linear-gradient(#80aed3 18%,#8ab5d6 48%,#5093aa 55%)}.ports-page aside{inset:auto 2% 0;width:96%;max-height:53%}.ports-page>header{font-size:13px}.port-target span{padding:1px 2px}}
-aside.shore-letter{position:absolute;z-index:20;inset:12px 12px auto auto;width:min(395px,94%);max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden;background:#faf4df}
+aside.shore-letter{position:absolute;z-index:20;inset:12px 12px auto auto;width:min(530px,52%);max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden;background:#faf4df}
 aside.shore-letter .letter-picture{position:relative;flex:none;height:clamp(82px,17vh,150px);padding:0;border-bottom:2px solid #b1ad8e;background-image:url("/静海群岛-384x192.png");background-size:245% auto;image-rendering:pixelated}
 .letter-close{position:absolute;right:8px;top:8px;width:32px;height:32px;background:#faf4df;color:#30453b;border:2px solid #455b48;font:22px/1 sans-serif;cursor:pointer}
 .letter-body{overflow:auto;min-height:0;padding:16px 20px 10px;color:#304339}
+.letter-body h2{font-size:1.25rem;font-weight:800;margin:0 36px 8px 0}
+.letter-body h2:not(:first-of-type){padding-top:10px;border-top:2px solid #b1ad8e}
+.letter-career{display:inline-block;font-size:.85rem;margin-left:.4em}
+.letter-view{padding-bottom:6px}
+.letter-view-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.letter-view-head h3{display:flex;align-items:center;gap:6px;margin:2px 0}
+.letter-view+.letter-view{border-top:1px solid #b1ad8e;padding-top:4px}
+.bms-islander{display:inline-block;width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:8px;image-rendering:pixelated}
+.bms-sample{font-size:14px;margin:0 0 12px}.bms-sample small{display:block;margin-top:4px}
+.bms-sample-bar{display:grid;grid-template-columns:24fr 6fr 3fr;height:12px;margin:5px 0;border:2px solid #455b48}
+.bms-sample-bar i:nth-child(1){background:#b8cf82}.bms-sample-bar i:nth-child(2){background:#e7a66e}.bms-sample-bar i:nth-child(3){background:#a6bfcb}
+.letter-view table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:1.55}
+.letter-view th,.letter-view td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid #c7bea2}
+.letter-view th:first-child{width:40%}
+.letter-view th+th,.letter-view td+td{border-left:1px solid #c7bea2}
 .letter-body p{font:16px/1.75 "Songti SC","STSong","SimSun",serif;margin:0 0 10px}
 .letter-body .letter-sign{text-align:right;color:#675d47;font-size:14px}
 .letter-body details{border-top:1px dashed #acac90;padding-top:10px;font-size:14px}.letter-body summary{cursor:pointer;font-weight:bold}.letter-body h3{margin:12px 0 4px;font-weight:bold}
 .shore-letter footer{padding:6px 20px 16px}.shore-letter footer .px-btn{width:100%}
-@media(max-width:650px){aside.shore-letter{inset:auto 2% 0;width:96%;max-height:64%}.shore-letter .letter-picture{max-height:85px}.letter-body{padding:10px 14px}}
+.shore-letter .letter-body{padding:10px 14px 4px}
+.shore-letter .letter-view-head h3{margin:0}
+.shore-letter .letter-body p{line-height:1.45;margin-bottom:5px}
+.shore-letter .letter-body h2{margin-bottom:3px}
+.shore-letter .letter-body h2:not(:first-of-type){padding-top:4px}
+.shore-letter .letter-view td,.shore-letter .letter-view th{padding:3px 6px}
+.shore-letter .letter-view th:first-child{width:33%}
+.shore-letter .bms-islander{width:32px;height:32px;margin:0 0 0 12px}
+.shore-head{display:inline-block;width:32px;height:27px;overflow:hidden;margin-left:12px}
+.shore-head img{display:block;width:auto;height:64px;max-width:none;margin:auto;image-rendering:pixelated}
+.islander-more{display:inline-flex;align-items:center;min-height:32px;letter-spacing:2px;font: bold 14px/1 sans-serif;text-decoration:none}
+.shore-letter .bms-sample{margin-bottom:5px}
+.bms-letter .letter-body h2:not(:first-of-type),.bms-letter .letter-view+.letter-view{border-top:0;padding-top:0}
+.bms-letter .letter-body h2:not(:first-of-type){margin-right:0}
+.bms-letter .letter-body h2:not(:first-of-type)::before,.bms-letter .letter-view+.letter-view::before{content:"";display:block;width:100%;aspect-ratio:24;background:url("/bms-rope-compass.svg") center/contain no-repeat}
+.bms-letter .letter-body{font-family:"Songti SC","STSong","SimSun",serif}
+.bms-letter .letter-body .bms-caption{font-size:14px;margin-bottom:2px}
+.bms-letter .letter-view td,.bms-letter .letter-view th{padding:2px 6px;line-height:1.35}
+.bms-letter .letter-view th:first-child{width:43%}
+.bms-letter .letter-view td+td,.bms-letter .letter-view th+th{border-left:1px solid #cfbea1}
+.bms-letter .bms-sample-bar{height:15px;border-radius:4px}
+.bms-letter .bms-sample-bar i:nth-child(1){background:#9fdfed}
+.bms-letter .bms-sample-bar i:nth-child(2){background:#f5c780}
+.bms-legend{display:flex;justify-content:space-between;gap:4px}
+@media(max-width:650px){aside.shore-letter{inset:auto 2% 0;width:96%;max-height:calc(100% - 10px)}.letter-body{padding:10px 14px}}
 .island-page { min-height:100dvh; color:#2f4236; background:#f7f4eb; padding-bottom:5rem; }
 .island-bar,.island-footer { position:sticky; top:0; z-index:20; background:#f7f4eb; border-bottom:3px solid #2f4236; }
 .island-footer { position:fixed; inset:auto 0 0; border:0; border-top:3px solid #2f4236; }

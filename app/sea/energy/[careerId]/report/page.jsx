@@ -17,5 +17,5 @@ export default async function EnergyReportPage({ params }) {
   const occ = newEnergyReports.find((report) => report.id === careerId);
   if (!occ) notFound();
 
-  return <Report sea={sea} occ={occ} returnHref="/" returnLabel="← 返回航海地图" />;
+  return <Report sea={sea} occ={occ} />;
 }

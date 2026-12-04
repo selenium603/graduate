@@ -39,16 +39,18 @@ function Atlas({ industries, sail }) {
 
   return (
     <>
-      <label className="block text-sm">
-        行业关键词
-        <input
-          className="w-full border-2 p-2 mt-1"
-          placeholder="例如：算法、芯片、康复"
-          value={query}
-          onChange={(event) => { setQuery(event.target.value); setNotice(""); }}
-        />
-      </label>
-      <MatchDescription query={query} matches={matches} />
+      <div className="atlas-search">
+        <label className="atlas-field">
+          行业关键词
+          <input
+            className="w-full border-2"
+            placeholder="例如：算法、芯片、康复"
+            value={query}
+            onChange={(event) => { setQuery(event.target.value); setNotice(""); }}
+          />
+        </label>
+        <MatchDescription query={query} matches={matches} />
+      </div>
       <div className="atlas-chart">
         <img src="/像素海域地图.webp" alt="职业群岛海图" />
         {industries.map((industry) => {
@@ -169,7 +171,7 @@ const scopeArt = {
 function Telescope({ industries, sail }) {
   const islands = openIndustries(industries).flatMap(sea => sea.careers.map(career => ({
     ...career, sea: sea.id, region: sea.name,
-    art: scopeArt[career.careerId]?.[0] ?? (sea.id === "semi" ? "半导体海域-晶石群岛.png" : "静海群岛-384x192.png"),
+    art: scopeArt[career.careerId]?.[0] ?? ({ semi: "semi-sea-500.png", energy: "energy-sea-500.png" }[sea.id] ?? "静海群岛-384x192.png"),
   })));
   const [position, setPosition] = useState(0);
   const [tick, setTick] = useState(0);

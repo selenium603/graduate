@@ -69,8 +69,11 @@ async function searchKnowledge(question, previousQuestion, caseSource, passages,
 }
 
 async function answerFromKnowledge(question, previousQuestion, npc, evidence, secret) {
-  const result = await zhihuRequest("/v1/chat/completions", {
-    model: "zhida-fast-1p5",
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  const payload = {
+    model: openRouterKey
+      ? process.env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4-flash"
+      : "zhida-fast-1p5",
     stream: false,
     messages: [
       {
@@ -87,7 +90,25 @@ async function answerFromKnowledge(question, previousQuestion, npc, evidence, se
         content: JSON.stringify({ author: npc.author, question, previousQuestion, evidence: evidence.map(({ text }) => text) }),
       },
     ],
-  }, secret);
+  };
+  let result;
+  if (openRouterKey) {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + openRouterKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error("OpenRouter API request failed");
+    result = await response.json();
+  } else {
+    result = await zhihuRequest("/v1/chat/completions", payload, secret);
+  }
   const content = result.choices?.[0]?.message?.content;
   if (typeof content !== "string") return null;
 

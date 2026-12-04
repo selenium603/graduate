@@ -1025,6 +1025,10 @@
   .wecom-msg.me { align-self: flex-end; align-items: flex-end; }
   .wecom-sender { font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-bottom: 3px; }
   .wecom-bubble {
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     background: var(--parchment);
     border: 2px solid var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
@@ -1394,11 +1398,19 @@
 <script>
   const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
   const careerConfig = careerIslandConfigs[careerParam];
+  const npcSpritePrefix = {
+    "pie": "gyzh",
+    "digital-ic": "icsj",
+    "ic-verify": "xpyz",
+    "bms-algorithm": "bms",
+    "battery-cell-process": "dxgy",
+    "power-electronics": "dzdl",
+  }[careerParam];
   const assets = careerConfig?.assets ?? {
-    ai_island: "/海上梦幻科技研究岛.png",
-    aisf1: "/aisf1.svg",
-    aisf2: "/aisf2.svg",
-    aisf3: "/aisf3.svg",
+    ai_island: npcSpritePrefix ? "/" + npcSpritePrefix + "-ai.png" : "/海上梦幻科技研究岛.png",
+    aisf1: "/" + (npcSpritePrefix || "aisf") + "1.svg",
+    aisf2: "/" + (npcSpritePrefix || "aisf") + "2.svg",
+    aisf3: "/" + (npcSpritePrefix || "aisf") + "3.svg",
   };
   function renderAssetHtml(key, name) { return `<img class="pixel-img" src="${assets[key]}" alt="${name}">`; }
   const island = careerConfig?.island ?? {
@@ -1521,7 +1533,7 @@
   // Positions are percentages of each 16:9 island painting, measured at the feet.
   const terrain = {
     ai: {
-      dock: [26, 79],
+      dock: npcSpritePrefix ? [73, 78] : [26, 79],
       lawn: [[36,56],[40,57],[44,60],[53,60],[60,55],[65,49],[70,50],[64,61],[58,69],[49,71],[36,72],[39,63]],
     },
     pm: {
@@ -1657,7 +1669,7 @@
         <button class="actor-node npc-node island-guide" aria-label="与岛上领路人交谈" onclick="meetGuide()">
           <span class="npc-bubble task-active">！</span>
           <span class="npc-sprite-wrap"><span class="ground-shadow"></span>
-            <span class="npc-sprite-inner"><img class="pixel-img" src="/${welcome[0]}" alt=""></span>
+            <span class="npc-sprite-inner"><img class="pixel-img" src="${npcSpritePrefix ? assets.aisf1 : "/" + welcome[0]}" alt=""></span>
           </span>
         </button>`;
       document.getElementById("bottom-progress").innerHTML = '<button class="px-btn primary" onclick="meetGuide()">与领路人交谈 →</button>';
@@ -1814,7 +1826,23 @@
     const box = document.createElement("div");
     box.className = "micro-theater";
 
-    if (type === "chip_lab") {
+    if (type === "evidence_pair") {
+      const heading = document.createElement("strong");
+      heading.textContent = "翻看两份记录，再决定下一步";
+      box.append(heading);
+      const opened = new Set();
+      config.items.forEach(item => {
+        const button = document.createElement("button");
+        button.className = "px-btn";
+        button.textContent = item.label;
+        button.onclick = () => {
+          button.textContent = item.label + "：" + item.text;
+          opened.add(item);
+          if (opened.size === config.items.length) unlockWecomChoices("记录齐了，你想先怎么做？");
+        };
+        box.append(button);
+      });
+    } else if (type === "chip_lab") {
       renderChipLab(box, config, unlockWecomChoices);
     } else if (type === "progress_run") {
       const cfg = config || {};
@@ -2156,7 +2184,7 @@ function removeWfBtn(btn) {
 
   function applyCareerDataOverride(data) {
     if (!data || !Array.isArray(data.npcs) || data.npcs.length === 0) return;
-    if (data.welcome && chipWelcome[careerParam]) {
+    if (data.welcome) {
       welcome[1] = data.welcome[0] + "：" + data.welcome[1];
       welcome[2] = "";
     }

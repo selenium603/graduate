@@ -1,0 +1,1547 @@
+{
+  "llm-algo": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2025958784535729622",
+      "points": [
+        {
+          "side": "看好",
+          "title": "最炙手可热",
+          "observation": "大模型算法工程师是目前市场上最受欢迎的角色之一，连接前沿技术和实际业务。",
+          "quote": "AI大模型算法工程师是目前市场上最炙手可热的角色之一。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/616733198/answer/1997309125890176690",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "内卷风险",
+          "observation": "如果选错方向，容易陷入内卷竞争，大模型岗位整体供过于求，泡沫可能破裂。",
+          "quote": "没选好容易掉进内卷……"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/652499873/answer/2003967608861528319",
+      "points": [
+        {
+          "side": "看好",
+          "title": "深水区机会",
+          "observation": "在模型深水区如多模态、推理优化等领域有发展机会。",
+          "quote": "可以往多模态、推理优化、模型压缩这些深水区走"
+        },
+        {
+          "side": "担忧",
+          "title": "纯调参危险",
+          "observation": "只做调参和微调的工作很快会被自动化工具取代。",
+          "quote": "纯调参和微调，很快就会被工具化"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2024593676790187205/answer/2074150637911139662",
+      "points": [
+        {
+          "side": "看好",
+          "title": "极度吃香",
+          "observation": "大模型算法工程师岗位非常受欢迎，供不应求，年薪百万常见。",
+          "quote": "大模型算法工程师：极度吃香"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2017237986337580959/answer/2037969992612827222",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资倒挂",
+          "observation": "大模型算法工程师薪资非常高，应届生就能拿到百万年薪，远超传统岗位。",
+          "quote": "京东：大模型算法岗，年薪80-120万，应届生直接给"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1982097173266069005",
+      "points": [
+        {
+          "side": "看好",
+          "title": "技术壁垒高",
+          "observation": "大模型算法工程师技术门槛高，职业生命周期长，是AI技术的顶层岗位。",
+          "quote": "技术壁垒高，职业生命周期长，处于AI大模型技术栈的顶层。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2053781078058473427",
+      "points": [
+        {
+          "side": "看好",
+          "title": "最吃香岗位",
+          "observation": "大模型算法工程师是2026年最吃香的岗位，薪资天花板高，人才紧缺。",
+          "quote": "核心优势：薪资天花板最高、全网人才紧缺"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/616733198/answer/2081753044136599825",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "需求收缩",
+          "observation": "底层模型研发岗位需求量急剧收缩，门槛高，已不是无脑招人阶段。",
+          "quote": "这些团队的需求量已经急剧收缩"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2002796158905492140",
+      "points": [
+        {
+          "side": "看好",
+          "title": "市场的香饽饽",
+          "observation": "大模型工程师在市场很受欢迎，薪资高，有政策红利。",
+          "quote": "大模型工程师已然成为市场上的“香饽饽”"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1984281507062366243",
+      "points": [
+        {
+          "side": "看好",
+          "title": "技术金字塔塔尖",
+          "observation": "大模型算法工程师是技术顶尖岗位，薪资高，需求大。",
+          "quote": "大模型算法工程师——技术金字塔的塔尖"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/491863946/answer/2098531508827043283",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "核心算法岗要求高",
+          "observation": "想做大模型算法核心岗位，需要深厚数学和机器学习基础，学历要求也高。",
+          "quote": "对数学、机器学习、深度学习基础要求较高，核心研究岗位要求硕士及以上的学历"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1982489442502595573",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI岗位跳槽涨薪快",
+          "observation": "在大模型领域经常跳槽可以快速涨薪，比如月薪从5万跳到7.5万或10万。",
+          "quote": "1年一跳涨50%（比如从月薪5万跳到7.5万），2年一跳涨100%（从5万跳到10万）"
+        },
+        {
+          "side": "担忧",
+          "title": "技术更新快易贬值",
+          "observation": "AI技术更新快，如果三年不学习新技术，很容易被新人超过。",
+          "quote": "3年不跳直接“贬值”——毕竟AI技术更新快，3年不接触新方向，很容易被新人超越"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2015065136751208287",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/652499873/answer/3500180665",
+      "points": [
+        {
+          "side": "看好",
+          "title": "落地能力强更吃香",
+          "observation": "有丰富的实战落地经验，比单纯追求理论创新更有竞争力。",
+          "quote": "算法工程师有足够丰富的项目经验、足够强的落地能力，比追求技术的极致和理论的创新更吃香"
+        },
+        {
+          "side": "担忧",
+          "title": "职责边界模糊压力大",
+          "observation": "团队内分工不清，算法工程师需要主动扛业务目标，否则容易混乱。",
+          "quote": "团队内部常常会出现职责划分不清晰的问题。作为算法工程师，你需要更主动地了解业务"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/632501400/answer/3593129737",
+      "points": [
+        {
+          "side": "看好",
+          "title": "算法工程师可转型多方向",
+          "observation": "算法工程师可以转型为产品经理、数据工程师等，职业路径多样。",
+          "quote": "对于算法工程师来说，转型为产品经理是一个可行的职业路径。"
+        },
+        {
+          "side": "担忧",
+          "title": "纯研究岗要求高且小众",
+          "observation": "继续做纯研究需要很深的数学和创新能力，不是人人都适合。",
+          "quote": "这需要算法工程师具备扎实的数学基础和创新能力"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1962836643829490650/answer/2017546543054479470",
+      "points": [
+        {
+          "side": "看好",
+          "title": "普惠岗位门槛低机会多",
+          "observation": "除了技术岗，还有伦理合规、培训师等相对好入门的岗位。",
+          "quote": "门槛适中，适合各类求职者入行，是大模型就业的“普惠型”赛道。"
+        },
+        {
+          "side": "担忧",
+          "title": "技术攻坚岗位学历要求高",
+          "observation": "顶尖算法工程师起薪虽高，但通常要求985名校背景。",
+          "quote": "校招阶段，985高校计算机专业毕业生进入头部企业做大模型算法工程师"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2003964278504437460",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI应用架构师前景好",
+          "observation": "把大模型落地到具体行业的人才，比纯训练模型的人更有价值。",
+          "quote": "最值钱的不是模型训练能力，而是AI应用架构能力——如何把大模型落地到医疗、教育、金融这些具体场景。"
+        },
+        {
+          "side": "担忧",
+          "title": "纯调参将被工具替代",
+          "observation": "只会调参数和微调模型的工作，很快就会被自动化工具取代。",
+          "quote": "纯调参和微调，很快就会被工具化"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2035640046611583600",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2056411797943477515",
+      "points": [
+        {
+          "side": "看好",
+          "title": "推理优化人才稀缺",
+          "observation": "大模型推理优化方向人才严重不足，但大厂非常需要。",
+          "quote": "大厂极度需要、人才供给却严重不足"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2004154297672291555",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1992966709003428435",
+      "points": [
+        {
+          "side": "看好",
+          "title": "复合型人才需求旺盛",
+          "observation": "市场急需既懂技术又懂业务的人，因为AI产品要精准匹配用户需求才能赚钱。",
+          "quote": "市场对「技术+业务」复合型人才的需求日益扩大"
+        },
+        {
+          "side": "担忧",
+          "title": "应用层岗位门槛有争议",
+          "observation": "文章强调应用层更重要，但同时暗示基础算法岗仍在头部占据核心地位。",
+          "quote": "基础研究和模型优化类岗位在头部企业和研究机构中依然占据核心地位"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1991086488411193673",
+      "points": [
+        {
+          "side": "看好",
+          "title": "相关技能需求暴涨",
+          "observation": "明确要求Pytorch经验的岗位数量过去两年增长了300%以上。",
+          "quote": "过去两年中，明确要求“PyTorch经验”的职位数量增长了300%以上"
+        },
+        {
+          "side": "担忧",
+          "title": "工具只是入门，不代表高薪",
+          "observation": "文章中宣称Pytorch是“元能力”，但这只是基础工具，不能直接保证就业。",
+          "quote": "掌握PyTorch不仅是为了接触最内圈的核心，更是获得了理解整个生态演进的“元能力”"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1986184559906293371",
+      "points": [
+        {
+          "side": "看好",
+          "title": "预训练工程师岗位高端",
+          "observation": "负责底层架构设计，处于技术顶端。",
+          "quote": "这个岗位可以说是直接封神的存在"
+        },
+        {
+          "side": "担忧",
+          "title": "数据工程师容易被替代",
+          "observation": "岗位新手友好但容易做重复性体力劳动，缺乏核心经验。",
+          "quote": "要避免埋头做重复性的体力活，一定要多思考数据质量对模型效果的影响机制，否则很容易被替代"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2019775254491317764",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资天花板极高",
+          "observation": "大模型岗位薪资远超传统互联网，如北邮毕业生入职能达到年薪228万。",
+          "quote": "总年包直接拉满228万"
+        },
+        {
+          "side": "担忧",
+          "title": "高薪仅为个例",
+          "observation": "评论区里的羡慕情绪和‘选对赛道’的感叹，暗示了这些高薪岗位竞争激烈。",
+          "quote": "评论区里，网友们的羡慕都要溢出屏幕"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/15608452195/answer/2009700909702223410",
+      "points": [
+        {
+          "side": "看好",
+          "title": "组合稀缺性价值高",
+          "observation": "同时具备两种能力的人很少，在就业市场上竞争力极强。",
+          "quote": "两种能力的组合往往能产生远超单项之和的价值"
+        },
+        {
+          "side": "担忧",
+          "title": "跨方向挑战大",
+          "observation": "如果原本背景跟AI关系不大，两年内要变得有竞争力很难。",
+          "quote": "如果你本科啥都没做过或者做的方向跟AI关系不大——那说实话，两年时间要做到有竞争力，挑战不小"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1988281790620775351",
+      "points": [
+        {
+          "side": "看好",
+          "title": "国家政策强力推动",
+          "observation": "国家计划投入2000亿元建设算力枢纽，推动大模型在各行业普及。",
+          "quote": "国家计划投入2000亿元建设全国性算力枢纽"
+        },
+        {
+          "side": "担忧",
+          "title": "政策效果存疑",
+          "observation": "文章提到政策目标是抽象的‘像水、电、煤一样的基础资源’，没有落地细节。",
+          "quote": "变成像水、电、煤一样的基础资源"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1911122831581905816/answer/2049196065065285273",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "竞争极其激烈",
+          "observation": "计算机方向分数线极高，转CS的人极多，只有顶尖者才能享受红利。",
+          "quote": "计算机这个方向现在的竞争已经非常激烈了"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/353534822/answer/2042207164551488620",
+      "points": [
+        {
+          "side": "看好",
+          "title": "顶尖算法岗高薪高压",
+          "observation": "头部大模型团队的核心岗位仍然高薪、高门槛、高压力，收入和成长不错。",
+          "quote": "顶尖大模型团队、头部厂的核心训练团队、推理优化团队、搜索推荐广告核心算法团队，仍然是高薪、高门槛、高压力"
+        },
+        {
+          "side": "担忧",
+          "title": "普通算法岗难获认可",
+          "observation": "很多算法工作技术上有价值，但业务方不认可，难以体现在收入或转化率上。",
+          "quote": "技术上有价值，但不一定能在业务上被承认"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1997350854727061951",
+      "points": [
+        {
+          "side": "看好",
+          "title": "应届生起薪极高",
+          "observation": "大模型算法工程师应届生月薪可达5.2万元。",
+          "quote": "应届生起薪就能达到月薪5.2万"
+        },
+        {
+          "side": "担忧",
+          "title": "学历影响仍明显",
+          "observation": "硕士学历薪资比本科高25%-30%，顶尖院校博士才有百万年薪，普通人门槛高。",
+          "quote": "硕士薪资比本科高25%-30%，顶尖院校博士的百万年薪确实是头部水平"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2052076001568601761",
+      "points": [
+        {
+          "side": "看好",
+          "title": "转型大模型有优势",
+          "observation": "传统算法工程师转型大模型有数学和工程基础优势。",
+          "quote": "有扎实的数学和模型基础，理解 Transformer、注意力机制、损失函数这些不太费力"
+        },
+        {
+          "side": "担忧",
+          "title": "思维转变挑战大",
+          "observation": "传统算法注重精确控制，而大模型依赖黑箱和提示工程，需要重新适应。",
+          "quote": "需要主动克服的地方"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2017237986337580959/answer/2104914783250207097",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "门槛极高",
+          "observation": "大模型算法岗需要训练、微调、评测和论文，门槛很高，很难转入。",
+          "quote": "算法岗现在更看训练、微调、评测和论文一类的东西，门槛在那儿摆着。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/12463719600/answer/102904210713",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2060733414949629997",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资极高",
+          "observation": "大模型算法专家年薪可达100-200万元，薪资非常高，可以跨越阶层。",
+          "quote": "大模型算法专家的年薪可达100-200万元"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1984672183017051597",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/15101287939/answer/2042568118061593904",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "算法路被封死",
+          "observation": "大模型预训练是巨头游戏，普通微调经验在工业界没有技术壁垒，面试过不了底层问题，算法这条路已经被堵死。",
+          "quote": "算法这条路从源头上就已经给你堵死了。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2105952943287674004",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2017237986337580959/answer/2111158281406243267",
+      "points": [
+        {
+          "side": "看好",
+          "title": "值得转入",
+          "observation": "AI行业工资高、岗位多、行情长期持续，直接结论是值得转行进入。",
+          "quote": "结论：值得转。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1976892160902201932",
+      "points": [
+        {
+          "side": "看好",
+          "title": "基座研发薪资高",
+          "observation": "基座开发的应届生薪酬没有低于100万的，建议有能力一定要去做基座研发。",
+          "quote": "现在基座开发的应届生，薪酬没有低于100万的，如果有，那就是你要少了。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2013266828097504841",
+      "points": [
+        {
+          "side": "看好",
+          "title": "选择大于努力",
+          "observation": "有人认为选择大于努力，大模型算法岗是风口岗位，薪资像印钞机。",
+          "quote": "这就是选择大于努力。风口上的岗位，就是印钞机。"
+        },
+        {
+          "side": "担忧",
+          "title": "热度不持久",
+          "observation": "有人担心大模型热度不持续，现在挤进去将来可能成为第一批被优化的人。",
+          "quote": "这钱赚不长久。大模型热度能持续几年？现在挤破头进去，将来未必不是第一批被优化的人。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/713300770",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2106703605042505293",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "岗位稀少门槛高",
+          "observation": "大模型算法工程师的岗位数量很少，通常一家公司只有几十个位置，本科应届生很难进入，跨专业更难。",
+          "quote": "岗位本身不多，一家公司几十个坑。本科应届想挤进去概率很低，跨行更低。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2058199264136844277",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "底层研发竞争激烈",
+          "observation": "作者认为普通人应该避免卷入模型训练和底层算法研发，因为门槛高、竞争大、岗位少。",
+          "quote": "门槛高、竞争大、岗位少"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2017545291327361665",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1919724735966738057",
+      "points": [
+        {
+          "side": "看好",
+          "title": "学历门槛低",
+          "observation": "作者声称大模型工程师的最低学历门槛只需要本科，降低了入行要求。",
+          "quote": "实际上，大模型开发的最低学历门槛仅为本科。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2111045653182922946",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103537769687663637",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2027320349071614063",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2026284844074681990",
+      "points": [
+        {
+          "side": "看好",
+          "title": "供不应求薪资高",
+          "observation": "大模型算法工程师岗位需求大，供不应求，薪资很高。",
+          "quote": "供不应求"
+        },
+        {
+          "side": "担忧",
+          "title": "门槛极高",
+          "observation": "这个岗位的门槛非常高，需要顶会论文和扎实经验。",
+          "quote": "门槛极高"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/692150220",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2037545133273560467",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "门槛高岗位少",
+          "observation": "大模型算法工程师被视为金字塔尖的研发岗，门槛高到离谱，岗位数量不多，非常卷。",
+          "quote": "门槛高到离谱，岗位数量也不多，真挺卷的"
+        }
+      ]
+    }
+  ],
+  "ai-product-manager": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2106800301063906305",
+      "points": [
+        {
+          "side": "看好",
+          "title": "产业扩张增加岗位",
+          "observation": "人工智能产业规模变大，AI产品经理的岗位数量也在增加，这是一个非技术岗的好机会。",
+          "quote": "规模上行意味着岗位总量增加，产品岗是其中少见的非研发岗。"
+        },
+        {
+          "side": "担忧",
+          "title": "门槛提高需项目经验",
+          "observation": "进入这个岗位的要求变高了，以前知道概念就行，现在必须要有完整的项目经验。",
+          "quote": "门槛在抬升。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2104515197725680956",
+      "points": [
+        {
+          "side": "看好",
+          "title": "招聘量大增，岗位紧缺",
+          "observation": "数据显示AI产品经理的招聘数量增长非常快，是AI领域里增长最快的非技术岗位，缺口很大，薪资也高。",
+          "quote": "AI 产品经理岗位招聘量同比激增 178%，是 AI 产业链里增长最快的非技术岗"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1898017023356790051",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/1898769036818485657/answer/2109708699069576228",
+      "points": [
+        {
+          "side": "看好",
+          "title": "最火方向人才缺口大",
+          "observation": "AI现在是最热门的方向，人才缺口很大，国家政策也支持，前景不错。",
+          "quote": "前景：ai是最火的方向，人才缺口很大。"
+        },
+        {
+          "side": "担忧",
+          "title": "参考资料少没有成熟方法",
+          "observation": "AI刚兴起，网上可以参考的资料不多，也没有一套成熟的学习方法，增加了学习难度。",
+          "quote": "风险：网上可参考的资料还不是很多，因为ai是这几年才兴起的。没有一套成熟的方法论。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2085293584379658318",
+      "points": [
+        {
+          "side": "看好",
+          "title": "非技术背景入行窗口期",
+          "observation": "现在是非技术背景转入AI产品经理的好时机，因为行业新，大家都还没经验，所以不用担心。",
+          "quote": "这个行业是个新兴行业，没经验的人多的是，所以如果你是非技术出身，也完全不用担心。"
+        },
+        {
+          "side": "担忧",
+          "title": "入门门槛比传统岗位高",
+          "observation": "AI产品经理的入门门槛比传统产品经理更高，需要真正做过AI项目并理解技术边界，导致很多人面试失败。",
+          "quote": "岗位的门槛比传统互联网还要高"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2068292627699707938",
+      "points": [
+        {
+          "side": "看好",
+          "title": "运营背景有机会",
+          "observation": "在AI产品经理中，有一种类型特别适合有运营背景的人，运营经验可以迁移过去。",
+          "quote": "这是我最想进的一类，也是我认为运营背景最有机会的一类。"
+        },
+        {
+          "side": "担忧",
+          "title": "工具型竞争激烈",
+          "observation": "有一些AI产品经理工作类型入门容易，所以很多人竞争，容易替代。",
+          "quote": "上手快，但也最卷——门槛低，替代品就多。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2072701464586276935/answer/2082932544106918959",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2067556742800602505",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/639102570/answer/3832698696",
+      "points": [
+        {
+          "side": "看好",
+          "title": "前景广阔人还不多",
+          "observation": "AI产品经理的前景很好，薪资高，而且目前做这个的人还不多，是个抢先进入的好机会。",
+          "quote": "前景广阔，薪资待遇嘎嘎高的，关键现在AI产品经理不多，先下手为强。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1981386767094551956",
+      "points": [
+        {
+          "side": "看好",
+          "title": "发展前景整体乐观",
+          "observation": "AI产品经理的整个前景被认为是好的，市场需求强，薪资高，职业路径多样。",
+          "quote": "AI产品经理的发展前景整体较为乐观"
+        },
+        {
+          "side": "担忧",
+          "title": "岗位竞争加剧",
+          "observation": "随着热度升高，想要进入这个领域的人越来越多，竞争会变得更激烈。",
+          "quote": "岗位竞争加剧"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/4838232497/answer/2037879839802266813",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/644182560/answer/3586107788",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1941906262817204125",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2075974310447900380",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2099515616206108158",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/4838232497/answer/2053431322530539296",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "薪资分化严重，并非人人高薪",
+          "observation": "AI产品经理的薪资不是统一的，高薪只属于少数资深复合型人才，普通岗位薪资可能很低。",
+          "quote": "这根本不是一个工资水平，而是一条从几千块到百万级的带子"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2495153959/answer/26274823409",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2030297079185155023",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/644182560/answer/2104515570876035466",
+      "points": [
+        {
+          "side": "看好",
+          "title": "产品经理转型成功率很高",
+          "observation": "有数据估算产品经理转型AI产品经理的成功率高达80%到85%，主要是补齐技术短板。",
+          "quote": "产品经理｜成功率 80%–85%，周期 6–12 个月"
+        },
+        {
+          "side": "担忧",
+          "title": "UI设计师转型难度最大",
+          "observation": "不同岗位转型时，UI设计师成功率最低，因为技术和商业思维两头都缺。",
+          "quote": "UI 设计师两头都缺，排在最后"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/583247105/answer/3613226100",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/583247105/answer/3625069771",
+      "points": [
+        {
+          "side": "看好",
+          "title": "供不应求，机会多",
+          "observation": "超过九成企业缺AI人才，AI产品经理需求量位居前五，市场缺口大。",
+          "quote": "高达91.3%的受访企业面临AI人才缺乏的问题"
+        },
+        {
+          "side": "看好",
+          "title": "薪资待遇优厚",
+          "observation": "AI产品经理平均月薪达到2.5万元，收入可观。",
+          "quote": "AI产品经理平均月薪为25K"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/644182560/answer/1960293399488890302",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "不缺画原型的，缺懂AI落地的",
+          "observation": "行业不缺基础产品经理，缺少能真正用AI解决问题的复合型人才。",
+          "quote": "这行不缺“画原型”的，缺的是懂AI、能落地、解决真问题的人"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2035386174823514267",
+      "points": [
+        {
+          "side": "看好",
+          "title": "岗位多人才少，供需比低",
+          "observation": "AI岗位人才供不应求，尤其是复合型产品经理，5个岗位抢1个人。",
+          "quote": "AI大模型产品经理的复合型人才供需比更是达到1:5.3，平均5个岗位抢1个合格人才"
+        },
+        {
+          "side": "看好",
+          "title": "入门门槛降低",
+          "observation": "企业更看重需求分析和落地能力，不要求精通算法，前台后台人员都能快速适应。",
+          "quote": "企业对AI大模型产品经理的需求，已从“纯技术型”转向“实用型”，不再要求精通算法，更看重需求分析、产品落地能力"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/4838232497/answer/2056133322565276637",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资优厚且就业机会多",
+          "observation": "作者本人从机械转行拿到月薪3万元的offer，面试成功率很高。",
+          "quote": "我一共面了7家AI公司，最后过了5家，拿到了30k的offer"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1906767442941838086",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/1982047395069055386/answer/1989786500200691630",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "低层次功能设计可能被替代",
+          "observation": "AI能生成优质需求文档，只画原型的传统产品经理面临被取代的风险。",
+          "quote": "只专注于功能设计的产品经理可能会发现，ChatGPT已经能够生成相当不错的需求文档"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/5756645995/answer/1951948623370778288",
+      "points": [
+        {
+          "side": "看好",
+          "title": "市场需求大、薪资起点高",
+          "observation": "AI产品经理薪资水平高且需求旺盛，即使不懂技术也有机会入行应用型岗位。",
+          "quote": "懂技术也可以入行高薪的AI产品经理岗。当下市面在招的90%的AI产品经理岗位，基本是AI应用型产品经理，薪资30-80W"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/313671385/answer/2044915385728767740",
+      "points": [
+        {
+          "side": "看好",
+          "title": "行业新、入行门槛相对低",
+          "observation": "AI大模型领域很新，没有传统熟手，零基础也有机会通过实践项目入行。",
+          "quote": "在AI大模型这个领域，一切都太新了，传统行业根本没有所谓的熟手"
+        },
+        {
+          "side": "看好",
+          "title": "薪资高且岗位需求暴增",
+          "observation": "AI产品经理平均月薪近5万元，岗位量增幅高达369%，在裁员潮中逆势增长。",
+          "quote": "各大厂对AI产品经理的需求却在飙升，脉脉的年度人才报告直接显示AI产品经理的岗位量增幅高达369%"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2075616092668387328",
+      "points": [
+        {
+          "side": "看好",
+          "title": "需求旺盛、薪资中位数高",
+          "observation": "2026年上半年AI产品经理职位数同比增长87.7%，薪资中位数为35k。",
+          "quote": "2026年上半年AI产品经理职位数同比增长87.7%"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2097725609275401097/answer/2097966413944246293",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "传声筒式产品经理将被淘汰",
+          "observation": "只做需求收集和文档整理、不加入独立判断的产品经理价值会降低。",
+          "quote": "传声筒的价值建立在信息差上，模型把信息差抹平了，传声筒就剩一个壳"
+        },
+        {
+          "side": "看好",
+          "title": "判断力成为核心稀缺价值",
+          "observation": "AI工具越强，决策方向的风险越大，具备判断力的产品经理反而更稀缺。",
+          "quote": "当生成变得便宜，稀缺的东西就换了位置"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1896541175730644831/answer/1908875724313585223",
+      "points": [
+        {
+          "side": "看好",
+          "title": "话语权驱动高价值",
+          "observation": "AI产品经理靠技术认知获得话语权，稀缺性带来高回报。",
+          "quote": "AI产品经理这个工种，很多时候不是靠“岗位”赋权的，是靠你对技术的认知带来的“话语权”。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2087963930505077004",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资高且不卡专业",
+          "observation": "AI产品经理是薪资最高的非技术岗之一，专业背景不限。",
+          "quote": "这行算是「非技术岗」里薪资最高的那一波了。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2067560396639277103",
+      "points": [
+        {
+          "side": "看好",
+          "title": "二本应届生的最佳赛道",
+          "observation": "AI产品经理门槛不高，对新手友好，是普通本科生的机会。",
+          "quote": "AI产品经理这个方向，恰恰是普通本科生最容易切入的赛道。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2111829875497759545",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/5756645995/answer/1960256399612305578",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2098909822448157514",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/313671385/answer/2054462971561120655",
+      "points": [
+        {
+          "side": "看好",
+          "title": "身价最贵时机",
+          "observation": "现在是AI产品经理价值最高的时期，容易拿到高薪。",
+          "quote": "有，而且现在是你身价最贵的时候。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2070458086863663821",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2017237986337580959/answer/2039335424146002907",
+      "points": [
+        {
+          "side": "看好",
+          "title": "巨大人才缺口",
+          "observation": "岗位需求大但合格候选人少，机会极多。",
+          "quote": "AI产品经理岗位缺口47万，供需比1:10。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2017237986337580959/answer/2020140474913042600",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "需避免盲目跟风",
+          "observation": "转行前要明确自身条件，否则容易浪费时间。",
+          "quote": "普通人可以转，但别盲目跟风！"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103540659667866596",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2023445540180902347/answer/2088387338728743890",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI产品经理创造巨大商业价值",
+          "observation": "公司需要AI产品经理解决模型怎么用、怎么产生收益，岗位需求旺盛。",
+          "quote": "AI产品经理带来了大量岗位"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093103614382362873",
+      "points": [
+        {
+          "side": "看好",
+          "title": "数据科学专业背景是加分项",
+          "observation": "字节跳动等公司明确把数据科学列为优先专业，简历容易通过。",
+          "quote": "字节跳动TikTok Shop AI产品经理岗位明确将数据科学列为优先专业"
+        },
+        {
+          "side": "担忧",
+          "title": "缺乏实习和项目导致面试难通过",
+          "observation": "面试官会追问实习细节和模型选型逻辑，没有相关经历很难撑住。",
+          "quote": "没有相关实习或项目，面试很难撑住"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2106290703181665291/answer/2106520023812657254",
+      "points": [
+        {
+          "side": "看好",
+          "title": "应届生可从应用型AI产品经理切入",
+          "observation": "应用产品经理容易通过个人项目证明能力，是应届生的优先选择。",
+          "quote": "我更建议优先选择 AI 应用产品经理"
+        },
+        {
+          "side": "担忧",
+          "title": "招聘方难以判断应届生的产品能力",
+          "observation": "会用AI工具和能设计真正有价值的AI产品是两回事，面试难以证明。",
+          "quote": "招聘方很难判断你到底能不能做产品"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/630037236/answer/2102745156885783560",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/277593101/answer/1962205897439818294",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资远超传统岗位",
+          "observation": "AI产品经理平均月薪30k-60k，应用型岗位占九成以上，普通人切入机会多。",
+          "quote": "AI产品经理的平均月薪在30k-60k之间"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2041301953943179692",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/33166381455",
+      "points": [
+        {
+          "side": "看好",
+          "title": "人才缺口大，需求增长快",
+          "observation": "麦肯锡报告显示到2030年AI产品经理缺口约40万，大厂都在招。",
+          "quote": "据麦肯锡报告，中国AI人才缺口到2030年预计达400万，其中AI产品经理缺口占比约10%"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2096527127365662154",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/667140794/answer/2038817478638318887",
+      "points": []
+    }
+  ],
+  "fullstack": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2036244454261121687",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "UI设计岗裁员严重",
+          "observation": "公司裁掉30%的UI设计师，大厂纯UX岗位消失，AI冲击下岗位减少。",
+          "quote": "上个月，我们公司UI设计岗裁了30%"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2108597116524290468",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI无法取代设计师判断",
+          "observation": "AI能生成漂亮界面但无法理解业务和用户，设计师在关键决策上不可替代。",
+          "quote": "AI不是替代设计师，责任仍要落在人身上"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/660358180/answer/2055389686345029088",
+      "points": [
+        {
+          "side": "看好",
+          "title": "UI设计师岗位仍在",
+          "observation": "企业级项目需要设计师维护体系，AI无法取代。",
+          "quote": "UI设计师这个岗位还在"
+        },
+        {
+          "side": "担忧",
+          "title": "停滞者将被淘汰",
+          "observation": "如果设计师不进步，只做执行，容易受AI冲击。",
+          "quote": "停滞不前的设计师，正在被淘汰"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2049261948085314747",
+      "points": [
+        {
+          "side": "看好",
+          "title": "UI设计背景有价值",
+          "observation": "UI设计师转Product Builder后付费转化率更高，说明审美有价值。",
+          "quote": "其它条件都一样的情况下，别的不敢说，但你做出来的产品，几乎一定会比别人做的同样的产品的付费转化率要高出一些。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2073742976984035923/answer/2081684950382819124",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI替代设计师为时尚早",
+          "observation": "AI无法替代设计师对业务和用户的判断。",
+          "quote": "真正难被替代的，是前面的判断和后面的取舍。"
+        },
+        {
+          "side": "担忧",
+          "title": "执行型工作可替代性高",
+          "observation": "只做执行不做思考的设计师容易被AI取代。",
+          "quote": "如果长期只做执行和出图，工作的可替代性会越来越高"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/706657207",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "纯视觉工作易被AI替代",
+          "observation": "纯视觉的UI工作容易被AI替代，成为裁员重点。",
+          "quote": "纯视觉的工作比较容易被AI替代"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/591523325/answer/2996322117",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI不会使UI设计师失业",
+          "observation": "虽然AI有帮助，但完全替代设计师为时尚早，人类创造力不可替代。",
+          "quote": "要完全替代UI设计师并让他们失业还为时尚早"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/299958056/answer/35940429717",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "不建议入行UI设计",
+          "observation": "作者认为UI设计前景不好，不建议入行除非成为大神。",
+          "quote": "我不建议入行UI，除非你确信自己将成为大神。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1991821216873476901",
+      "points": [
+        {
+          "side": "看好",
+          "title": "有价值设计师不会取代",
+          "observation": "真正有创意和价值的设计师薪资提升，不会被AI取代。",
+          "quote": "真正有价值的设计师，永远不会被AI取代"
+        },
+        {
+          "side": "担忧",
+          "title": "固守传统者会被淘汰",
+          "observation": "不主动进化的设计师会被行业淘汰。",
+          "quote": "有的因固守传统技能被行业淘汰"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1989651202552653086/answer/1994379603758846042",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "设计师职业正在消亡",
+          "observation": "设计从职业退化技能，岗位压缩外包，人人可用AI设计。",
+          "quote": "设计师这个词，正在迅速从职业中消亡。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2081683367163073662",
+      "points": [
+        {
+          "side": "看好",
+          "title": "判断能力更珍贵",
+          "observation": "AI会让设计师更专注于需要判断和把控的工作，这部分更有价值。",
+          "quote": "真正需要产品理解、设计判断和细节把控的部分，反而会变得更重要。"
+        },
+        {
+          "side": "担忧",
+          "title": "简单执行工作被替代",
+          "observation": "AI会接管规则明确的重复工作，只做执行的设计师可替代性高。",
+          "quote": "如果长期只做执行和出图，工作的可替代性会越来越高。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2000705010896507109/answer/2028051501080158746",
+      "points": [
+        {
+          "side": "看好",
+          "title": "独特品味不可替代",
+          "observation": "有优秀品味和想象力的设计仍然最赚钱，AI很难替代。",
+          "quote": "设计领域最赚钱的一直都不是这些谁都能做的东西，而是那些有优秀的品味，超绝想象力的，流畅的用户体验的，更高效的设计。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2091957070912304665",
+      "points": [
+        {
+          "side": "看好",
+          "title": "重复劳动减少",
+          "observation": "AI可以处理大量重复的设计劳动，让设计师更轻松。",
+          "quote": "大量重复劳动，可能不用自己做了。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1953423794376012504",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/498922352/answer/2055391000571404337",
+      "points": [
+        {
+          "side": "看好",
+          "title": "结合AI的设计师更吃香",
+          "observation": "能结合AI输出、组件库和产品目的的设计师会越来越受欢迎。",
+          "quote": "能同时把AI输出、组件库和产品目的串起来的人，才会越来越顺手。"
+        },
+        {
+          "side": "担忧",
+          "title": "执行型设计师被淘汰",
+          "observation": "只会画执行稿的设计师将面临很大的就业风险。",
+          "quote": "只会画执行稿的设计师会很难受。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2042566506173789698",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/498922352/answer/2226806610",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/1945796937170256546/answer/2102358025998750444",
+      "points": [
+        {
+          "side": "看好",
+          "title": "高端岗位需求爆发",
+          "observation": "能够驾驭AI的高端创意技术人才需求增长，如AI交互架构师。",
+          "quote": "能够从全局上驾驭AI、创造核心价值的高端岗位（如AI交互架构师、3D可视化专家）需求呈现爆发式增长。"
+        },
+        {
+          "side": "担忧",
+          "title": "初级岗位消失",
+          "observation": "初级和中间地带的UI岗位正在消失，只留下顶尖人才。",
+          "quote": "初级和中间地带消失，留下的是顶尖的创意技术人才。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/2020824911464133713/answer/2031638001034458750",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2020824911464133713/answer/2045495203398509244",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/4064959833/answer/89915354738",
+      "points": [
+        {
+          "side": "看好",
+          "title": "铁饭碗高薪",
+          "observation": "AI交互设计师需求大、薪资高，且竞争相对较小",
+          "quote": "学交互设计+AI=未来10年铁饭碗"
+        },
+        {
+          "side": "担忧",
+          "title": "纯UI竞争激烈",
+          "observation": "传统纯UI设计岗位竞争激烈，每个岗位有100份简历争夺",
+          "quote": "纯UI岗100份简历抢1个岗位"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1945796937170256546/answer/1946188302131659537",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AI推动设计师进化",
+          "observation": "AI不会取代设计师，而是让设计师专注于更高价值的工作",
+          "quote": "AI把我从繁琐的执行中解放出来了。这不是好事吗"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2007506591889503008",
+      "points": [
+        {
+          "side": "看好",
+          "title": "人机交互设计师前景好",
+          "observation": "人机交互设计师是未来有前景的职业，需求预计大幅增长",
+          "quote": "人机交互设计师都是未来有前景的不错选择"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/1975887524552528512/answer/1976327729344431930",
+      "points": [
+        {
+          "side": "看好",
+          "title": "设计师不可替代",
+          "observation": "AI无法替代设计师在用户体验和系统思维中的能力",
+          "quote": "而这些正好是 AI 劣势中的劣势、也是设计师不可替代的能力所在"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2042296873101382070",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "门槛提高竞争加剧",
+          "observation": "AI时代UI设计门槛越来越高，甲方要求更苛刻",
+          "quote": "因此这个方向的门槛也在跟着水涨船高，甲方越来越挑"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2027701343138117206",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/1945796937170256546/answer/2022058842230368036",
+      "points": [
+        {
+          "side": "看好",
+          "title": "机遇远大于挑战",
+          "observation": "AI工具普及对交互设计师机遇远大于挑战，能提升效率和拓展空间",
+          "quote": "AI工具普及对交互设计师而言，机遇远大于挑战。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2104536696557658356",
+      "points": [
+        {
+          "side": "看好",
+          "title": "新就业窗口打开",
+          "observation": "AI工具降低了入行门槛，为新人创造了机会",
+          "quote": "为学历背景普通、零基础想要入行创意行业的求职者打开新的就业窗口"
+        },
+        {
+          "side": "担忧",
+          "title": "单纯AI出图被边缘化",
+          "observation": "只会简单使用AI出图的人员面临被边缘化的风险",
+          "quote": "只会套用模板、仅会简单 AI 出图的人员，则面临被边缘化风险"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/658215394/answer/2048806705786630667",
+      "points": [
+        {
+          "side": "看好",
+          "title": "复合型人才紧缺",
+          "observation": "能解决实际问题的AI+设计复合型人才非常紧缺，特定方向抢手",
+          "quote": "AIGC 流程设计师（最紧缺）：懂设计，懂业务，能把复杂的设计任务拆解成 AI 能执行的步骤"
+        },
+        {
+          "side": "担忧",
+          "title": "简单AI出图无出路",
+          "observation": "只会用Midjourney生成图片的人已经找不到好工作",
+          "quote": "只会用 Midjourney 生成图片的人，已经找不到好工作了。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2000217247331927220",
+      "points": [
+        {
+          "side": "看好",
+          "title": "薪资优厚路径清晰",
+          "observation": "AIGC设计专家薪资极高，职业发展路径明确",
+          "quote": "上海某知名互联网公司为AIGC设计专家岗位提供了45 - 70k·16薪的优厚薪资"
+        },
+        {
+          "side": "担忧",
+          "title": "单纯AI操作员难满足需求",
+          "observation": "单纯会使用AI工具的'操作员'已难以满足岗位需求",
+          "quote": "单纯会使用AI工具的“操作员”已难以满足岗位需求"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/658215394/answer/2002509604408538968",
+      "points": [
+        {
+          "side": "看好",
+          "title": "AIGC催生新角色，机会窗口大",
+          "observation": "企业急需既懂传统设计又会AI的复合人才，在二三线城市需求大但供给不足。",
+          "quote": "企业需要“既懂传统设计又懂AI应用”的复合人才，市场却供给不足。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2109701533625475345",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2069033333317711758",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2004972643959449553",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1999446398341517554",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2047733239888998640",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2098465158435705891/answer/2108615171187000676",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "初级UI岗位受AI挤压，不宜仅靠画界面",
+          "observation": "公司不再为基础图片或界面单独留岗，只会画界面的UI设计师空间变小。",
+          "quote": "一些公司确实不再为设计一些基础的图片或者界面单独留一个岗位。"
+        }
+      ]
+    },
+    {
+      "url": "https://www.zhihu.com/question/309380454/answer/2017982866710111003",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "纯UI设计师易被淘汰，价值在于业务理解",
+          "observation": "只会视觉美化、不懂业务的纯UI设计岗位正在批量被淘汰。",
+          "quote": "最先被干死、甚至已经在批量淘汰的，就是只会做视觉美化、不懂业务、不懂用户、不懂产品逻辑的纯UI设计师"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2063710078708998762",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2062544014830723421",
+      "points": [
+        {
+          "side": "看好",
+          "title": "Agentic UX和GenUI带来设计变革",
+          "observation": "设计师的职责从设计用户操作转向设计智能体行为逻辑。",
+          "quote": "从UX到AX（Agentic Experience）的转变，可能是自命令行到图形界面以来，界面设计领域最重大的一次变革。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2031519617127011103",
+      "points": [
+        {
+          "side": "看好",
+          "title": "UX晋升决策层",
+          "observation": "设计师能参与更重要的决策，未来发展更好。",
+          "quote": "这对学设计的同学绝对是一件好事。"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2015838000752373898",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/2003884935073797208/answer/2004134469850907443",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "执行岗需求下降",
+          "observation": "基础设计工作会被AI取代，岗位减少。",
+          "quote": "基础 UI / 渲染 / 报告等执行岗需求再降 40%+"
+        },
+        {
+          "side": "看好",
+          "title": "高级岗薪资上涨",
+          "observation": "高级设计师能自己定义问题，工资会涨很多。",
+          "quote": "“定义问题 + 把控体验 + 商业对齐” 的岗位薪资涨 50%+"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2104506419730965841",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2107407778373427273",
+      "points": []
+    },
+    {
+      "url": "https://www.zhihu.com/question/661278159/answer/2108613797015573254",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2100978578053666793",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2068356661773866848",
+      "points": []
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2020912604428673034",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "传统设计路窄",
+          "observation": "传统设计工作辛苦、收入低、容易被淘汰。",
+          "quote": "路越走越窄"
+        },
+        {
+          "side": "看好",
+          "title": "AIGC新岗位多",
+          "observation": "会AI的设计师工作机会多，能赚更多钱。",
+          "quote": "岗位多、工资高"
+        }
+      ]
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2108115337807914090",
+      "points": [
+        {
+          "side": "担忧",
+          "title": "招聘门槛提高",
+          "observation": "公司要求越来越高，入门后也要不断学新技能。",
+          "quote": "现在公司招人，偏好经验垂直、入职就能出结果的人"
+        }
+      ]
+    }
+  ]
+}
