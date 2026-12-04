@@ -1,0 +1,27 @@
+{
+  "careerId": "ic-verify",
+  "careerName": "芯片验证工程师",
+  "sources": [
+    {
+      "title": "Reid：IC 验证校招面试记录",
+      "url": "https://www.zhihu.com/en/answer/1684506176",
+      "type": "求职者面试回忆",
+      "summary": "题目涉及请求后十个周期内响应的断言、只收到 31 位的 32 位传输，以及如何判断验证完成。"
+    }
+  ],
+  "adaptationNote": "以下为原创游戏情境。人物对白与示例数据不能归为知乎作者原话或真实生产案例。ragKnowledge.cite 请保留对应来源链接。",
+  "scenarios": [
+    {
+      "slotIdx": 0,
+      "task": "把请求所在拍记为第 0 拍，明确第 1 至第 10 拍均允许响应。"
+    },
+    {
+      "slotIdx": 1,
+      "task": "对比两条波形，选出第 11 拍才响应的超时记录。"
+    },
+    {
+      "slotIdx": 2,
+      "task": "从测试卡选出只送 31 位的残缺数据，检查接收端是否误报完整。"
+    }
+  ]
+}

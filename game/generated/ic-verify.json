@@ -1,0 +1,252 @@
+{
+  "careerId": "ic-verify",
+  "careerName": "芯片验证工程师",
+  "telescopeWhispers": [
+    "第 0 拍发请求，第 1 到第 10 拍收到回应都算准时。",
+    "单独发请求时第 8 拍就回了，连续发两次，第二次却等了 11 拍。",
+    "刚才查的是回得快不快。假如它回得很快，东西却少了呢？"
+  ],
+  "npcs": [
+    {
+      "id": "ic-verify-morning",
+      "slotIdx": 0,
+      "name": "小禾",
+      "bio": "时序验证工程师 · 专注断言",
+      "badge": "来试试",
+      "animPreset": "desk_typing",
+      "ambientChatter": [
+        "第 0 拍发请求，第 1 到第 10 拍收到回应都算准时。"
+      ],
+      "flipCard": {
+        "complaint": "写断言就像走钢丝，多一拍少一拍都不行。",
+        "glimmer": "成功用一条断言捕获了所有违规传输，省了三天调试时间。"
+      },
+      "workTheater": {
+        "group": "最后一拍也算准时",
+        "messages": [
+          {
+            "sender": "设计同事",
+            "text": "第 0 拍发请求，第 1 到第 10 拍收到回应都算准时。"
+          },
+          {
+            "sender": "小禾",
+            "text": "台架只够先跑一组，你最想看哪两拍？"
+          }
+        ],
+        "miniGameType": "chip_lab",
+        "miniGameConfig": {
+          "activity": "deadline",
+          "prompt": "在时间线上拖动响应标记。第 10 拍仍显示“准时”，再往右一格才显示“超时”。"
+        },
+        "choices": [
+          {
+            "label": "先测第 10 和第 11 拍。",
+            "reply": "先测第 10 和第 11 拍。",
+            "reaction": {
+              "sender": "同事",
+              "text": "这两条只差一拍，最容易看出截止位置有没有写偏。"
+            }
+          },
+          {
+            "label": "先测第 1 和第 10 拍。",
+            "reply": "先测第 1 和第 10 拍。",
+            "reaction": {
+              "sender": "同事",
+              "text": "这能确认允许范围的两头都没被误拦。我接着补超时样例。"
+            }
+          }
+        ],
+        "truth": "有限的测试时间里，每组样例都回答一个不同的问题。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "断言",
+            "响应周期"
+          ],
+          "answer": "在IC验证中，断言用于检查信号时序，如请求后十个周期内必须响应。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "32位传输",
+            "31位",
+            "位宽错误"
+          ],
+          "answer": "验证中需要检查只收到31位的32位传输是否被接收端错误地视为完整传输。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "验证完成",
+            "判断标准"
+          ],
+          "answer": "判断验证完成需要满足：所有断言通过、功能覆盖率达到目标、无已知未修复的bug等。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        }
+      ]
+    },
+    {
+      "id": "ic-verify-mid",
+      "slotIdx": 1,
+      "name": "搭档",
+      "bio": "验证工程师 · 波形分析专家",
+      "badge": "一起查",
+      "animPreset": "focus_inspect",
+      "ambientChatter": [
+        "单独发请求时第 8 拍就回了，连续发两次，第二次却等了 11 拍。"
+      ],
+      "flipCard": {
+        "complaint": "看波形看到眼睛花，超时和正常有时差一两个周期。",
+        "glimmer": "从一堆波形中揪出了那个隐藏的时序违规。"
+      },
+      "workTheater": {
+        "group": "同样晚一拍，为什么昨天没发现？",
+        "messages": [
+          {
+            "sender": "小禾",
+            "text": "单独发请求时第 8 拍就回了，连续发两次，第二次却等了 11 拍。"
+          },
+          {
+            "sender": "搭档",
+            "text": "给我一份我能照着重跑的记录。"
+          }
+        ],
+        "miniGameType": "chip_lab",
+        "miniGameConfig": {
+          "activity": "align",
+          "prompt": "把两条记录各自的“发出”标记对齐，再量到“回应”的距离。即使两条记录开始时间不同，也能看出第二条越线一拍。"
+        },
+        "choices": [
+          {
+            "label": "导出最短回放，从连续两次请求开始。",
+            "reply": "导出最短回放，从连续两次请求开始。",
+            "reaction": {
+              "sender": "搭档",
+              "text": "够短，我现在就能重跑。要是没碰上，再向你要前面的记录。"
+            }
+          },
+          {
+            "label": "保留故障前后整段，给第二次请求加书签。",
+            "reply": "保留故障前后整段，给第二次请求加书签。",
+            "reaction": {
+              "sender": "搭档",
+              "text": "前面发生过什么也在。文件长一点，好在有书签。"
+            }
+          }
+        ],
+        "truth": "对齐请求时刻，才能比较真正的等待时间。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "断言",
+            "响应周期"
+          ],
+          "answer": "在IC验证中，断言用于检查信号时序，如请求后十个周期内必须响应。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "32位传输",
+            "31位",
+            "位宽错误"
+          ],
+          "answer": "验证中需要检查只收到31位的32位传输是否被接收端错误地视为完整传输。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "验证完成",
+            "判断标准"
+          ],
+          "answer": "判断验证完成需要满足：所有断言通过、功能覆盖率达到目标、无已知未修复的bug等。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        }
+      ]
+    },
+    {
+      "id": "ic-verify-night",
+      "slotIdx": 2,
+      "name": "设计同事",
+      "bio": "验证工程师 · 数据完整性专家",
+      "badge": "交接啦",
+      "animPreset": "pace_think",
+      "ambientChatter": [
+        "刚才查的是回得快不快。假如它回得很快，东西却少了呢？"
+      ],
+      "flipCard": {
+        "complaint": "位宽错误是最难查的，因为有时硬件会自作聪明。",
+        "glimmer": "发现了一个只传31位的bug，避免了芯片量产后的严重故障。"
+      },
+      "workTheater": {
+        "group": "少一格，也亮了“收齐”",
+        "messages": [
+          {
+            "sender": "搭档",
+            "text": "刚才查的是回得快不快。假如它回得很快，东西却少了呢？"
+          },
+          {
+            "sender": "小禾",
+            "text": "这条数据带有32格，先送完整的一条试试。"
+          }
+        ],
+        "miniGameType": "chip_lab",
+        "miniGameConfig": {
+          "activity": "packet",
+          "prompt": "先送完整的一条，再抽走最后一格重发。两次都亮了“收齐”，第二次的灯暴露了另一个问题。"
+        },
+        "choices": [
+          {
+            "label": "把 31 格和 32 格的回放并排交给设计同事。",
+            "reply": "把 31 格和 32 格的回放并排交给设计同事。",
+            "reaction": {
+              "sender": "同事",
+              "text": "我先查为什么这两种输入走到了同一个结果。"
+            }
+          },
+          {
+            "label": "再试一次只送 30 格，把三条结果一起交过去。",
+            "reply": "再试一次只送 30 格，把三条结果一起交过去。",
+            "reaction": {
+              "sender": "同事",
+              "text": "多花一次测试，能帮我缩小范围。把实际亮灯结果记下来。"
+            }
+          }
+        ],
+        "truth": "回应准时和数据收齐需要分别检查。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "断言",
+            "响应周期"
+          ],
+          "answer": "在IC验证中，断言用于检查信号时序，如请求后十个周期内必须响应。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "32位传输",
+            "31位",
+            "位宽错误"
+          ],
+          "answer": "验证中需要检查只收到31位的32位传输是否被接收端错误地视为完整传输。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        },
+        {
+          "keys": [
+            "验证完成",
+            "判断标准"
+          ],
+          "answer": "判断验证完成需要满足：所有断言通过、功能覆盖率达到目标、无已知未修复的bug等。",
+          "cite": "https://www.zhihu.com/en/answer/1684506176"
+        }
+      ]
+    }
+  ],
+  "welcome": [
+    "小禾",
+    "今天你来试新芯片。把它弄出一次错就很厉害，能让同事照着再错一次更厉害。"
+  ]
+}

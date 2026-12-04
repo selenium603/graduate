@@ -19,14 +19,16 @@ if (!occId || !corpusPath) {
   process.exit(1);
 }
 
-const apiKey = process.env.OPENAI_API_KEY;
+const useOpenRouter = process.argv.includes("--openrouter");
+const keyName = useOpenRouter ? "OPENROUTER_API_KEY" : "OPENAI_API_KEY";
+const apiKey = process.env[keyName]?.trim();
 if (!apiKey) {
-  console.error("缺少环境变量 OPENAI_API_KEY");
+  console.error(`缺少环境变量 ${keyName}`);
   process.exit(1);
 }
 
-const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+const baseUrl = useOpenRouter ? "https://openrouter.ai/api/v1" : (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+const model = useOpenRouter ? "deepseek/deepseek-v4-flash" : process.env.OPENAI_MODEL || "gpt-4o-mini";
 
 const SYSTEM_PROMPT = `你是一个职业探索游戏关卡策划。请根据给定的知乎原始语料 JSON，生成标准职业岛关卡 JSON。
 严格输出合法 JSON 对象，字段结构如下：

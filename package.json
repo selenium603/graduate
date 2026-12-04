@@ -2,6 +2,7 @@
   "name": "zhihai-voyage",
   "private": true,
   "scripts": {
+    "generate:chips": "node --env-file=.env.openrouter.local scripts/generate-career.mjs digital-ic corpus/digital-ic.json --openrouter && node --env-file=.env.openrouter.local scripts/generate-career.mjs ic-verify corpus/ic-verify.json --openrouter && node --env-file=.env.openrouter.local scripts/generate-career.mjs pie corpus/pie.json --openrouter",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start --hostname 0.0.0.0"

@@ -1390,6 +1390,7 @@
   <div class="toast" id="toast"></div>
 
 <script src="/career-island-config.js"></script>
+<script src="/chip-island-lab.js"></script>
 <script>
   const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
   const careerConfig = careerIslandConfigs[careerParam];
@@ -1486,11 +1487,17 @@
     { key: "night",   icon: "🌙", time: "21:00 夜晚", weather: "星夜 · 海风轻拂" }
   ];
   document.title = island.name + " · 知海航图";
-  const progressKey = (careerConfig ? island.id : "llm") + "-island-workday-v1";
+  const progressKey = (careerConfig?.island.id ?? (careerParam === "llm-algo" ? "llm" : careerParam)) +
+    (["digital-ic", "ic-verify", "pie"].includes(careerParam) ? "-island-workday-v2" : "-island-workday-v1");
   let savedCount = 0;
   try { savedCount = Number(localStorage.getItem(progressKey)); } catch {}
   const completedSlots = new Set([0, 1, 2].filter(i => i < savedCount));
-  const welcome = {
+  const chipWelcome = {
+    "digital-ic": ["aisf1.svg", "欢迎上岛！数字 IC 设计工程师把产品需求变成电路规则，再用仿真检查它们。", "今天我们一起设计一个按钮计数器，看看长按和再按一次有什么区别。"],
+    "ic-verify": ["aisf1.svg", "欢迎上岛！验证工程师要想办法找出芯片设计遗漏的情况。", "今天来检查响应有没有超时，再试一笔少了一位的数据。"],
+    pie: ["aisf1.svg", "欢迎上岛！工艺整合工程师跟踪整批晶圆，发现异常就协调相关工序一起排查。", "今天我们看膜厚趋势、找工序同事核查，再向客户更新进展。"],
+  };
+  const welcome = chipWelcome[careerParam] ?? {
     ai: ["ai_algorithm_engineer.svg", "看山，欢迎上岛！我们做大模型算法，要挑训练数据、调模型，再用评测弄清它什么时候会答错。", "今天你可以跟同事过一天：上午处理模型编造的答案，中午看显存，傍晚一起做发布前的检查。"],
     pm: ["pm.svg", "看山，欢迎上岛！做产品经理，每天都要弄清用户卡在哪儿，再和设计、研发商量先解决哪件事。", "今天你来试试：早会上排需求，中午动手精简页面，傍晚决定这个版本能不能上线。"],
     creative: ["shej2.svg", "看山，欢迎来工作室！我们做创意体验设计，要把想法变成看得懂、用得顺手的界面，再根据反馈一点点打磨。", "来跟大家过一天吧：上午选强调色，中午调清楚像素边缘，傍晚一起看看客户的反馈该怎么改。"],
@@ -1653,7 +1660,7 @@
             <span class="npc-sprite-inner"><img class="pixel-img" src="/${welcome[0]}" alt=""></span>
           </span>
         </button>`;
-      document.getElementById("bottom-progress").textContent = "点击「！」，和领路人打个招呼";
+      document.getElementById("bottom-progress").innerHTML = '<button class="px-btn primary" onclick="meetGuide()">与领路人交谈 →</button>';
       return;
     }
 
@@ -1693,7 +1700,7 @@
       <span class="shift-track" aria-label="已完成 ${doneSet.size} 个时段">${["上午","中午","傍晚"].map((label, i) => `<span class="${i < unlockedIdx ? "done" : i === unlockedIdx ? "current" : ""}">${i < unlockedIdx ? "✓ " : ""}${label}</span>`).join("")}</span>
       ${doneSet.size >= 3
         ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击左下角归航灯笼准备离岛</button>`
-        : `<span style="color:var(--ink-soft);">找${cfg.npcs[unlockedIdx].name}谈谈</span>`
+        : `<button class="px-btn primary" onclick="handleNpcClick(island.npcs[${unlockedIdx}].id)">找${cfg.npcs[unlockedIdx].name}谈谈 →</button>`
       }
     `;
 
@@ -1807,7 +1814,9 @@
     const box = document.createElement("div");
     box.className = "micro-theater";
 
-    if (type === "progress_run") {
+    if (type === "chip_lab") {
+      renderChipLab(box, config, unlockWecomChoices);
+    } else if (type === "progress_run") {
       const cfg = config || {};
       box.innerHTML = `
         <strong>🧪 动手微剧场 · ${cfg.prompt || "运行任务脚本排查问题"}</strong>
@@ -2147,7 +2156,14 @@ function removeWfBtn(btn) {
 
   function applyCareerDataOverride(data) {
     if (!data || !Array.isArray(data.npcs) || data.npcs.length === 0) return;
-    if (data.careerName) island.name = data.careerName;
+    if (data.welcome && chipWelcome[careerParam]) {
+      welcome[1] = data.welcome[0] + "：" + data.welcome[1];
+      welcome[2] = "";
+    }
+    if (data.careerName) {
+      island.name = data.careerName;
+      document.title = island.name + " · 知海航图";
+    }
     if (Array.isArray(data.telescopeWhispers)) island.telescopeWhispers = data.telescopeWhispers;
     island.npcs = island.npcs.map((baseNpc, idx) => {
       const inc = data.npcs.find(n => n.slotIdx === baseNpc.slotIdx) || data.npcs[idx];
