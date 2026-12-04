@@ -132,7 +132,7 @@ export default function Report({ sea, occ, close, returnHref = "/sea/" + sea.id,
           </section>
           <section className="report-curriculum" aria-labelledby="career-sketch">
             <h2 id="career-sketch">职业速写</h2>
-            <p>{occ.shortIntro}</p>
+            <p>{r.sketchIntro ?? occ.shortIntro}</p>
             <div className="sketch-grid">
               {occ.quests.map((quest) => <SketchCard key={quest.period} quest={quest} />)}
             </div>
