@@ -7,21 +7,22 @@ import { courseDescriptions, foundationCourses, specialtyCourses } from "./repor
 
 function SketchCard({ quest }) {
   const [flipped, setFlipped] = useState(false);
+  const { period = quest.period, scene, practice, source = quest.source } = quest.sketch;
   return (
     <div className="min-w-0">
       <div className="sketch-card perspective-1000">
         <div className={"flip-inner grid h-full" + (flipped ? " is-flipped" : "")}>
           <button type="button" onClick={() => setFlipped(true)} inert={flipped} className="flip-face island-face text-left [grid-area:1/1]">
-            <strong>{quest.period}</strong><span>{quest.sketch.scene}</span>
+            <strong>{period}</strong><span>{scene}</span>
             <small>查看从业者做法 ↻</small>
           </button>
           <div className="relative flip-face island-face island-back [grid-area:1/1] [transform:rotateY(180deg)]" inert={!flipped}>
-            <strong>{quest.period} · 从业者做法</strong><span>{quest.sketch.practice}</span>
-            {quest.source && <div className="mt-auto">
-              <a className="relative z-10" href={quest.source.url} target="_blank" rel="noopener noreferrer" title={quest.source.title}>阅读知乎原文 ↗</a>
-              <small className="block mt-2">{quest.source.author} · {quest.source.date}</small>
+            <strong>{period} · 从业者做法</strong><span>{practice}</span>
+            {source && <div className="mt-auto">
+              <a className="relative z-10" href={source.url} target="_blank" rel="noopener noreferrer" title={source.title}>阅读知乎原文 ↗</a>
+              <small className="block mt-2">{source.author} · {source.date}</small>
             </div>}
-            <button type="button" className={"text-left text-xs after:absolute after:inset-0" + (quest.source ? "" : " mt-auto")} onClick={() => setFlipped(false)}>返回工作情境 ↻</button>
+            <button type="button" className={"text-left text-xs after:absolute after:inset-0" + (source ? "" : " mt-auto")} onClick={() => setFlipped(false)}>返回工作情境 ↻</button>
           </div>
         </div>
       </div>
