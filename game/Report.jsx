@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
 import { Dialog, EvidenceLinks } from "./shared";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
@@ -20,7 +21,7 @@ function SketchCard({ quest }) {
             <strong>{period} · 从业者做法</strong><span>{practice}</span>
             {source && <div className="mt-auto">
               <a className="relative z-10" href={source.url} target="_blank" rel="noopener noreferrer" title={source.title}>阅读知乎原文 ↗</a>
-              <small className="block mt-2">{source.author} · {source.date}</small>
+              <small className="block mt-2">{[source.author, source.date].filter(Boolean).join(" · ")}</small>
             </div>}
             <button type="button" className={"text-left text-xs after:absolute after:inset-0" + (source ? "" : " mt-auto")} onClick={() => setFlipped(false)}>返回工作情境 ↻</button>
           </div>
@@ -30,7 +31,8 @@ function SketchCard({ quest }) {
   );
 }
 
-export default function Report({ sea, occ, close }) {
+export default function Report({ sea, occ, close, returnHref = "/sea/" + sea.id, returnLabel = "← 返回海域继续探索" }) {
+  const router = useRouter();
   const { checks, setChecks, quests } = useVoyage();
   const [copied, setCopied] = useState(""),
     [manual, setManual] = useState("");
@@ -69,7 +71,7 @@ export default function Report({ sea, occ, close }) {
     }
   }
   return (
-    <Dialog title="一页纸探索报告" close={close} className="island-report">
+    <Dialog title="一页纸探索报告" close={close ?? (() => router.push(returnHref))} className="island-report">
       <article className="overflow-hidden">
         <header className="report-cover">
           <h1>{occ.name}</h1>
@@ -218,8 +220,8 @@ export default function Report({ sea, occ, close }) {
             <p>{r.wish}</p>
           </section>
           <footer className="flex justify-between flex-wrap gap-2">
-            <Link className="px-btn" href={"/sea/" + sea.id}>
-              ← 返回海域继续探索
+            <Link className="px-btn" href={returnHref}>
+              {returnLabel}
             </Link>
             <button className="px-btn px-btn-brass" onClick={copy}>
               📋 保存 / 复制报告摘要
