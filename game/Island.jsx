@@ -257,7 +257,7 @@ function Threshold({ occ, sea, close, finish }) {
 
 const empty = [];
 export default function Island({ sea, occ, initialReport = false }) {
-  if (sea.id === "cs" && ["llm-algo", "ai-app", "fullstack"].includes(occ.id)) {
+  if (sea.id === "cs" && ["llm-algo", "ai-product-manager", "ai-infra"].includes(occ.id)) {
     return <CareerIsland sea={sea} occ={occ} initialReport={initialReport} />;
   }
   return <ClassicIsland sea={sea} occ={occ} initialReport={initialReport} />;

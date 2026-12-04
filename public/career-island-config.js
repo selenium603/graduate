@@ -1,5 +1,5 @@
 const careerIslandConfigs = {
-"ai-app": {assets: {"pm_island": "/像素艺术产品经理办公岛屿.png", "chanp1": "/chanp1.svg", "chanp2": "/chanp2.svg", "chanp3": "/chanp3.svg"}, island: {
+"ai-product-manager": {assets: {"pm_island": "/像素艺术产品经理办公岛屿.png", "chanp1": "/chanp1.svg", "chanp2": "/chanp2.svg", "chanp3": "/chanp3.svg"}, island: {
       id: "pm",
       name: "AI产品经理工程师岛",
       assetKey: "pm_island",
@@ -68,7 +68,7 @@ const careerIslandConfigs = {
         }
       ]
   }},
-"fullstack": {assets: {"creative_island": "/像素艺术海岛创意工作室.png", "shej1": "/shej1.svg", "shej2": "/shej2.svg", "shej3": "/shej3.svg"}, island: {
+"ai-infra": {assets: {"creative_island": "/像素艺术海岛创意工作室.png", "shej1": "/shej1.svg", "shej2": "/shej2.svg", "shej3": "/shej3.svg"}, island: {
       id: "creative",
       name: "AI创意体验设计师岛",
       assetKey: "creative_island",

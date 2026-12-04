@@ -53,7 +53,7 @@ const careerGroups = [
         occupations: [
           llmCareer,
           {
-            id: 'ai-app',
+            id: 'ai-product-manager',
             funTitle: '产品策划',
             name: 'AI 产品经理',
             islandPos: { x: 0.24, y: 0.44 },
@@ -191,7 +191,7 @@ const careerGroups = [
             }
           },
           {
-            id: 'fullstack',
+            id: 'ai-infra',
             funTitle: '算力与运行系统',
             name: 'AI 基础设施工程师（AI Infra）',
             islandPos: { x: 0.76, y: 0.36 },
