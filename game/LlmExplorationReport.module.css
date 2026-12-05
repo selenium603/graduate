@@ -363,3 +363,62 @@
   .center,.leftRail,.rightRail { grid-area: auto; }
   .panel,.shell :global(.wall-card) { scroll-margin-top: 72px; }
 }
+
+/* Match the warm voyage chrome while leaving report art and layout intact. */
+.page {
+  --panel-border: var(--ui-edge);
+  --cover-ink: var(--ui-edge);
+  --accent-gold: #c28b41;
+  color: var(--ui-ink);
+  background: linear-gradient(165deg, #d2e8e9, #edf1e7 600px, #f7efdf);
+}
+.bar {
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  border: 0;
+  border-bottom: 1px solid var(--ui-edge);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 12px #21475030;
+}
+.brand span { color: #9d5d21; }
+.barPath { color: var(--ui-muted); }
+.hero, .panel, .center > .panel, .shell :global(.wall-card) {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 5px 14px #63513d1a;
+}
+.hero .heroCopy { background: var(--ui-panel); }
+.heroArt { border-color: var(--ui-edge); }
+.heroArt figcaption { background: #4c3729eb; border-radius: 999px; }
+.jump a, .majors button {
+  background: var(--ui-paper);
+  border: 1px solid var(--ui-edge);
+  border-radius: 999px;
+  box-shadow: var(--ui-button-shadow);
+  color: var(--ui-ink);
+}
+.jump a:hover, .majors button[aria-pressed=true] { background: #ffe0a0; }
+.sketch, .route, .courseGrid > div, .stamps li, .details {
+  background: var(--ui-soft);
+  border-color: var(--ui-rule);
+  border-radius: 13px;
+}
+.sketch summary:hover, .sketch[open] summary, .route summary:hover, .route[open] summary { background: #f3e3c6; }
+.sketch summary > i { background: #f6dfb1; border-color: var(--ui-edge); border-radius: 50%; }
+.profile div, .sketch > .expanded { border-color: var(--ui-edge); }
+.actionSheet { background: var(--ui-soft); }
+.wishMark { color: #c89b5c; }
+.reportDock .reportButton {
+  color: #372411;
+  background: linear-gradient(140deg, #ffdb88, var(--ui-amber));
+  border-color: #d59d46;
+  border-radius: 999px;
+  box-shadow: var(--ui-button-shadow), 0 4px 11px #60431d30;
+}
+.reportDock .reportButton:hover:not(:disabled) { background: #ffd27b; }
+.page :is(a,button,input,summary):focus-visible { outline-color: var(--ui-ring); }
+
+.hero .heroCopy { color: var(--ui-ink); }
+.heroCopy::after { border-radius: 14px; border-color: var(--ui-rule); }
+.jump { background: var(--ui-soft); border-color: var(--ui-rule); border-radius: 16px; box-shadow: none; }

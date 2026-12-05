@@ -19,3 +19,7 @@
   #letters .letter-wall {max-width:330px;margin-inline:auto}}
 @media (prefers-reduced-motion:reduce){
   #letters *,#letters *::before,#letters *::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+#letters.wall-card { border-color: var(--ui-edge); border-radius: var(--ui-radius); }
+#letters .letter-reading { border-color: var(--ui-edge); border-radius: 15px; }
+#letters #reportLetterToast { border-color: var(--ui-edge); border-radius: 12px; }

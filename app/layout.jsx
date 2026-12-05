@@ -11,7 +11,7 @@ const openCareerIds = openSeas.flatMap(sea => sea.careers.filter(career => caree
 export default function Layout({ children }) {
   return (
     <html lang="zh-CN">
-      <head><link rel="stylesheet" href="/dialog-frames/frames.css" /></head>
+      <head><link rel="stylesheet" href="/dialog-frames/frames.css" /><link rel="stylesheet" href="/voyage-theme.css" /></head>
       <body>
         <VoyageProvider openSeaIds={openSeaIds} openCareerIds={openCareerIds}>{children}</VoyageProvider>
       </body>
