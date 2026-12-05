@@ -49,11 +49,11 @@ const details = {
   ],
 };
 const abilities = [
-  { title: "用户洞察与需求取舍", weight: 95, description: "让用户演示原来的做法，记录哪一步最费时间或最容易错，判断先解决哪个问题。" },
-  { title: "评测设计与验收", weight: 92, description: "把常见问题、资料缺失和高风险情形放进测试，提前约定什么算答对、何时必须人工复核。" },
-  { title: "产品流程与原型", weight: 90, description: "画出用户从提问到完成任务的流程，用小原型试出哪里要展示依据、哪里该让用户接手。" },
-  { title: "数据分析与迭代", weight: 87, description: "按问题类型拆开看成功率，挑出典型错例，并用原来的题验证改动前后有没有差别。" },
-  { title: "跨团队协作与交付", weight: 85, description: "和研发、设计及业务一起确认功能边界、验收标准和上线后谁负责处理异常。" },
+  { title: "用户洞察与需求取舍", stars: 5, description: "让用户演示原来的做法，记录哪一步最费时间或最容易错，判断先解决哪个问题。" },
+  { title: "评测设计与验收", stars: 5, description: "把常见问题、资料缺失和高风险情形放进测试，提前约定什么算答对、何时必须人工复核。" },
+  { title: "产品流程与原型", stars: 4.5, description: "画出用户从提问到完成任务的流程，用小原型试出哪里要展示依据、哪里该让用户接手。" },
+  { title: "上线数据分析与迭代", stars: 4.5, description: "上线后按问题类型跟踪使用率、任务完成率和人工接手情况，找出最影响使用的问题，再验证改动有没有效果。" },
+  { title: "跨团队协作与交付", stars: 4, description: "和研发、设计及业务一起确认功能边界、验收标准和上线后谁负责处理异常。" },
 ];
 
 export default function AiProductManagerReport({ sea, occ }) {

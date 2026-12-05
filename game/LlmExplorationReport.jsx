@@ -5,6 +5,7 @@ import Link from "next/link";
 import { bestWorkdayProgressKey, getBestWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 import styles from "./LlmExplorationReport.module.css";
+import { useReportSummary } from "./report-summary";
 import LlmReportPostcard from "./LlmReportPostcard";
 import "./LlmExplorationLetters.css";
 
@@ -40,7 +41,7 @@ const islandLetters = [
 ];
 
 
-function LetterWall({ notes, saved, onSave, onRemove }) {
+function LetterWall({ notes, saved, onSave, onRemove, allowPageWish }) {
   const [view, setView] = useState(null);
   const [notice, setNotice] = useState(false);
   const focusTarget = useRef(null);
@@ -91,7 +92,7 @@ function LetterWall({ notes, saved, onSave, onRemove }) {
               </div>
               {letter ? <>
                 <button type="button" className="letter-message" id="letterMessage" aria-label="读完了，返回便签墙" onClick={close}>{letter.text}</button>
-                <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏 · 设为寄语" : "收藏这句话 · 设为寄语"}</button>
+                <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏" : "收藏这句话"}{allowPageWish && " · 设为寄语"}</button>
                 <small className="back-note">再次点击纸面，返回便签墙</small>
               </> : saved.map(id => {
                 const item = notes.find(candidate => candidate.id === id);
@@ -109,8 +110,19 @@ function LetterWall({ notes, saved, onSave, onRemove }) {
         </div>
       </div>
       <p className="hint wall-caption">拆开一张小纸条，收藏此刻的共鸣。</p>
-      <div role="status" id="reportLetterToast" className={notice ? "show" : undefined}>{notice ? "已收藏，寄语已更新" : ""}</div>
+      <div role="status" id="reportLetterToast" className={notice ? "show" : undefined}>{notice && (allowPageWish ? "已收藏，寄语已更新" : "已收藏")}</div>
     </section>
+  );
+}
+
+function AbilityStars({ stars }) {
+  return (
+    <span className={styles.abilityStars} role="img" aria-label={"岗位重要度 " + stars + " 星，满分 5 星"}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <span key={index} aria-hidden="true" className={styles.abilityStar}
+          style={{ "--star-fill": Math.min(1, Math.max(0, stars - index)) * 100 + "%" }}>☆</span>
+      ))}
+    </span>
   );
 }
 
@@ -121,22 +133,29 @@ const llmDetails = {
   artAlt: "大模型算法工程师在海边研究站对比两组评测结果",
   islandLabel: "01 / AI WATERS",
   dutiesHint: "从训练和评测到后训练与部署，看看这个岗位实际要做哪些事。",
-  abilityBasis: "依据公开岗位说明，将训练原理、工程实现和评测排在前面，数据与推理则按通用算法岗位赋分。专项岗位侧重点可能不同。",
+  abilityBasis: "依据公开岗位说明，将训练原理、工程实现和评测排在前面，数据与推理则按通用算法岗位的重要程度评定星级。专项岗位侧重点可能不同。",
   notes: islandLetters,
 };
 
-export default function LlmExplorationReport({ sea, occ, details = llmDetails, actionProgress }) {
+export default function LlmExplorationReport({ sea, occ, details = llmDetails, actionProgress, preserveExistingContent = false }) {
   const report = occ.report;
   const { notes, postcardDesign } = details;
   const base = details.foundation ?? foundationCourses[sea.id] ?? [];
-  const journey = "/sea/" + sea.id + "/" + occ.id;
+  const seaHref = "/sea/" + sea.id;
+  const journey = seaHref + "/" + occ.id;
+  const returnToSea = preserveExistingContent && sea.id === "energy";
+  const majors = preserveExistingContent
+    ? [...new Set(report.majors.flatMap(name => name.split(" / ")))]
+    : report.majors;
   const progressKey = workdayProgressKey(occ.id);
   const bestProgressKey = bestWorkdayProgressKey(occ.id);
   const actionKey = "zhihai-bay-report-actions:" + occ.id;
   const usesStoredActions = !actionProgress;
   const lettersKey = "zhihai-bay-report-letters:" + occ.id;
   const [letters, setLetters] = useState({ saved: [], activeId: null });
-  const wish = notes.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
+  const wish = preserveExistingContent
+    ? report.wish
+    : notes.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(lettersKey) || "{}");
@@ -151,7 +170,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
   }
 
   function saveLetter(id) {
-    updateLetters({ saved: [...new Set([...letters.saved, id])], activeId: id });
+    updateLetters({ saved: [...new Set([...letters.saved, id])], activeId: preserveExistingContent ? null : id });
   }
 
   function removeLetter(id) {
@@ -179,7 +198,9 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
     return () => window.removeEventListener("storage", read);
   }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length, usesStoredActions]);
   const mementos = workdayMementos(occ.quests, count);
-  const specialty = major ? specialtyCourses[major] ?? [] : [];
+  const allSpecialty = major ? specialtyCourses[major] ?? [] : [];
+  const specialty = preserveExistingContent ? allSpecialty.slice(0, 2) : allSpecialty;
+  const { copy, copied, manual } = useReportSummary(sea, occ, major, base, specialty);
 
   function toggleAction(i) {
     if (actionProgress) {
@@ -197,7 +218,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
         <div className={styles.barInner}>
           <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知海航图</Link>
           <span className={styles.barPath}>{sea.name} / 探索报告</span>
-          <Link href={journey} className="px-btn">← 返回岛上</Link>
+          <Link href={returnToSea ? seaHref : journey} className="px-btn">{returnToSea ? "← 返回海域继续探索" : "← 返回岛上"}</Link>
         </div>
       </header>
       <div className={styles.shell}>
@@ -205,14 +226,21 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
           <p className={styles.eyebrow}>CAREER FIELD NOTES / 职业海图标本</p>
         </div>
 
-        <section className={styles.hero} aria-labelledby="llm-report-title">
+        <section className={styles.hero + (preserveExistingContent ? " " + styles.illustratedHero : "")} aria-labelledby="llm-report-title">
           <div className={styles.heroCopy}>
             <span className="px-badge">{sea.name} · {occ.funTitle}</span>
             <div className={styles.heroTitle}>
               <img src="/AI研发岛初稿/看山-挥手.png" alt="" />
               <div><h1 id="llm-report-title">{occ.name}</h1><span>{details.englishName}</span></div>
             </div>
-            <p>{details.overview ?? occ.shortIntro}</p>
+            {preserveExistingContent ? (
+              <div className={styles.reportProfile}>
+                <h2>职业简介</h2>
+                {Array.isArray(report.profile) ? (
+                  <ul className={styles.heroProfile}>{report.profile.map(point => <li key={point}>{point}</li>)}</ul>
+                ) : <p>{report.profile || occ.shortIntro}</p>}
+              </div>
+            ) : <p>{details.overview ?? occ.shortIntro}</p>}
           </div>
         <figure className={styles.heroArt}>
           <img src={details.art} alt={details.artAlt} width={480} height={270} />
@@ -245,7 +273,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
             </Section>
             <Section id="study" eyebrow="04 / COURSE MAP" title="推荐专业与大学课程">
               <div className={styles.majors} aria-label="推荐大学专业">
-                {report.majors.map(name => (
+                {majors.map(name => (
                   <button className="px-btn" key={name} type="button" aria-pressed={major === name}
                     aria-controls="llm-course-panel" onClick={() => setMajor(major === name ? null : name)}>{name}</button>
                 ))}
@@ -264,6 +292,12 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
                 <dl className={styles.courseGrid}>{report.courses.map(({ name, why }) => <div key={name}><dt>{name}</dt><dd>{why}</dd></div>)}</dl>
                 <SourceList sources={report.courseSources ?? []} />
               </details>
+              {preserveExistingContent && report.sources?.length > 0 && (
+                <details className={styles.details}>
+                  <summary>查看课程、招聘与前景来源</summary>
+                  <SourceList sources={report.sources} />
+                </details>
+              )}
             </Section>
           </article>
 
@@ -272,17 +306,17 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
               <img className={styles.compass} src="/航海道具/罗盘.png" width={28} height={28} alt="" />
               <p className={styles.hint}>点开能力，看看它在工作中的样子。</p>
               <ul className={styles.abilityList}>
-                {report.abilities.map(({ title, weight, description }) => (
+                {report.abilities.map(({ title, stars, description }) => (
                   <li key={title}><details>
                     <summary>
-                      <span className={styles.abilityHead}><strong>{title}</strong><span aria-hidden="true">{weight}</span></span>
-                      <meter min={0} max={100} value={weight} aria-label={title + "：岗位重要度参考"} />
+                      <strong>{title}</strong>
+                      <AbilityStars stars={stars} />
                     </summary>
                     <p>{description}</p>
                   </details></li>
                 ))}
               </ul>
-              <p className={styles.abilityNote}>分数为岗位重要度参考，不是招聘方评分、录用门槛或个人测评。</p>
+              <p className={styles.abilityNote}>星级表示这些能力在该岗位中的相对重要度，供职业探索参考。</p>
               <details className={styles.details}>
                 <summary>查看设定依据</summary>
                 <p>{details.abilityBasis}</p>
@@ -290,15 +324,19 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
               </details>
             </Section>
             <Section id="mementos" eyebrow="ISLAND MEMORIES" title="登岛纪念印记">
-              <p className={styles.hint}>{mementos.length ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
-              <ul className={styles.stamps}>
-                {occ.quests.map((quest, i) => (
-                  <li key={quest.period} className={i < mementos.length ? styles.unlocked : styles.locked}>
-                    <span aria-hidden="true">{i < mementos.length ? mementos[i].icon : "◇"}</span>
-                    <span>{quest.memento.name}<small>{i < mementos.length ? "已获得" : "未获得"}</small></span>
-                  </li>
-                ))}
-              </ul>
+              {preserveExistingContent && mementos.length === 0 ? <p>完成岛上任务后获得</p> : (
+                <>
+                  {!preserveExistingContent && <p className={styles.hint}>{mementos.length ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>}
+                  <ul className={styles.stamps}>
+                    {(preserveExistingContent ? occ.quests.slice(0, mementos.length) : occ.quests).map((quest, i) => (
+                      <li key={quest.period} className={i < mementos.length ? styles.unlocked : styles.locked}>
+                        <span aria-hidden="true">{mementos[i]?.icon ?? "◇"}</span>
+                        <span>{(mementos[i] ?? quest.memento).name}{!preserveExistingContent && <small>{i < mementos.length ? "已获得" : "未获得"}</small>}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </Section>
             <figure id="wish" className={styles.wish} aria-label="探索寄语">
               <span className={styles.wishMark} aria-hidden="true">“</span>
@@ -308,7 +346,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
           </aside>
 
           <aside className={styles.side + " " + styles.rightRail}>
-            <LetterWall notes={notes} saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} />
+            <LetterWall notes={notes} saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} allowPageWish={!preserveExistingContent} />
             <Section id="routes" eyebrow="05 / OTHER VOYAGES" title="不同的真实航线">
               <p className={styles.hint}>三位从业者的公开经历，看看他们如何从不同起点走到具体工作。</p>
               <div className={styles.routes}>
@@ -324,7 +362,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
                         <div><dt>转折</dt><dd>{person.turning}</dd></div>
                         <div><dt>公开工作</dt><dd>{person.work}</dd></div>
                       </dl>
-                      <p className={styles.takeaway}>{person.lesson}</p>
+                      <p className={styles.takeaway}>{preserveExistingContent && <strong>经验提炼　</strong>}{person.lesson}</p>
                       <SourceList buttonLinks sources={[
                         ...(person.profileUrl ? [{ title: "知乎主页", url: person.profileUrl }] : []),
                         ...person.links.map(([title, url]) => ({ title, url })),
@@ -345,12 +383,22 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
             </Section>
           </aside>
         </div>
+        {preserveExistingContent && (
+          <>
+            <div className={styles.reportFooter}>
+              <Link className="px-btn" href={seaHref}>← 返回海域继续探索</Link>
+              <button className="px-btn px-btn-brass" onClick={copy}>📋 保存 / 复制报告摘要</button>
+            </div>
+            <span role="status">{copied}</span>
+            {manual && <textarea className="w-full p-2" aria-label="报告摘要" readOnly value={manual} onFocus={event => event.target.select()} />}
+          </>
+        )}
         <div className={styles.reportDock}>
           <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
         {previewOpen && <LlmReportPostcard useLlmArtwork={!postcardDesign} design={postcardDesign} name={occ.name}
-          majors={report.majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
+          majors={majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
       </div>
     </main>
   );

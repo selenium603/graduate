@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
+import { useReportSummary } from "./report-summary";
 import { bestWorkdayProgressKey, getBestWorkdayCount, normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { Dialog, EvidenceLinks } from "./shared";
 import LlmReportPostcard from "./LlmReportPostcard";
@@ -57,8 +58,6 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
     return () => window.removeEventListener("storage", readProgress);
   }, [bestProgressKey, occ.id, progressKey]);
   const mementos = workdayMementos(occ.quests, Math.max(normalizeWorkdayCount(sceneCompletedCount), savedCompletedCount));
-  const [copied, setCopied] = useState(""),
-    [manual, setManual] = useState("");
   const r = occ.report,
     completed = checks[occ.id] || [];
   const [major, setMajor] = useState(null);
@@ -74,25 +73,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
       };
     });
   }
-  async function copy() {
-    const summary = [
-      "【知海航图 · 一页纸探索报告】",
-      "海域：" + sea.name + " | 职业：" + occ.name + "（" + r.code + "）",
-      "5年趋势：" + r.outlookShort,
-      "推荐专业：" + r.majors.join(" / "),
-      "方向基础课：" + foundation.map(([name]) => name).join("、"),
-      ...(major ? [major + "特色课：" + featuredCourses.join("、")] : []),
-      "岗位相关课程：" + r.courses.map((c) => c.name).join("、"),
-      "寄语：" + r.wish,
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopied("报告摘要已复制");
-    } catch {
-      setManual(summary);
-      setCopied("可选中下方摘要复制");
-    }
-  }
+  const { copy, copied, manual } = useReportSummary(sea, occ, major, foundation, featuredCourses);
   return (
     <>
       <Dialog title="一页纸探索报告" close={close ?? (() => router.push(returnHref))} className={"island-report " + styles.reportDialog}>

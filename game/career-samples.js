@@ -283,27 +283,27 @@ export const llmCareer = {
     abilities: [
       {
         "title": "大模型原理与训练",
-        "weight": 95,
+        "stars": 5,
         "description": "理解 Transformer 的基本结构，能比较预训练、指令微调和后训练方案，判断模型为什么变好或变差。"
       },
       {
         "title": "Python 与深度学习框架",
-        "weight": 90,
+        "stars": 4.5,
         "description": "用 Python 和 PyTorch 等框架处理样本、跑训练和检查日志，把实验写成可复现的流程。"
       },
       {
         "title": "模型评测与错例分析",
-        "weight": 90,
+        "stars": 5,
         "description": "按任务设计评测集和指标，比较不同版本，找到总分掩盖的错误。"
       },
       {
         "title": "数据筛选与对照实验",
-        "weight": 85,
+        "stars": 4.5,
         "description": "检查训练样本质量，记录数据版本和实验参数；一次尽量只改一项，分清差异从哪来。"
       },
       {
         "title": "推理优化与部署",
-        "weight": 80,
+        "stars": 4,
         "description": "对比延迟、吞吐、显存和回答质量。对以推理优化为主的岗位，这项会更重要。"
       }
     ],
