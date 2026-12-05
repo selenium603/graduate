@@ -378,7 +378,7 @@
 }
 .reportDialog .reportKicker { margin: 0 0 12px; }
 .reportDialog .hero { margin-bottom: var(--report-gap); }
-.illustratedHero .heroArt { align-self: stretch; }
+.reportDialog .heroArt { align-self: stretch; }
 .reportProfile h2 { font-size: .86rem; margin-bottom: 4px; }
 .reportProfile p { margin: 0; }
 .reportDialog .courseGrid p { margin: 4px 0 0; }
