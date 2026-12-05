@@ -28,6 +28,7 @@ export default function CareerExplorationReport({ sea, occ }) {
     ...postcardDesign,
     postcardDesign,
     artAlt: occ.name + "的像素风工作场景",
+    overview: report.profile || occ.shortIntro,
     dutiesHint: report.sketchIntro ?? occ.shortIntro,
     abilityBasis,
     notes,

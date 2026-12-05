@@ -24,9 +24,6 @@ const careerGuide = {
   title: "AI 产品经理的岗位分类、核心能力与入行指南",
   url: "https://zhuanlan.zhihu.com/p/2096527127365662154",
 };
-const courseSources = [
-  { title: "重庆师范大学 · 软件工程专业培养方案", url: "https://jxxy.cqnu.edu.cn/info/1984/8438.htm" },
-];
 const postcardDesign = getCareerReportDesign("cs", "ai-product-manager");
 const details = {
   englishName: postcardDesign.englishName,
@@ -89,7 +86,6 @@ export default function AiProductManagerReport({ sea, occ }) {
         sources: [knowledgeBase.source, growth],
       },
     ],
-    courseSources,
   };
   const checked = checks[occ.id] ?? [];
 

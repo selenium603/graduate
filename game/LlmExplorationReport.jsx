@@ -196,9 +196,9 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
   }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length, usesStoredActions]);
-  const mementos = workdayMementos(occ.quests, count);
-  const allSpecialty = major ? specialtyCourses[major] ?? [] : [];
-  const specialty = preserveExistingContent ? allSpecialty.slice(0, 2) : allSpecialty;
+  const completedCount = count ?? 0;
+  const mementos = workdayMementos(occ.quests, Math.min(occ.quests.length, 3));
+  const specialty = major ? specialtyCourses[major] ?? [] : [];
 
   function toggleAction(i) {
     if (actionProgress) {
@@ -224,21 +224,14 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
           <p className={styles.eyebrow}>CAREER FIELD NOTES / 职业海图标本</p>
         </div>
 
-        <section className={styles.hero + (preserveExistingContent ? " " + styles.illustratedHero : "")} aria-labelledby="llm-report-title">
+        <section className={styles.hero} aria-labelledby="llm-report-title">
           <div className={styles.heroCopy}>
             <span className="px-badge">{sea.name} · {occ.funTitle}</span>
             <div className={styles.heroTitle}>
               <img src="/AI研发岛初稿/看山-挥手.png" alt="" />
               <div><h1 id="llm-report-title">{occ.name}</h1><span>{details.englishName}</span></div>
             </div>
-            {preserveExistingContent ? (
-              <div className={styles.reportProfile}>
-                <h2>职业简介</h2>
-                {Array.isArray(report.profile) ? (
-                  <ul className={styles.heroProfile}>{report.profile.map(point => <li key={point}>{point}</li>)}</ul>
-                ) : <p>{report.profile || occ.shortIntro}</p>}
-              </div>
-            ) : <p>{details.overview ?? occ.shortIntro}</p>}
+            <p>{details.overview ?? occ.shortIntro}</p>
           </div>
         <figure className={styles.heroArt}>
           <img src={details.art} alt={details.artAlt} width={480} height={270} />
@@ -288,14 +281,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
               <details className={styles.details}>
                 <summary>查看课程在岗位上的应用</summary>
                 <dl className={styles.courseGrid}>{report.courses.map(({ name, why }) => <div key={name}><dt>{name}</dt><dd>{why}</dd></div>)}</dl>
-                <SourceList sources={report.courseSources ?? []} />
               </details>
-              {preserveExistingContent && report.sources?.length > 0 && (
-                <details className={styles.details}>
-                  <summary>查看课程、招聘与前景来源</summary>
-                  <SourceList sources={report.sources} />
-                </details>
-              )}
             </Section>
           </article>
 
@@ -322,19 +308,18 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
               </details>
             </Section>
             <Section id="mementos" eyebrow="ISLAND MEMORIES" title="登岛纪念印记">
-              {preserveExistingContent && mementos.length === 0 ? <p>完成岛上任务后获得</p> : (
-                <>
-                  {!preserveExistingContent && <p className={styles.hint}>{mementos.length ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>}
-                  <ul className={styles.stamps}>
-                    {(preserveExistingContent ? occ.quests.slice(0, mementos.length) : occ.quests).map((quest, i) => (
-                      <li key={quest.period} className={i < mementos.length ? styles.unlocked : styles.locked}>
-                        <span aria-hidden="true">{mementos[i]?.icon ?? "◇"}</span>
-                        <span>{(mementos[i] ?? quest.memento).name}{!preserveExistingContent && <small>{i < mementos.length ? "已获得" : "未获得"}</small>}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              <p className={styles.hint}>{completedCount ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
+              <ul className={styles.stamps}>
+                {mementos.map(({ icon, name }, i) => {
+                  const earned = i < completedCount;
+                  return (
+                    <li key={occ.quests[i].period} className={earned ? styles.unlocked : styles.locked}>
+                      <span aria-hidden="true">{earned ? icon : "◇"}</span>
+                      <span>{name}<small>{earned ? "已获得" : "未获得"}</small></span>
+                    </li>
+                  );
+                })}
+              </ul>
             </Section>
             <figure id="wish" className={styles.wish} aria-label="探索寄语">
               <span className={styles.wishMark} aria-hidden="true">“</span>
@@ -360,7 +345,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
                         <div><dt>转折</dt><dd>{person.turning}</dd></div>
                         <div><dt>公开工作</dt><dd>{person.work}</dd></div>
                       </dl>
-                      <p className={styles.takeaway}>{preserveExistingContent && <strong>经验提炼　</strong>}{person.lesson}</p>
+                      <p className={styles.takeaway}>{person.lesson}</p>
                       <SourceList buttonLinks sources={[
                         ...(person.profileUrl ? [{ title: "知乎主页", url: person.profileUrl }] : []),
                         ...person.links.map(([title, url]) => ({ title, url })),
