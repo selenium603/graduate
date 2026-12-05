@@ -110,11 +110,11 @@
   background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
 }
 .career-ui.island-page::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none;
+  content: ""; position: fixed; inset: -8px; pointer-events: none;
   background: url("/island-water-ripples.svg") repeat;
-  animation: island-water-drift 7s steps(6) infinite alternate;
+  animation: island-water-drift 7s ease-in-out infinite alternate;
 }
-@keyframes island-water-drift { to { background-position: 8px 2px; } }
+@keyframes island-water-drift { to { transform: translate3d(8px, 2px, 0); } }
 @media (prefers-reduced-motion: reduce) { .career-ui.island-page::before { animation: none; } }
 .career-ui.island-page iframe { position: relative; }
 .career-ui #page-island { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 14px 12px; }

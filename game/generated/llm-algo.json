@@ -13,7 +13,7 @@
       "name": "林工",
       "bio": "5年大模型算法 · 核心算法组",
       "badge": "早会救场！",
-      "animPreset": "phone_urgent",
+      "animPreset": "alert_ping",
       "ambientChatter": [
         "TensorBoard 昨晚训的 Loss 终于平稳了，别再出幻觉啊…",
         "上午十点给大客户演示，先盯紧退款意图那条兜底线！",
@@ -81,7 +81,7 @@
       "name": "老周",
       "bio": "6年对齐与后训练 · DPO 数据线",
       "badge": "洗数据中",
-      "animPreset": "focus_inspect",
+      "animPreset": "notebook_jot",
       "ambientChatter": [
         "这批 DPO 偏好对里怎么混进了自相矛盾的拒答样本？",
         "Badcase 看了两百条，眼睛都快成标注器了。",
@@ -163,7 +163,7 @@
       "name": "小禾",
       "bio": "4年模型压缩 · 72B 量化与蒸馏",
       "badge": "蒸馏压测中",
-      "animPreset": "desk_typing",
+      "animPreset": "tea_sip",
       "ambientChatter": [
         "72B 教师模型蒸馏给 7B，推理成本是降了，可复杂推理掉点好心痛…",
         "INT4 量化后显存终于塞进单卡了，再测测长文本退化没有。",

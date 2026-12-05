@@ -157,7 +157,7 @@ function Compass({ industries, sail, close, loading }) {
     </Dialog>
   );
 }
-function Telescope({ industries, sail }) {
+function Telescope({ industries }) {
   const islands = openIndustries(industries).flatMap(sea => sea.careers
     .filter(career => career.experienceAvailable && Object.hasOwn(SCOPE_STOPS, career.careerId))
     .map(career => ({ ...career, sea: sea.id, region: sea.name, ...SCOPE_STOPS[career.careerId] })));
@@ -224,7 +224,6 @@ function Telescope({ industries, sail }) {
         <span>拖动镜片可扫视</span>
         <button className="px-btn" disabled={index === last} onClick={() => pan(index + 1)}>向右扫视 →</button>
       </div>
-      <button className="px-btn px-btn-sea" onClick={() => sail(island.sea, island.careerId)}>前往这座岛</button>
     </section>
   );
 }
@@ -272,7 +271,8 @@ export default function Gear({ name, close }) {
     <Dialog title={name} close={close} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : ""}>
       {loading}
       {industries && name === "地图" && <Atlas industries={industries} sail={sail} />}
-      {industries && name === "望远镜" && <Telescope industries={industries} sail={sail} />}
+      {industries && name === "罗盘" && <Compass industries={industries} sail={sail} />}
+      {industries && name === "望远镜" && <Telescope industries={industries} />}
     </Dialog>
   );
 }

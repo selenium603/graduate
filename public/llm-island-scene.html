@@ -697,16 +697,18 @@
     width: 4px;
     height: 4px;
     background: var(--parchment);
-    animation: twinkle 2.2s steps(2, end) infinite;
+    animation: none;
   }
+  #page-island[data-time="night"] .star-px { animation: twinkle 2.2s steps(2, end) infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
   .firefly-px {
     position: absolute;
     width: 5px;
     height: 5px;
     background: var(--lantern-glow);
-    animation: fireflyFloat 4.2s ease-in-out infinite alternate;
+    animation: none;
   }
+  #page-island[data-time="night"] .firefly-px { animation: fireflyFloat 4.2s ease-in-out infinite alternate; }
   @keyframes fireflyFloat {
     0% { transform: translate3d(0, 0, 0); opacity: 0.35; }
     50% { opacity: 1; }
@@ -1646,9 +1648,7 @@
     return inside;
   }
   const playerPos = { left: terrain.dock[0], top: terrain.dock[1] };
-  let npcBubbleTimer;
-  let activeNpcBubble;
-  let resumeNpcBubbles;
+  const npcStateTimers = new Set();
   let wecomTimers = [];
   let activeWecomNpc = null;
   let theaterDone = false;
@@ -1729,12 +1729,35 @@
     updateLanternState();
     layoutNpcCallouts();
   }
-  function cycleTime() { applyTime(currentTimeIdx + 1); }
+  function cycleTime() {
+    applyTime(currentTimeIdx + 1);
+    if (introduced) startNpcStateMachine(island.npcs);
+  }
+  function scheduleNpcTimer(callback, delay) {
+    let timer;
+    timer = setTimeout(() => {
+      npcStateTimers.delete(timer);
+      callback();
+    }, delay);
+    npcStateTimers.add(timer);
+    return timer;
+  }
+  function clearNpcTimer(timer) {
+    if (timer === null || timer === undefined) return;
+    clearTimeout(timer);
+    npcStateTimers.delete(timer);
+  }
   function stopNpcStateMachine() {
-    clearTimeout(npcBubbleTimer);
-    hideIslandCallout(activeNpcBubble);
-    activeNpcBubble = undefined;
-    resumeNpcBubbles = undefined;
+    for (const timer of npcStateTimers) clearTimeout(timer);
+    npcStateTimers.clear();
+    island.npcs.forEach(npc => {
+      document.getElementById("npc-fx-" + npc.id)?.classList.remove("show");
+      const amb = document.getElementById("npc-amb-" + npc.id);
+      if (!amb) return;
+      clearNpcTimer(amb._t);
+      amb._t = null;
+      amb.classList.remove("show");
+    });
   }
 
   const ANIM_PRESET_FX = {
@@ -1742,7 +1765,10 @@
     coffee_chill: "☕ ~",
     pace_think: "💡 ...",
     phone_urgent: "📱 !",
-    focus_inspect: "🔍 ..."
+    focus_inspect: "🔍 ...",
+    notebook_jot: "📝 ...",
+    tea_sip: "🍵 ~",
+    alert_ping: "🔔 !"
   };
 
   function getNpcFxLabel(npc) {
@@ -1869,25 +1895,34 @@
 
   function startNpcStateMachine(npcs) {
     stopNpcStateMachine();
-    const turns = npcs.map(npc => ({
-      npc,
-      lines: [...new Set(Array.isArray(npc.ambientChatter) ? npc.ambientChatter.filter(Boolean) : [])],
-      lineIndex: 0,
-    }));
-    if (!turns.length) return;
-
-    let npcIndex = 0;
-    resumeNpcBubbles = () => {
-      const turn = turns[npcIndex];
-      npcIndex = (npcIndex + 1) % turns.length;
-      const isChatter = turn.lineIndex < turn.lines.length;
-      const text = isChatter ? turn.lines[turn.lineIndex++] : getNpcFxLabel(turn.npc);
-      if (!isChatter) turn.lineIndex = 0;
-      const bubble = document.getElementById((isChatter ? "npc-amb-" : "npc-fx-") + turn.npc.id);
-      if (bubble) showIslandCallout(bubble, text, isChatter ? 2600 : 1800);
-      else npcBubbleTimer = setTimeout(resumeNpcBubbles, 700);
-    };
-    npcBubbleTimer = setTimeout(resumeNpcBubbles, 1800);
+    npcs.forEach((npc, idx) => {
+      const schedule = () => {
+        const waitMs = 3200 + Math.random() * 2600;
+        scheduleNpcTimer(() => {
+          const fx = document.getElementById("npc-fx-" + npc.id);
+          if (fx) {
+            fx.textContent = getNpcFxLabel(npc);
+            fx.classList.add("show");
+            scheduleNpcTimer(() => fx.classList.remove("show"), 1800);
+          }
+          const chatters = npc.ambientChatter;
+          if (Array.isArray(chatters) && chatters.length > 0 && Math.random() < 0.65) {
+            const amb = document.getElementById("npc-amb-" + npc.id);
+            if (amb) {
+              amb.textContent = chatters[Math.floor(Math.random() * chatters.length)];
+              amb.classList.add("show");
+              clearNpcTimer(amb._t);
+              amb._t = scheduleNpcTimer(() => {
+                amb.classList.remove("show");
+                amb._t = null;
+              }, 2600);
+            }
+          }
+          schedule();
+        }, waitMs + idx * 400);
+      };
+      schedule();
+    });
   }
 
   // Normalized positions of the pedestal feet on each island's original artwork.
@@ -2398,6 +2433,13 @@ function removeWfBtn(btn) {
     const hist = ragHistories[npc.id];
     const previousQuestion = hist.findLast(m => m.role === "user")?.text;
     const waiting = { role: "npc", text: "正在查找职业资料…" };
+    const controller = new AbortController();
+    let timedOut = false;
+    let requestFailed = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 20_000);
     ragPending.add(npc.id);
     hist.push({ role: "user", text: q }, waiting);
     renderRagBody();
@@ -2407,12 +2449,14 @@ function removeWfBtn(btn) {
       const res = await fetch("/api/npc-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion })
+        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion }),
+        signal: controller.signal
       });
       if (res.ok || res.status === 429) reply = await res.json();
     } catch {
-      // No local fallback: don't invent an answer during a service outage.
+      requestFailed = true;
     } finally {
+      clearTimeout(timeoutId);
       ragPending.delete(npc.id);
     }
 
@@ -2422,6 +2466,10 @@ function removeWfBtn(btn) {
       waiting.text = "这份职业资料里没有找到足够依据，我暂时不能回答。";
     } else if (reply?.status === "rate_limited") {
       waiting.text = "知乎直答请求太频繁，请稍等一会儿再试。";
+    } else if (timedOut) {
+      waiting.text = "查询超时，请稍后重新发送问题。";
+    } else if (requestFailed) {
+      waiting.text = "网络请求失败，请检查连接后重新发送问题。";
     } else {
       waiting.text = "知乎资料暂时无法查询，请稍后再试。";
     }
