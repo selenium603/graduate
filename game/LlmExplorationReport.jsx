@@ -5,7 +5,6 @@ import Link from "next/link";
 import { bestWorkdayProgressKey, getBestWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 import styles from "./LlmExplorationReport.module.css";
-import { useReportSummary } from "./report-summary";
 import LlmReportPostcard from "./LlmReportPostcard";
 import "./LlmExplorationLetters.css";
 
@@ -200,7 +199,6 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
   const mementos = workdayMementos(occ.quests, count);
   const allSpecialty = major ? specialtyCourses[major] ?? [] : [];
   const specialty = preserveExistingContent ? allSpecialty.slice(0, 2) : allSpecialty;
-  const { copy, copied, manual } = useReportSummary(sea, occ, major, base, specialty);
 
   function toggleAction(i) {
     if (actionProgress) {
@@ -383,16 +381,6 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
             </Section>
           </aside>
         </div>
-        {preserveExistingContent && (
-          <>
-            <div className={styles.reportFooter}>
-              <Link className="px-btn" href={seaHref}>← 返回海域继续探索</Link>
-              <button className="px-btn px-btn-brass" onClick={copy}>📋 保存 / 复制报告摘要</button>
-            </div>
-            <span role="status">{copied}</span>
-            {manual && <textarea className="w-full p-2" aria-label="报告摘要" readOnly value={manual} onFocus={event => event.target.select()} />}
-          </>
-        )}
         <div className={styles.reportDock}>
           <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
