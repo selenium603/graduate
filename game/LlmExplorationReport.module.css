@@ -176,8 +176,8 @@
 .heroTitle h1 { font-size: min(3rem, 11.5cqi); line-height: 1.13; white-space: nowrap; }
 .heroTitle div > span { color: #425b51; }
 .heroCopy > p:last-child { max-width: 35em; margin: 0; line-height: 1.78; color: #3d5046; }
-.heroArt { margin: 0; border-left: 2px solid var(--cover-ink); min-height: 269px; }
-.heroArt img { object-position: 50% 55%; }
+.heroArt { margin: 0; border-left: 2px solid var(--cover-ink); min-height: 269px; aspect-ratio: 2.2; }
+.heroArt img { object-position: 50% 30%; }
 .heroArt figcaption {
   left: 12px;
   bottom: 12px;
