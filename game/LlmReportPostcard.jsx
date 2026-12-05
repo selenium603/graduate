@@ -320,42 +320,12 @@ export async function renderReportPostcard({ name, majors: reportMajors, wish, u
   return canvas.toDataURL("image/png");
 }
 
-const previewParam = "preview";
-const previewValue = "postcard";
 const zhihuHome = "https://www.zhihu.com/";
 
-function getLinkedPreview(reportPath) {
-  const url = new URL(window.location.href);
-  return url.pathname === reportPath && url.searchParams.get(previewParam) === previewValue ? url : null;
-}
-
-export function usePostcardPreview(reportPath) {
-  const [previewOpen, setPreviewOpen] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches && getLinkedPreview(reportPath)) {
-      setPreviewOpen(true);
-    }
-  }, [reportPath]);
-
-  function closePreview() {
-    const url = getLinkedPreview(reportPath);
-    if (url) {
-      url.searchParams.delete(previewParam);
-      window.history.replaceState(null, "", url);
-    }
-    setPreviewOpen(false);
-  }
-
-  return { previewOpen, openPreview: () => setPreviewOpen(true), closePreview };
-}
-
-export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, design, reportPath, onDismiss }) {
+export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, design, onDismiss }) {
   const dialog = useRef(null);
   const [imageData, setImageData] = useState("");
   const [failed, setFailed] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
-  const [manualLink, setManualLink] = useState("");
   const [posterShare, setPosterShare] = useState("");
   const posterCopied = posterShare === "opened" || posterShare === "popup-blocked";
   const width = useLlmArtwork || design ? llmPostcard.width : W;
@@ -374,19 +344,6 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
   function close() {
     dialog.current?.close();
     onDismiss();
-  }
-
-  async function copyReviewLink() {
-    const url = new URL(reportPath, window.location.origin);
-    url.searchParams.set(previewParam, previewValue);
-    try {
-      await navigator.clipboard.writeText(url.href);
-      setManualLink("");
-      setLinkCopied(true);
-    } catch {
-      setManualLink(url.href);
-      setLinkCopied(false);
-    }
   }
 
   async function copyPosterAndOpenZhihu() {
@@ -415,14 +372,8 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="llm-postcard-title"
       onCancel={event => { event.preventDefault(); close(); }}
-      onKeyDown={event => {
-        // Direct links can place the report and postcard in the same native close group.
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        close();
-      }}
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
-      <div className={styles.frame + (manualLink || posterCopied || posterShare === "copy-failed" ? " " + styles.withShareFeedback : "")}>
+      <div className={styles.frame + (posterCopied || posterShare === "copy-failed" ? " " + styles.withShareFeedback : "")}>
         <header className={styles.top}>
           <h2 id="llm-postcard-title">一页纸报告预览</h2>
           <button autoFocus type="button" className={styles.close} aria-label="关闭预览" onClick={close}>×</button>
@@ -432,11 +383,8 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
             alt={name + "的职业明信片。" + (design?.intro ?? postcardIntro) + "推荐专业：" + getPostcardMajors(majors).join("、") + (design ? "。邮戳：" + design.stamp : "") + "。寄语：" + wish} /> :
             <p role="status">{failed ? "预览图未能生成，请关闭后重试。" : "正在绘制明信片…"}</p>}
         </div>
-        {reportPath && <div className={styles.desktopControls}>
+        <div className={styles.desktopControls}>
           <div className={styles.controls}>
-            <button className="px-btn px-btn-brass" type="button" disabled={posterShare === "copying"} onClick={copyReviewLink}>
-              <span aria-live="polite">{linkCopied ? "评审链接已复制" : "复制评审链接"}</span>
-            </button>
             {imageData ? <a className="px-btn" href={imageData} download={`知业解惑-${name}.png`}>下载海报</a> :
               <button className="px-btn" type="button" disabled>下载海报</button>}
             <button className="px-btn" type="button" disabled={!imageData || posterShare === "copying"} onClick={copyPosterAndOpenZhihu}>
@@ -450,13 +398,8 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
           {posterShare === "copy-failed" && <p className={styles.shareFeedback} role="status">
             未能复制海报，可先下载 PNG，再到知乎添加图片。
           </p>}
-          {manualLink && <div className={styles.manualLink}>
-            <label htmlFor="postcard-review-link">请手动复制评审链接</label>
-            <input id="postcard-review-link" type="url" readOnly value={manualLink}
-              onFocus={event => event.currentTarget.select()} />
-          </div>}
-        </div>}
-        <div className={styles.controls + (reportPath ? " " + styles.mobileControls : "")}>
+        </div>
+        <div className={styles.controls + " " + styles.mobileControls}>
           <button className="px-btn" type="button" disabled aria-describedby="llm-share-hint">分享</button>
           <small id="llm-share-hint">分享功能暂未开放</small>
         </div>

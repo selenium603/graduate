@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
 import { bestWorkdayProgressKey, getBestWorkdayCount, normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { Dialog, EvidenceLinks } from "./shared";
-import LlmReportPostcard, { usePostcardPreview } from "./LlmReportPostcard";
-import { careerReportPath } from "./career-ids.mjs";
+import LlmReportPostcard from "./LlmReportPostcard";
 import { getCareerReportDesign } from "./career-report-design";
 import styles from "./LlmExplorationReport.module.css";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
@@ -39,8 +38,7 @@ function SketchCard({ quest }) {
 export default function Report({ sea, occ, close, sceneCompletedCount, returnHref = "/sea/" + sea.id, returnLabel = "← 返回海域继续探索" }) {
   const router = useRouter();
   const design = getCareerReportDesign(sea.id, occ.id);
-  const reportPath = design ? careerReportPath(sea.id, occ.id) : undefined;
-  const { previewOpen, openPreview, closePreview } = usePostcardPreview(reportPath);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { checks, setChecks } = useVoyage();
   const [savedCompletedCount, setSavedCompletedCount] = useState(0);
   const progressKey = workdayProgressKey(occ.id);
@@ -264,7 +262,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
               <Link className="px-btn" href={returnHref}>{returnLabel}</Link>
               <button className="px-btn px-btn-brass" onClick={copy}>📋 保存 / 复制报告摘要</button>
               {design && <button className={styles.reportButton + " px-btn"} type="button"
-                aria-haspopup="dialog" onClick={openPreview}>生成一页纸报告</button>}
+                aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>}
             </footer>
             <span role="status">{copied}</span>
             {manual && (
@@ -280,7 +278,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
         </article>
       </Dialog>
       {previewOpen && <LlmReportPostcard name={occ.name} design={design} majors={majors}
-        wish={r.wish} reportPath={reportPath} onDismiss={closePreview} />}
+        wish={r.wish} onDismiss={() => setPreviewOpen(false)} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { careerReportPath, legacyCareerIds } from "./game/career-ids.mjs";
+import { legacyCareerIds } from "./game/career-ids.mjs";
 
-const creativeReportPath = careerReportPath("cs", "fullstack");
+const creativeReportPath = "/sea/cs/ai-creative-experience-designer/report";
 const legacyCreativeReportPath = "/sea/cs/fullstack/report";
 
 export default {
