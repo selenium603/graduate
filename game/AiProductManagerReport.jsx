@@ -2,7 +2,6 @@
 
 import { getCareerReportDesign } from "./career-report-design";
 import LlmExplorationReport from "./LlmExplorationReport";
-import { useVoyage } from "./Voyage";
 
 const hiring = {
   title: "美团 · AI 搜索产品经理",
@@ -54,7 +53,6 @@ const abilities = [
 ];
 
 export default function AiProductManagerReport({ sea, occ }) {
-  const { checks, setChecks } = useVoyage();
   const [translation, contract, knowledgeBase] = occ.quests;
   const report = {
     ...occ.report,
@@ -87,17 +85,5 @@ export default function AiProductManagerReport({ sea, occ }) {
       },
     ],
   };
-  const checked = checks[occ.id] ?? [];
-
-  function toggle(index) {
-    setChecks(prev => {
-      const current = prev[occ.id] ?? [];
-      return {
-        ...prev,
-        [occ.id]: current.includes(index) ? current.filter(item => item !== index) : [...current, index],
-      };
-    });
-  }
-
-  return <LlmExplorationReport sea={sea} occ={{ ...occ, report }} details={details} actionProgress={{ checked, toggle }} />;
+  return <LlmExplorationReport sea={sea} occ={{ ...occ, report }} details={details} />;
 }

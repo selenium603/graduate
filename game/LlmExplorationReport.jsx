@@ -40,7 +40,7 @@ const islandLetters = [
 ];
 
 
-function LetterWall({ notes, saved, onSave, onRemove, allowPageWish }) {
+function LetterWall({ notes, saved, onSave, onRemove }) {
   const [view, setView] = useState(null);
   const [notice, setNotice] = useState(false);
   const focusTarget = useRef(null);
@@ -91,7 +91,7 @@ function LetterWall({ notes, saved, onSave, onRemove, allowPageWish }) {
               </div>
               {letter ? <>
                 <button type="button" className="letter-message" id="letterMessage" aria-label="读完了，返回便签墙" onClick={close}>{letter.text}</button>
-                <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏" : "收藏这句话"}{allowPageWish && " · 设为寄语"}</button>
+                <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏 · 设为寄语" : "收藏这句话 · 设为寄语"}</button>
                 <small className="back-note">再次点击纸面，返回便签墙</small>
               </> : saved.map(id => {
                 const item = notes.find(candidate => candidate.id === id);
@@ -109,7 +109,7 @@ function LetterWall({ notes, saved, onSave, onRemove, allowPageWish }) {
         </div>
       </div>
       <p className="hint wall-caption">拆开一张小纸条，收藏此刻的共鸣。</p>
-      <div role="status" id="reportLetterToast" className={notice ? "show" : undefined}>{notice && (allowPageWish ? "已收藏，寄语已更新" : "已收藏")}</div>
+      <div role="status" id="reportLetterToast" className={notice ? "show" : undefined}>{notice ? "已收藏，寄语已更新" : ""}</div>
     </section>
   );
 }
@@ -136,25 +136,17 @@ const llmDetails = {
   notes: islandLetters,
 };
 
-export default function LlmExplorationReport({ sea, occ, details = llmDetails, actionProgress, preserveExistingContent = false }) {
+export default function LlmExplorationReport({ sea, occ, details = llmDetails }) {
   const report = occ.report;
   const { notes, postcardDesign } = details;
   const base = details.foundation ?? foundationCourses[sea.id] ?? [];
-  const seaHref = "/sea/" + sea.id;
-  const journey = seaHref + "/" + occ.id;
-  const returnToSea = preserveExistingContent && sea.id === "energy";
-  const majors = preserveExistingContent
-    ? [...new Set(report.majors.flatMap(name => name.split(" / ")))]
-    : report.majors;
+  const journey = "/sea/" + sea.id + "/" + occ.id;
   const progressKey = workdayProgressKey(occ.id);
   const bestProgressKey = bestWorkdayProgressKey(occ.id);
   const actionKey = "zhihai-bay-report-actions:" + occ.id;
-  const usesStoredActions = !actionProgress;
   const lettersKey = "zhihai-bay-report-letters:" + occ.id;
   const [letters, setLetters] = useState({ saved: [], activeId: null });
-  const wish = preserveExistingContent
-    ? report.wish
-    : notes.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
+  const wish = notes.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(lettersKey) || "{}");
@@ -169,7 +161,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
   }
 
   function saveLetter(id) {
-    updateLetters({ saved: [...new Set([...letters.saved, id])], activeId: preserveExistingContent ? null : id });
+    updateLetters({ saved: [...new Set([...letters.saved, id])], activeId: id });
   }
 
   function removeLetter(id) {
@@ -177,8 +169,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
   }
 
   const [count, setCount] = useState(null);
-  const [storedActions, setStoredActions] = useState([]);
-  const checked = actionProgress?.checked ?? storedActions;
+  const [checked, setChecked] = useState([]);
   const [major, setMajor] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   useEffect(() => {
@@ -186,27 +177,21 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
       if (e?.key && e.key !== progressKey && e.key !== bestProgressKey && e.key !== actionKey) return;
       try {
         setCount(getBestWorkdayCount(localStorage, occ.id));
-        if (usesStoredActions) {
-          const saved = JSON.parse(localStorage.getItem(actionKey) || "[]");
-          setStoredActions(Array.isArray(saved) ? [...new Set(saved.filter(i => Number.isInteger(i) && i >= 0 && i < report.actions.length))] : []);
-        }
+        const saved = JSON.parse(localStorage.getItem(actionKey) || "[]");
+        setChecked(Array.isArray(saved) ? [...new Set(saved.filter(i => Number.isInteger(i) && i >= 0 && i < report.actions.length))] : []);
       } catch {}
     }
     read();
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
-  }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length, usesStoredActions]);
+  }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length]);
   const completedCount = count ?? 0;
   const mementos = workdayMementos(occ.quests, Math.min(occ.quests.length, 3));
   const specialty = major ? specialtyCourses[major] ?? [] : [];
 
   function toggleAction(i) {
-    if (actionProgress) {
-      actionProgress.toggle(i);
-      return;
-    }
     const next = checked.includes(i) ? checked.filter(n => n !== i) : [...checked, i];
-    setStoredActions(next);
+    setChecked(next);
     try { localStorage.setItem(actionKey, JSON.stringify(next)); } catch {}
   }
 
@@ -216,7 +201,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
         <div className={styles.barInner}>
           <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知海航图</Link>
           <span className={styles.barPath}>{sea.name} / 探索报告</span>
-          <Link href={returnToSea ? seaHref : journey} className="px-btn">{returnToSea ? "← 返回海域继续探索" : "← 返回岛上"}</Link>
+          <Link href={journey} className="px-btn">← 返回岛上</Link>
         </div>
       </header>
       <div className={styles.shell}>
@@ -264,7 +249,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
             </Section>
             <Section id="study" eyebrow="04 / COURSE MAP" title="推荐专业与大学课程">
               <div className={styles.majors} aria-label="推荐大学专业">
-                {majors.map(name => (
+                {report.majors.map(name => (
                   <button className="px-btn" key={name} type="button" aria-pressed={major === name}
                     aria-controls="llm-course-panel" onClick={() => setMajor(major === name ? null : name)}>{name}</button>
                 ))}
@@ -329,7 +314,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
           </aside>
 
           <aside className={styles.side + " " + styles.rightRail}>
-            <LetterWall notes={notes} saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} allowPageWish={!preserveExistingContent} />
+            <LetterWall notes={notes} saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} />
             <Section id="routes" eyebrow="05 / OTHER VOYAGES" title="不同的真实航线">
               <p className={styles.hint}>三位从业者的公开经历，看看他们如何从不同起点走到具体工作。</p>
               <div className={styles.routes}>
@@ -371,7 +356,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails, a
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
         {previewOpen && <LlmReportPostcard useLlmArtwork={!postcardDesign} design={postcardDesign} name={occ.name}
-          majors={majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
+          majors={report.majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
       </div>
     </main>
   );

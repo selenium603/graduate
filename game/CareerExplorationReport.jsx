@@ -3,10 +3,8 @@
 import { getCareerReportDesign } from "./career-report-design";
 import { careerReportSupplements } from "./career-report-supplements";
 import LlmExplorationReport from "./LlmExplorationReport";
-import { useVoyage } from "./Voyage";
 
 export default function CareerExplorationReport({ sea, occ }) {
-  const { checks, setChecks } = useVoyage();
   const { duties: dutyCopy, abilityBasis, sources, abilities, notes } = careerReportSupplements[occ.id];
   const postcardDesign = getCareerReportDesign(sea.id, occ.id);
   const duties = occ.quests.map(({ period, sketch, source }, index) => {
@@ -20,6 +18,7 @@ export default function CareerExplorationReport({ sea, occ }) {
   });
   const report = {
     ...occ.report,
+    majors: [...new Set(occ.report.majors.flatMap(name => name.split(" / ")))],
     duties,
     abilities: abilities.map(([title, stars, description]) => ({ title, stars, description })),
     abilitySources: [...sources, ...duties.flatMap(duty => duty.sources)],
@@ -34,19 +33,5 @@ export default function CareerExplorationReport({ sea, occ }) {
     notes,
   };
 
-  function toggle(index) {
-    setChecks(prev => {
-      const current = prev[occ.id] ?? [];
-      const next = current.includes(index) ? current.filter(item => item !== index) : [...current, index];
-      return { ...prev, [occ.id]: next };
-    });
-  }
-
-  return <LlmExplorationReport
-    sea={sea}
-    occ={{ ...occ, report }}
-    details={details}
-    actionProgress={{ checked: checks[occ.id] ?? [], toggle }}
-    preserveExistingContent
-  />;
+  return <LlmExplorationReport sea={sea} occ={{ ...occ, report }} details={details} />;
 }
