@@ -118,6 +118,7 @@ export const newEnergyReports = [
     quests: [
       {
         period: "上午 · 排查涂布条纹",
+        memento: { icon: "🌅", name: "极片条纹排查表" },
         sketch: {
           scene: "负极极片上出现纵向条纹。要找出条纹是怎么来的，该先检查哪里？",
           practice: "知微结合产线经验，先看涂布模头边缘有没有干浆料，再核对模头与辊之间的实际间隙，判断条纹是否由刮擦造成。",
@@ -126,6 +127,7 @@ export const newEnergyReports = [
       },
       {
         period: "下午 · 追查焊缝缺陷",
+        memento: { icon: "☀️", name: "焊缝缺陷追溯记录" },
         sketch: {
           scene: "焊缝外观出现缺陷，现场暂时分不清是哪个工位出了问题。",
           practice: "独汆组一号记录了怎样逐个工位观察，与机械、电气和客户工艺人员列出可能原因，再给试验样品做标记，逐项验证。",
@@ -134,6 +136,7 @@ export const newEnergyReports = [
       },
       {
         period: "傍晚 · 评估新材料导入",
+        memento: { icon: "🌇", name: "硅负极导入评估单" },
         sketch: {
           scene: "研发想给下一代电芯换用硅负极，生产团队先追问极片能不能稳定辊压。",
           practice: "作者记录了一次由研发、工艺、生产和质量共同参加的讨论。评估新材料时，团队需要把容量潜力和现有产线能否稳定加工一起考虑。",
@@ -197,6 +200,7 @@ export const newEnergyReports = [
     quests: [
       {
         period: "上午 · 校对电池数据",
+        memento: { icon: "🌅", name: "电量估算对照图" },
         sketch: {
           scene: "同一组数据换了一种算法，电量估算还是不稳定。先调算法，还是先查输入？",
           practice: "全栈小张在实验平台里先检查采样间隔、电流方向和异常点，再把估算曲线和参考数据对照，判断偏差来自数据还是模型。",
@@ -205,6 +209,7 @@ export const newEnergyReports = [
       },
       {
         period: "下午 · 跟踪道路验证",
+        memento: { icon: "☀️", name: "道路工况验证记录" },
         sketch: {
           scene: "汽车从高电量一路开到低电量，工程师要确认电池保护仍然按要求起作用。",
           practice: "小皮整理的道路试验会跟踪单体电压和可用功率随电量的变化，并在高温充电时检查冷却系统是否在合适的时机启动。",
@@ -213,6 +218,7 @@ export const newEnergyReports = [
       },
       {
         period: "傍晚 · 为新电芯重建模型",
+        memento: { icon: "🌇", name: "新电芯模型校验表" },
         sketch: {
           scene: "换用新体系电芯后，旧模型可能高估剩余电量。团队如何让估算重新可信？",
           practice: "FEV 团队记录了为固态体系重新建立电量和健康状态模型，并通过测试平台模拟不同工况，验证装到车上前的表现。",
@@ -276,6 +282,7 @@ export const newEnergyReports = [
     quests: [
       {
         period: "上午 · 调试一块电源板",
+        memento: { icon: "🌅", name: "电源板调试记录" },
         sketch: {
           scene: "电源电路仿真正常，刚装好的电路板还需要上台验证。",
           practice: "曹明从电源板安装、调试做起，将实际测试与仿真对照，从功率器件、布线、散热和测量结果寻找原因。",
@@ -284,6 +291,7 @@ export const newEnergyReports = [
       },
       {
         period: "下午 · 查看变流器实测波形",
+        memento: { icon: "☀️", name: "变流器实测波形图" },
         sketch: {
           scene: "多组功率模块要一起工作。输出波形是否稳定，需要在测试台上确认。",
           practice: "瑞途优特记录了怎样在测试中观察多模块的电压和电流波形，并结合采样、控制和保护结果验证变流器。",
@@ -292,6 +300,7 @@ export const newEnergyReports = [
       },
       {
         period: "傍晚 · 验证海岛微电网切换",
+        memento: { icon: "🌇", name: "微电网切换验证单" },
         sketch: {
           scene: "海岛微电网要从接入大电网切到独立运行。切换时能不能继续稳定供电？",
           practice: "浙达能源在洞头示范项目中测试了并网、独立运行和恢复过程，验证逆变器与储能变流器能否平稳切换。",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
 import VoyageNavActions from "./VoyageNavActions";
+import { getCareerReportDesign } from "./career-report-design";
 
 const Report = dynamic(() => import("./Report"));
 const Gear = dynamic(() => import("./Gear"));
@@ -24,8 +25,9 @@ export default function CareerIsland({ sea, occ, initialReport }) {
       if (event.data?.completedCount === 3) recordIslandCompletion(occ.id);
       if (type === "career-island-complete") return;
       if (type === "career-island-return") router.push("/sea/" + sea.id);
-      else if (sea.id === "cs" && occ.id === "llm-algo") router.push("/sea/cs/llm-algo/report");
-      else {
+      else if ((sea.id === "cs" && occ.id === "llm-algo") || getCareerReportDesign(sea.id, occ.id)) {
+        router.push("/sea/" + sea.id + "/" + occ.id + "/report");
+      } else {
         setSceneCompletedCount(event.data?.completedCount);
         setReportOpen(true);
       }

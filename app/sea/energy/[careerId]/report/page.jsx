@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { INDUSTRIES } from "../../../../../game/industries";
-import Report from "../../../../../game/Report";
+import CareerExplorationReport from "../../../../../game/CareerExplorationReport";
 import { newEnergyReports } from "../../../../../game/new-energy-reports";
 
 const { id, name } = INDUSTRIES.find((industry) => industry.id === "energy");
@@ -17,5 +17,5 @@ export default async function EnergyReportPage({ params }) {
   const occ = newEnergyReports.find((report) => report.id === careerId);
   if (!occ) notFound();
 
-  return <Report sea={sea} occ={occ} />;
+  return <CareerExplorationReport key={careerId} sea={sea} occ={occ} />;
 }

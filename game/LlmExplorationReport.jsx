@@ -40,7 +40,7 @@ const islandLetters = [
 ];
 
 
-function LetterWall({ saved, onSave, onRemove }) {
+function LetterWall({ notes, saved, onSave, onRemove }) {
   const [view, setView] = useState(null);
   const [notice, setNotice] = useState(false);
   const focusTarget = useRef(null);
@@ -53,7 +53,7 @@ function LetterWall({ saved, onSave, onRemove }) {
   }, [view]);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
-  const letter = islandLetters.find(item => item.id === view);
+  const letter = notes.find(item => item.id === view);
   function show(next, focusId) {
     focusTarget.current = focusId;
     setView(next);
@@ -72,11 +72,11 @@ function LetterWall({ saved, onSave, onRemove }) {
     <section id="letters" className="card wall-card" aria-label="岛上便签墙">
       <div className="wall-heading">
         <span>LETTERS FROM THE ISLAND</span>
-        <button className="link" id="favorites" type="button" onClick={() => show(saved.length ? "favorites" : islandLetters[0].id, "closeLetter")}>已收藏 <b id="savedNoteCount">{saved.length}</b></button>
+        <button className="link" id="favorites" type="button" onClick={() => show(saved.length ? "favorites" : notes[0].id, "closeLetter")}>已收藏 <b id="savedNoteCount">{saved.length}</b></button>
       </div>
       <div className={"letter-wall" + (view === null ? "" : " reading")}>
         <img src="/report-cork.svg" alt="像素软木板" />
-        {islandLetters.map(({ id, title, label }, i) => (
+        {notes.map(({ id, title, label }, i) => (
           <button key={id} id={"letter-" + id} type="button" className={"letter letter-" + "abc"[i] + (saved.includes(id) ? " is-saved" : "")}
             data-letter={i} aria-label={"打开" + title + "的便签"} inert={view !== null} onClick={() => show(id, "closeLetter")}>
             <img src="/report-paper.svg" alt="" /><i /><span>{title}</span><small>{label}</small><em>点开读一读</em>
@@ -94,12 +94,12 @@ function LetterWall({ saved, onSave, onRemove }) {
                 <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏 · 设为寄语" : "收藏这句话 · 设为寄语"}</button>
                 <small className="back-note">再次点击纸面，返回便签墙</small>
               </> : saved.map(id => {
-                const item = islandLetters.find(candidate => candidate.id === id);
+                const item = notes.find(candidate => candidate.id === id);
                 return <div className="saved-letter" key={id}>
                   <button type="button" onClick={() => show(id, "closeLetter")}>{item.title}</button>
                   <button type="button" aria-label={"取消收藏" + item.title} onClick={() => {
                     onRemove(id);
-                    if (saved.length === 1) show(islandLetters[0].id, "closeLetter");
+                    if (saved.length === 1) show(notes[0].id, "closeLetter");
                     else document.getElementById("closeLetter")?.focus();
                   }}>取消收藏</button>
                 </div>;
@@ -114,25 +114,46 @@ function LetterWall({ saved, onSave, onRemove }) {
   );
 }
 
-const overview = "大模型算法工程师负责设计、训练和微调模型，通过评测找出模型的不足，并优化推理速度和资源占用，让模型能在实际应用中稳定运行。";
+function AbilityStars({ stars }) {
+  return (
+    <span className={styles.abilityStars} role="img" aria-label={"岗位重要度 " + stars + " 星，满分 5 星"}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <span key={index} aria-hidden="true" className={styles.abilityStar}
+          style={{ "--star-fill": Math.min(1, Math.max(0, stars - index)) * 100 + "%" }}>☆</span>
+      ))}
+    </span>
+  );
+}
 
-export default function LlmExplorationReport({ sea, occ }) {
+const llmDetails = {
+  overview: "大模型算法工程师负责设计、训练和微调模型，通过评测找出模型的不足，并优化推理速度和资源占用，让模型能在实际应用中稳定运行。",
+  englishName: "LARGE LANGUAGE MODEL ENGINEER",
+  art: "/career-report-art/llm-algo.webp",
+  artAlt: "大模型算法工程师在海边研究站对比两组评测结果",
+  islandLabel: "01 / AI WATERS",
+  dutiesHint: "从训练和评测到后训练与部署，看看这个岗位实际要做哪些事。",
+  abilityBasis: "依据公开岗位说明，将训练原理、工程实现和评测排在前面，数据与推理则按通用算法岗位的重要程度评定星级。专项岗位侧重点可能不同。",
+  notes: islandLetters,
+};
+
+export default function LlmExplorationReport({ sea, occ, details = llmDetails }) {
   const report = occ.report;
-  const base = foundationCourses[sea.id] ?? [];
+  const { notes, postcardDesign } = details;
+  const base = details.foundation ?? foundationCourses[sea.id] ?? [];
   const journey = "/sea/" + sea.id + "/" + occ.id;
   const progressKey = workdayProgressKey(occ.id);
   const bestProgressKey = bestWorkdayProgressKey(occ.id);
   const actionKey = "zhihai-bay-report-actions:" + occ.id;
   const lettersKey = "zhihai-bay-report-letters:" + occ.id;
   const [letters, setLetters] = useState({ saved: [], activeId: null });
-  const wish = islandLetters.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
+  const wish = notes.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(lettersKey) || "{}");
-      const saved = Array.isArray(stored?.saved) ? islandLetters.map(letter => letter.id).filter(id => stored.saved.includes(id)) : [];
+      const saved = Array.isArray(stored?.saved) ? notes.map(letter => letter.id).filter(id => stored.saved.includes(id)) : [];
       setLetters({ saved, activeId: saved.includes(stored?.activeId) ? stored.activeId : null });
     } catch {}
-  }, [lettersKey]);
+  }, [lettersKey, notes]);
 
   function updateLetters(next) {
     setLetters(next);
@@ -164,7 +185,8 @@ export default function LlmExplorationReport({ sea, occ }) {
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
   }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length]);
-  const mementos = workdayMementos(occ.quests, count);
+  const completedCount = count ?? 0;
+  const mementos = workdayMementos(occ.quests, Math.min(occ.quests.length, 3));
   const specialty = major ? specialtyCourses[major] ?? [] : [];
 
   function toggleAction(i) {
@@ -192,13 +214,13 @@ export default function LlmExplorationReport({ sea, occ }) {
             <span className="px-badge">{sea.name} · {occ.funTitle}</span>
             <div className={styles.heroTitle}>
               <img src="/AI研发岛初稿/看山-挥手.png" alt="" />
-              <div><h1 id="llm-report-title">{occ.name}</h1><span>LARGE LANGUAGE MODEL ENGINEER</span></div>
+              <div><h1 id="llm-report-title">{occ.name}</h1><span>{details.englishName}</span></div>
             </div>
-            <p>{overview}</p>
+            <p>{details.overview ?? occ.shortIntro}</p>
           </div>
         <figure className={styles.heroArt}>
-          <img src="/career-report-art/llm-algo.webp" alt="大模型算法工程师在海边研究站对比两组评测结果" width={480} height={270} />
-          <figcaption>01 / AI WATERS · 大模型算法工程师岛</figcaption>
+          <img src={details.art} alt={details.artAlt} width={480} height={270} />
+          <figcaption>{details.islandLabel} · {occ.name}岛</figcaption>
         </figure>
         </section>
         <nav className={styles.jump} aria-label="报告目录">
@@ -209,7 +231,7 @@ export default function LlmExplorationReport({ sea, occ }) {
         <div className={styles.columns}>
           <article className={styles.center} aria-labelledby="llm-report-title">
             <Section id="work-duties" eyebrow="02 / WHAT YOU DO" title="主要工作内容">
-              <p className={styles.hint}>从训练和评测到后训练与部署，看看这个岗位实际要做哪些事。</p>
+              <p className={styles.hint}>{details.dutiesHint}</p>
               <div className={styles.sketches}>
                 {report.duties.map(({ title, summary, example, sources }) => (
                   <details key={title} className={styles.sketch}>
@@ -253,32 +275,35 @@ export default function LlmExplorationReport({ sea, occ }) {
               <img className={styles.compass} src="/航海道具/罗盘.png" width={28} height={28} alt="" />
               <p className={styles.hint}>点开能力，看看它在工作中的样子。</p>
               <ul className={styles.abilityList}>
-                {report.abilities.map(({ title, weight, description }) => (
+                {report.abilities.map(({ title, stars, description }) => (
                   <li key={title}><details>
                     <summary>
-                      <span className={styles.abilityHead}><strong>{title}</strong><span aria-hidden="true">{weight}</span></span>
-                      <meter min={0} max={100} value={weight} aria-label={title + "：岗位重要度参考"} />
+                      <strong>{title}</strong>
+                      <AbilityStars stars={stars} />
                     </summary>
                     <p>{description}</p>
                   </details></li>
                 ))}
               </ul>
-              <p className={styles.abilityNote}>分数为岗位重要度参考，不是招聘方评分、录用门槛或个人测评。</p>
+              <p className={styles.abilityNote}>星级表示这些能力在该岗位中的相对重要度，供职业探索参考。</p>
               <details className={styles.details}>
                 <summary>查看设定依据</summary>
-                <p>依据公开岗位说明，将训练原理、工程实现和评测排在前面，数据与推理则按通用算法岗位赋分。专项岗位侧重点可能不同。</p>
+                <p>{details.abilityBasis}</p>
                 <SourceList sources={report.abilitySources} />
               </details>
             </Section>
             <Section id="mementos" eyebrow="ISLAND MEMORIES" title="登岛纪念印记">
-              <p className={styles.hint}>{mementos.length ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
+              <p className={styles.hint}>{completedCount ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
               <ul className={styles.stamps}>
-                {occ.quests.map((quest, i) => (
-                  <li key={quest.period} className={i < mementos.length ? styles.unlocked : styles.locked}>
-                    <span aria-hidden="true">{i < mementos.length ? mementos[i].icon : "◇"}</span>
-                    <span>{quest.memento.name}<small>{i < mementos.length ? "已获得" : "未获得"}</small></span>
-                  </li>
-                ))}
+                {mementos.map(({ icon, name }, i) => {
+                  const earned = i < completedCount;
+                  return (
+                    <li key={occ.quests[i].period} className={earned ? styles.unlocked : styles.locked}>
+                      <span aria-hidden="true">{earned ? icon : "◇"}</span>
+                      <span>{name}<small>{earned ? "已获得" : "未获得"}</small></span>
+                    </li>
+                  );
+                })}
               </ul>
             </Section>
             <figure id="wish" className={styles.wish} aria-label="探索寄语">
@@ -289,7 +314,7 @@ export default function LlmExplorationReport({ sea, occ }) {
           </aside>
 
           <aside className={styles.side + " " + styles.rightRail}>
-            <LetterWall saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} />
+            <LetterWall notes={notes} saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} />
             <Section id="routes" eyebrow="05 / OTHER VOYAGES" title="不同的真实航线">
               <p className={styles.hint}>三位从业者的公开经历，看看他们如何从不同起点走到具体工作。</p>
               <div className={styles.routes}>
@@ -330,8 +355,8 @@ export default function LlmExplorationReport({ sea, occ }) {
           <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
-        {previewOpen && <LlmReportPostcard useLlmArtwork name={occ.name}
-          majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}
+        {previewOpen && <LlmReportPostcard useLlmArtwork={!postcardDesign} design={postcardDesign} name={occ.name}
+          majors={report.majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
       </div>
     </main>
   );

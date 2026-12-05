@@ -83,15 +83,12 @@
 .abilityList{display:grid;gap:19px;margin:20px 0 23px}
 .abilityList summary{list-style:none;display:grid;gap:8px;cursor:pointer;padding:0}
 .abilityList summary::-webkit-details-marker{display:none}
-.abilityHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.abilityHead strong{font-size:.9rem;font-weight:400;line-height:1.4;color:#304c3d}
-.abilityHead>span{flex:none;color:#456743;font:400 22px/1.15 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums;text-align:right}
+.abilityList summary strong{font-size:.9rem;font-weight:400;line-height:1.4;color:#304c3d}
+.abilityStars{display:inline-flex;justify-self:start;gap:3px;color:#8b6837;font:400 1rem/1 "Segoe UI Symbol",sans-serif}
+.abilityStar{position:relative;display:block}
+.abilityStar::after{content:"★";position:absolute;inset:0 auto 0 0;width:var(--star-fill);overflow:hidden;color:#95601b}
 .abilityList summary:hover strong,.abilityList details[open] strong{text-decoration:underline;text-underline-offset:3px}
 .abilityList details>p{margin-top:7px;border-left:2px solid #8c9f75;padding-left:8px;color:#425649}
-.abilityList meter{display:block;width:100%;height:7px;appearance:none;border:0;background:#dedfc9;border-radius:2px}
-.abilityList meter::-webkit-meter-bar{background:#dedfc9;border:0;border-radius:2px}
-.abilityList meter::-webkit-meter-optimum-value{background:#668641;border-radius:2px}
-.abilityList meter::-moz-meter-bar{background:#668641;border-radius:2px}
 .abilityCard p.abilityNote{font-size:.7rem;color:#4e6054;line-height:1.55;margin:0}
 .abilityCard .details{margin-top:5px}
 .abilityCard .details summary{font-size:.72rem;padding-bottom:0}
