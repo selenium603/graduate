@@ -117,3 +117,33 @@ test("reviewed painter samples still require live exact text and independent app
   assert.equal((await fixture({ rows: [], items, judge: () => "unsupported" }).run()).status, "insufficient_evidence");
   assert.equal((await fixture({ rows: [], items: [items[0], { ...items[1], ContentText: "这次检索只找到一段与实际创作无关的展览资料。" }] }).run()).status, "insufficient_evidence");
 });
+
+test("a third targeted search runs only when two batches lack independent cases", async () => {
+  const baseline = fixture();
+  await baseline.run();
+  assert.equal(baseline.calls.filter(x => x.host === "developer.zhihu.com").length, 2);
+
+  const searches = [], models = [];
+  const response = await generateBrief("歌手", {
+    env: { ZHIHU_ACCESS_SECRET: "fixture", OPENROUTER_API_KEY: "fixture" },
+    fetchImpl: async (url, options) => {
+      const u = new URL(url);
+      if (u.hostname === "developer.zhihu.com") {
+        searches.push(u.searchParams);
+        return Response.json({ Code: 0, Data: { Items: searches.length < 3 ? hits.slice(0, 1) : hits.slice(1, 2) } });
+      }
+      const data = JSON.parse(JSON.parse(options.body).messages[1].content);
+      models.push(data);
+      const items = models.length === 1
+        ? [modelRows[0], { ...modelRows[1], quote: "  " + modelRows[1].quote + "  " }]
+        : data.map(({ claimId }) => ({ claimId, verdict: "supported" }));
+      return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ items }) } }] });
+    },
+  });
+  assert.equal(searches.length, 3);
+  assert.equal(new Set(searches.map(x => x.get("Query"))).size, 3);
+  assert.ok(searches.every(x => x.get("Count") === "10"));
+  assert.equal(response.status, "ready");
+  assert.equal(response.evidenceCount, 2);
+  assert.deepEqual(models[0].sources.map(s => s.id), ["Z1", "Z2"]);
+});

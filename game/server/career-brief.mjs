@@ -29,7 +29,7 @@ export function sourcesFrom(items) {
     if (url.protocol !== "https:" || !["www.zhihu.com", "zhihu.com", "zhuanlan.zhihu.com"].includes(url.hostname) ||
         url.username || url.password || url.port || !/^\/(?:question\/\d+(?:\/answer\/\d+)?|answer\/\d+|p\/\d+|tardis\/bd\/(?:ans|art)\/\d+)\/?$/.test(url.pathname)) continue;
     const featured = ["article:532409172", "article:647997128"].includes(canonicalPath(url.pathname));
-    const excerpt = clean(item.ContentText, featured ? 1900 : 760);
+    const excerpt = clean(item.ContentText, featured ? 1900 : 1100);
     const keys = [canonicalPath(url.pathname), excerpt];
     if (typeof item.ContentID === "string") keys.push(item.ContentType + ":" + item.ContentID);
     if (!excerpt || keys.some(k => seen.has(k))) continue;
@@ -62,9 +62,10 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
   const options = { signal, redirect: "error", cache: "no-store" };
   const keys = [...new Set([env.ZHIHU_ACCESS_SECRET, env.ZHIHU_ACCESS_SECRET_BACKUP].map(value => value?.trim()).filter(Boolean))];
   const model = env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4-flash";
-  async function search(query) {
+  const startedAt = Date.now();
+  async function search(query, count = 10) {
     const url = new URL(searchURL);
-    url.search = new URLSearchParams({ Query: query, Count: "6" });
+    url.search = new URLSearchParams({ Query: query, Count: String(count) });
     for (const key of keys) {
       try {
         const response = await fetchImpl(url, { ...options, signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
@@ -106,43 +107,72 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
   }
 
   const queries = occupation === "画家"
-    ? ["天然 每日速写 插画 专访", "唐群伟 漆画 创作 专访"]
-    : ["工作日常 从业自述", "入行 项目经历 发展路径 专访"].map(s => occupation + " " + s);
+    ? ["天然 每日速写 插画 专访", "唐群伟 漆画 创作 专访", "职业画家 工作室 绘画 专访"]
+    : occupation === "歌手"
+      ? ["歌手 排练 演出 亲身经历", "独立唱作人 录音 演出 自述", "现场歌手 驻唱 工作日常 第一人称"]
+      : ["工作日常 我的一天", "从业者 专访 工作怎么做", "亲身经历 实际工作 经验分享"].map(s => occupation + " " + s);
   const batches = [];
-  // Keep it sequential: a throttled first batch must not start a second request.
-  for (const query of queries) batches.push(...await search(query));
-  const sources = sourcesFrom(batches).filter(s => !excludeTitle.test(s.title));
+  // Keep it sequential: a throttled batch must not launch more requests.
+  for (const query of queries.slice(0, 2)) batches.push(await search(query, occupation === "画家" ? 6 : 10));
+  const interleaved = Array.from({ length: 10 }, (_, i) => batches.flatMap(batch => batch[i] ? [batch[i]] : [])).flat();
+  const eligible = (items) => sourcesFrom(items).filter(s => !excludeTitle.test(s.title));
+  let sources = eligible(interleaved);
   const insufficient = { occupation, status: "insufficient_evidence" };
-  if (sources.length < 2) return insufficient;
-  const rows = await ask(
-    '只选目标职业具名从业者的自述或直接采访；排除培训招生、广告、转述、邻近岗。画家不等于商业插画师，除非材料明确也从事绘画创作且事实是这方面的。优先选不同人的日常，最多6条。person必须是来源author（self）或明确署名的受访者（interview，姓名在专访标题或连续quote中）。quote必须逐字复制摘要中的连续15至350字，包含证明当前方向及单个事实的必要上下文。前景只写已发生的路径。返回 {"items":[{"id":"来源编号","kind":"self或interview","person":"姓名或笔名","direction":"方向","section":"work或outlook","claim":"一句单一事实","quote":"连续原文"}]}。证据不足返回空列表。',
-    { occupation, sources: sources.map(({ url, ...source }) => source) }, 2000, "model_extract");
-  const hints = occupation === "画家" ? painterHints.flatMap(hint => {
-    const source = sources.find(s => new URL(s.url).pathname.replace(/\/$/, "") === hint.path &&
-      s.title.includes(hint.person) && s.excerpt.includes(hint.quote));
-    return source ? [{ ...hint, id: source.id, kind: "interview", section: "work" }] : [];
-  }) : [];
-  const optionsForAudit = [...hints, ...rows].slice(0, 8);
-  const candidates = optionsForAudit.flatMap((r, index) => {
-    const source = sources.find(s => s.id === r?.id);
-    if (!source || !["self", "interview"].includes(r.kind) || !["work", "outlook"].includes(r.section) ||
-        !text(r.person, 40) || unusablePerson.test(r.person) || !identity(r.person) ||
-        !text(r.direction, 45) || !text(r.claim, 240) || !text(r.quote, 350) ||
-        r.quote.length < 15 || !source.excerpt.includes(r.quote)) return [];
-    if (r.kind === "self" && identity(source.author) !== identity(r.person)) return [];
-    if (r.kind === "interview" && !r.quote.includes(r.person.trim()) &&
-        !(/采访|专访|对话/.test(source.title) && source.title.includes(r.person.trim()))) return [];
-    return [{ ...r, person: r.kind === "self" ? source.author : r.person.trim(), claimId: "C" + index }];
-  }).slice(0, 8);
   const workRows = rows => rows.filter(r => r.section === "work");
-  const independent = (rows) => new Set(rows.map(r => identity(r.person))).size >= 2 && new Set(rows.map(r => r.id)).size >= 2;
+  const independent = rows => new Set(rows.map(r => identity(r.person))).size >= 2 && new Set(rows.map(r => r.id)).size >= 2;
+
+  async function extract(pool, batchId, auditHints = false) {
+    if (!pool.length) return [];
+    const rows = await ask(
+      '只选目标职业具名从业者的自述或直接采访；排除培训招生、广告、转述、邻近岗。只要材料能证明一项具体日常，就先保留该案例，不要求材料覆盖整个职业。歌手可包含独立唱作或驻唱，但只写材料能证明的唱作、排练、录音或演出工作。画家不等于商业插画师，除非材料明确也从事绘画创作且事实是这方面的。优先选不同人的日常，最多6条。person必须是来源author（self）或明确署名的受访者（interview，姓名在专访标题或连续quote中）。quote必须逐字复制摘要中的连续15至350字，包含证明当前方向及单个事实的必要上下文。前景只写已发生的路径。返回 {"items":[{"id":"来源编号","kind":"self或interview","person":"姓名或笔名","direction":"方向","section":"work或outlook","claim":"一句单一事实","quote":"连续原文"}]}。证据不足返回空列表。',
+      { occupation, sources: pool.map(({ url, ...source }) => source) }, 2300, "model_extract");
+    const hints = auditHints && occupation === "画家" ? painterHints.flatMap(hint => {
+      const source = pool.find(s => new URL(s.url).pathname.replace(/\/$/, "") === hint.path &&
+        s.title.includes(hint.person) && s.excerpt.includes(hint.quote));
+      return source ? [{ ...hint, id: source.id, kind: "interview", section: "work" }] : [];
+    }) : [];
+    const optionsForAudit = [...hints, ...rows].slice(0, 8);
+    return optionsForAudit.flatMap((r, index) => {
+      const source = pool.find(s => s.id === r?.id);
+      const quote = typeof r?.quote === "string" ? r.quote.replace(/\s+/gu, " ").trim() : "";
+      if (!source || !["self", "interview"].includes(r.kind) || !["work", "outlook"].includes(r.section) ||
+          !text(r.person, 40) || unusablePerson.test(r.person) || !identity(r.person) ||
+          !text(r.direction, 45) || !text(r.claim, 240) || !text(quote, 350) ||
+          quote.length < 15 || !source.excerpt.includes(quote)) return [];
+      if (r.kind === "self" && identity(source.author) !== identity(r.person)) return [];
+      if (r.kind === "interview" && !quote.includes(r.person.trim()) &&
+          !(/采访|专访|对话/.test(source.title) && source.title.includes(r.person.trim()))) return [];
+      return [{ ...r, quote, person: r.kind === "self" ? source.author : r.person.trim(), claimId: batchId + index }];
+    });
+  }
+
+  const firstPool = sources.slice(0, 16);
+  let candidates = firstPool.length >= 2 ? await extract(firstPool, "C", true) : [];
+  if (!independent(workRows(candidates)) && !signal.aborted && timeoutMs - (Date.now() - startedAt) > 9000) {
+    const seen = new Set((firstPool.length < 2 ? [] : firstPool).map(s => s.id));
+    sources = eligible([...interleaved, ...await search(queries[2])]);
+    const fresh = sources.filter(s => !seen.has(s.id));
+    const minimumFresh = firstPool.length < 2 ? 2 : 1;
+    const extra = fresh.length >= minimumFresh ? await extract(fresh.slice(0, 10), "D", firstPool.length < 2) : [];
+    candidates = [...candidates, ...extra];
+  }
   if (!independent(workRows(candidates))) return insufficient;
+  // Prioritize one observation per person and source, then keep remaining slots for context.
+  const diverse = [], overflow = [];
+  for (const row of candidates) {
+    if (row.section === "work" && !diverse.some(other => other.id === row.id || identity(other.person) === identity(row.person))) diverse.push(row);
+    else overflow.push(row);
+  }
+  candidates = [...diverse, ...overflow].slice(0, 8);
   const references = rows => sources.filter(s => rows.some(r => r.id === s.id)).map(({ id, title, url }) => ({ id, title, url }));
   let verdicts;
   try {
     const judgments = await ask(
-      '每条独立判断claim是否全部由同条quote明确支持，只判断，不扩写、不用常识、不能借别条补证。授权意向不等于成交；做过角色设计不等于辞职或出版。一条里若有任何无依据的事实，整条判unsupported。返回 {"items":[{"claimId":"原编号","verdict":"supported或unsupported"}]}，每条一次。',
-      candidates.map(({ claimId, claim, quote }) => ({ claimId, claim, quote })), 450, "model_verify");
+      '每条独立判断claim是否全部由同条quote明确支持。另核对这是不是person在目标职业中的亲身工作：可用来源标题和署名确认采访关系，不能把转述、评论、邻近职业当作从业者本人的经验。业内笔名可以，不因昵称与职业名称不同而拒绝；证据不足就判unsupported。只判断，不扩写、不用常识、不能借别条补证。授权意向不等于成交；做过角色设计不等于辞职或出版。一条里若有任何无依据的事实，整条判unsupported。返回 {"items":[{"claimId":"原编号","verdict":"supported或unsupported"}]}，每条一次。',
+      candidates.map(({ claimId, claim, quote, person, kind, direction, id }) => {
+        const source = sources.find(s => s.id === id);
+        return { claimId, claim, quote, occupation, person, kind, direction, title: source.title, author: source.author };
+      }), 450, "model_verify");
     verdicts = new Map(judgments.map(row => [row?.claimId, row?.verdict]));
     if (judgments.length !== candidates.length || verdicts.size !== candidates.length ||
         !candidates.every(c => ["supported", "unsupported"].includes(verdicts.get(c.claimId)))) throw unavailable("model_verify");

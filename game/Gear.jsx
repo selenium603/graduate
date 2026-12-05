@@ -91,7 +91,7 @@ function Atlas({ industries, sail }) {
   );
 }
 
-const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "半导体产业"];
+const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "新能源产业"];
 
 function Compass({ industries, sail, close, loading }) {
   const [brief,setBrief]=useState("");

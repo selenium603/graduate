@@ -3,7 +3,7 @@ import { generateBrief } from "./career-brief.mjs";
 
 export function createBriefHandler({ generate = generateBrief, now = Date.now,
   model = () => process.env.OPENROUTER_MODEL,
-  ttl = { ready: 6 * 60 * 60 * 1000, insufficient_evidence: 15 * 60 * 1000 },
+  ttl = { ready: 6 * 60 * 60 * 1000, insufficient_evidence: 3 * 60 * 1000 },
 } = {}) {
   const cache = new Map(), pending = new Map(), visitors = new Map();
   let windowEnd = 0, total = 0;
@@ -14,7 +14,7 @@ export function createBriefHandler({ generate = generateBrief, now = Date.now,
     const input = await request.json().catch(() => null);
     const name = occupationName(input?.occupation);
     if (!name || vagueOccupation(name)) return reply({ status: "invalid_input" }, 400);
-    const key = JSON.stringify([2, model(), name]);
+    const key = JSON.stringify([3, model(), name]);
     const time = now(), cached = cache.get(key);
     if (cached?.until > time) return reply(cached.data);
     if (cached) cache.delete(key);
