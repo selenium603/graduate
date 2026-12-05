@@ -1,0 +1,20 @@
+{
+  "画家": [
+    {
+      "direction": "独立创作",
+      "major": "绘画",
+      "topics": "可了解素描、色彩、写生与创作基础。",
+      "school": "中央美术学院",
+      "url": "https://www.cafa.edu.cn/sp/nljg/?j=110",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "direction": "商业视觉创作",
+      "major": "视觉传达设计",
+      "topics": "可了解信息组织、视觉叙事和跨媒介表达。",
+      "school": "中国美术学院",
+      "url": "https://zb.caa.edu.cn/info/1029/1474.htm",
+      "verifiedAt": "2026-12-05"
+    }
+  ]
+}

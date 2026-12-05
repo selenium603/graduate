@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import CareerBriefDialog from "./CareerBriefDialog";
+import { occupationName, vagueOccupation } from "./brief-name.mjs";
 import { industryStatusLabels } from "./industries";
 import { matchIndustries } from "./interest-match";
 import { SCOPE_STOPS } from "./telescope";
@@ -92,12 +94,16 @@ function Atlas({ industries, sail }) {
 const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "半导体产业"];
 
 function Compass({ industries, sail, close, loading }) {
+  const [brief,setBrief]=useState("");
+  const briefTrigger=useRef(null);
   const queryId = useId();
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const available = openIndustries(industries ?? []);
   const [destination] = matchIndustries(term, industries ?? [], { preferSpecific: true });
   const match = destination?.status === "open" ? destination : null;
+  const occupation = destination ? "" : occupationName(query);
+  const canBrief = Boolean(occupation && !vagueOccupation(occupation));
   const angle = match
     ? match.angle
     : term
@@ -127,6 +133,16 @@ function Compass({ industries, sail, close, loading }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {canBrief && (
+            <section className="compass-brief-card" aria-label="职业资料报告">
+              <h3 role="status">{occupation}暂时没有专属岛屿</h3>
+              <p>看看从业者怎么工作、有哪些发展方向，以及要学什么。</p>
+              <button ref={briefTrigger} className="compass-brief-button" type="button"
+                aria-haspopup="dialog" onClick={() => setBrief(occupation)}>
+                查看{occupation}的资料报告
+              </button>
+            </section>
+          )}
           <h3>当前风向参考</h3>
           <div className="compass-references">
             {COMPASS_REFERENCES.map((name) => (
@@ -135,15 +151,19 @@ function Compass({ industries, sail, close, loading }) {
               </button>
             ))}
           </div>
-          <p className="compass-status" role="status">
-            {match ? "指针已锁定：" + match.name
-              : destination ? destination.name + " · 暂未开放"
-              : term ? "暂未找到对应海域"
-              : ""}
-          </p>
+          {!canBrief && (
+            <p className="compass-status" role="status">
+              {match ? "指针已锁定：" + match.name
+                : destination ? destination.name + " · 暂未开放"
+                : vagueOccupation(occupation) ? "请写具体职业，例如平面设计师。"
+                : term ? "暂未找到对应海域"
+                : ""}
+            </p>
+          )}
+          {brief && <CareerBriefDialog name={brief} close={()=>{setBrief("");requestAnimationFrame(()=>briefTrigger.current?.focus());}} />}
           {match ? (
             <button className="px-btn px-btn-grass" onClick={() => sail(match.id)}>扬帆起航 →</button>
-          ) : term && (
+          ) : term && !canBrief && (
             <div className="compass-destinations">
               {available.map((industry) => (
                 <button className="px-btn" key={industry.id} onClick={() => sail(industry.id)}>

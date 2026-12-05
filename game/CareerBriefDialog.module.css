@@ -1,0 +1,31 @@
+.sheet {
+  margin: auto; width: min(586px, calc(100vw - 28px)); max-height: 88dvh; padding: 0;
+  border: 2px solid #b89551; border-radius: 18px; background: #fff8e8; color: #35382d;
+  box-shadow: 0 12px 42px #233a4350;
+}
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet::backdrop { background: #19334080; }
+.header, .footer { padding: 15px 22px; flex: none; background: #f7ecd1; }
+.header { display: flex; gap: 12px; align-items: center; }
+.header img { flex: none; object-fit: contain; image-rendering: pixelated; }
+.header button { margin-left: auto; flex: none; align-self: flex-start; }
+.header h2 { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.body { min-height: 0; overflow: auto; padding: 16px 22px; }
+.body h3 { margin: 14px 0 8px; font-weight: 750; }
+.card { margin: 8px 0; padding: 12px; background: #fffcf4; border: 1px solid #e6d7b4; border-radius: 8px; }
+.sheet p { margin: 6px 0; line-height: 1.65; overflow-wrap: anywhere; }
+.sheet a { display: block; color: #365846; text-decoration: underline; overflow-wrap: anywhere; }
+.sheet button { padding: 6px 12px; border: 1px solid #bba778; border-radius: 8px; cursor: pointer; }
+.sheet :focus-visible { outline: 2px solid #365846; outline-offset: 3px; }
+.tabs, .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button[aria-selected="true"] { background: #365846; color: white; }
+.badges li { padding: 3px 9px; font-size: .875rem; border-radius: 1rem; background: #efe3c6; }
+.footer { text-align: right; }
+@media (max-width: 420px) {
+  .header, .body, .footer { padding-left: 13px; padding-right: 13px; }
+  .header h2 { font-size: 18px; }
+}
+
+.evidenceNote { margin: 0; padding: 14px 16px; border: 1px solid #e6d7b4; border-radius: 12px; background: #fffcf4; }
+.evidenceNote h3 { margin: 0 0 7px; font-size: 1.04rem; }
+.evidenceNote p:last-child { margin-bottom: 0; color: #655746; }

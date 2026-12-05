@@ -162,8 +162,16 @@ html body .gear-sheet > header > .px-btn {
   padding: 0; width: 38px; min-width: 38px; height: 38px;
   font-size: 22px; line-height: 1; border-radius: 50%;
 }
-html body .gear-sheet.compass-sheet > header > .px-btn::after { content: none; }
-html body .gear-sheet.compass-sheet > header > .px-btn { color: var(--ui-ink); text-indent: 0; }
+html body .gear-sheet:is(.compass-sheet, .atlas-wide, .scope-sheet) > header > .px-btn {
+  flex: 0 0 38px;
+  border: 2px solid #f2e4d0;
+  background: #faf1e5;
+  color: var(--ui-ink);
+  box-shadow: none;
+}
+html body .gear-sheet:is(.compass-sheet, .atlas-wide, .scope-sheet) > header > .px-btn:hover:not(:disabled) {
+  border-color: var(--ui-ring);
+}
 html body :is(.compass-query, .atlas-query, .gear-sheet textarea, .gear-sheet select) {
   background: var(--ui-paper); border: 1px solid #c99a58; border-radius: 12px;
   color: var(--ui-ink); box-shadow: none;
@@ -317,8 +325,6 @@ html body .island-report input[type=checkbox] { accent-color: #9b6225; }
   html body.career-ui :is(.wecom-header,.wecom-footer,.npc-profile-card) { padding-block: 6px; }
 }
 
-/* Keep existing controls legible when local styles draw their own close icon. */
-html body .gear-sheet.compass-sheet > header > .px-btn::before { content: none; }
 html body.career-ui #modal-rag > .modal-card { max-width: 860px; }
 html body .career-ui .island-report > header { background: var(--ui-panel) !important; }
 html body.career-ui .px-tag { border-color: var(--ui-edge); border-radius: 999px; box-shadow: none; }
