@@ -22,6 +22,7 @@ export default function CareerIsland({ sea, occ, initialReport }) {
       if (type === "career-island-complete") return;
       if (type === "career-island-return") router.push("/sea/" + sea.id);
       else if (sea.id === "cs" && occ.id === "llm-algo") router.push("/sea/cs/llm-algo/report");
+      else if (sea.id === "cs" && occ.id === "ai-product-manager") router.push("/sea/cs/ai-product-manager/report");
       else {
         setSceneCompletedCount(event.data?.completedCount);
         setReportOpen(true);

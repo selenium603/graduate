@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SEAS } from "../../../../../game/data";
 import { hasExperience } from "../../../../../game/catalog";
 import Island from "../../../../../game/Island";
+import AiProductManagerReport from "../../../../../game/AiProductManagerReport";
 import LlmExplorationReport from "../../../../../game/LlmExplorationReport";
 
 export function generateStaticParams() {
@@ -16,6 +17,9 @@ export default async function IslandReportPage({ params }) {
   const occ = sea?.occupations.find(({ id }) => id === career);
   if (!hasExperience(occ)) notFound();
   const seaInfo = { id: sea.id, name: sea.name };
+  if (industry === "cs" && career === "ai-product-manager") {
+    return <AiProductManagerReport sea={seaInfo} occ={occ} />;
+  }
   if (industry === "cs" && career === "llm-algo") {
     return <LlmExplorationReport sea={seaInfo} occ={occ} />;
   }
