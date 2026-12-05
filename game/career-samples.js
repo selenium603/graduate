@@ -280,6 +280,69 @@ export const llmCareer = {
   threshold: "中科院自动化所实习案例：硕博优先，欢迎优秀本科生，要求熟练使用 Python 和 PyTorch。\n安克创新算法专家社招案例：硕士以上学历，博士为佳。",
   thresholdSources: [internshipRecruiting, hiring],
   report: {
+    abilities: [
+      {
+        "title": "大模型原理与训练",
+        "weight": 95,
+        "description": "理解 Transformer 的基本结构，能比较预训练、指令微调和后训练方案，判断模型为什么变好或变差。"
+      },
+      {
+        "title": "Python 与深度学习框架",
+        "weight": 90,
+        "description": "用 Python 和 PyTorch 等框架处理样本、跑训练和检查日志，把实验写成可复现的流程。"
+      },
+      {
+        "title": "模型评测与错例分析",
+        "weight": 90,
+        "description": "按任务设计评测集和指标，比较不同版本，找到总分掩盖的错误。"
+      },
+      {
+        "title": "数据筛选与对照实验",
+        "weight": 85,
+        "description": "检查训练样本质量，记录数据版本和实验参数；一次尽量只改一项，分清差异从哪来。"
+      },
+      {
+        "title": "推理优化与部署",
+        "weight": 80,
+        "description": "对比延迟、吞吐、显存和回答质量。对以推理优化为主的岗位，这项会更重要。"
+      }
+    ],
+    abilitySources: [
+      {
+        "title": "百度校招 · 大模型算法工程师",
+        "url": "https://talent.baidu.com/jobs/detail/GRADUATE/ab5ec82f-a8be-4b4a-8e6f-5debc34ea804"
+      },
+      {
+        "title": "数字政通校招 · 大模型研发工程师",
+        "url": "https://egova.zhiye.com/campus/detail?jobAdId=2ce22d1c-cdc3-4874-82df-18081807b641"
+      }
+    ],
+    duties: [
+      {
+        title: "模型训练与微调",
+        summary: "筛选训练样本，比较全量微调、LoRA 等方案，用训练和验证结果判断改动是否有效。",
+        example: "原报告的 Qwen2-1.5B 实验中，全量微调的训练损失下降，验证损失却上升；用同一份数据跑 LoRA 后，验证损失也下降了。两轮参数略有差异，不能只凭这一对曲线断定哪种方法普遍更好。",
+        sources: [modelTrainingRecruiting, experiment],
+      },
+      {
+        title: "模型评测与错例分析",
+        summary: "按任务或学科拆开看表现，检查错例和运行日志，找出总分掩盖的问题。",
+        example: "原报告收录的 OpenCompass 评测中，Qwen-7B-Base 在 CMMLU 农学和艺术分项分别得了 59.17 和 90.62 分。",
+        sources: [evaluationRecruiting, evaluationArticle],
+      },
+      {
+        title: "模型后训练与行为改进",
+        summary: "把不符合要求的输出归类，明确希望模型如何改进，再把判断转成训练能使用的规则。",
+        example: "图像编辑案例中，Zony 和同事先梳理画面不自然的地方，再为图像真实感设计奖励规则，用于模型后训练。",
+        sources: [internship],
+      },
+      {
+        title: "推理优化与部署",
+        summary: "测响应速度、显存或内存占用和高峰吞吐，比较压缩或量化前后的质量，判断模型能否满足线上或端侧要求。",
+        example: "原报告的端侧方向案例包括面向手机和眼镜的模型压缩、量化与解码加速。部署时不能只看更快或更省内存，还要看回答质量是否下降。",
+        sources: [onDeviceRecruiting, future],
+      },
+    ],
     people: [
       {
         name: "刘聪NLP", initials: "刘", role: "算法架构师 · 知乎作者",
@@ -328,7 +391,7 @@ export const llmCareer = {
     ],
     actions: [
       "对比两条大学专业路线。选同一所大学的计算机科学与技术和人工智能专业，各找一门特色课，看看它们分别怎样用到模型部署或模型训练。",
-      "试听一节大学《机器学习》里讲过拟合的入门课。回到职业速写的微调案例，用自己的话解释：为什么训练成绩变好，工程师还要检查模型在新题上的表现？",
+      "试听一节大学《机器学习》里讲过拟合的入门课。回到「主要工作内容」里的微调案例，用自己的话解释：为什么训练成绩变好，工程师还要检查模型在新题上的表现？",
       "体验一次模型评测。给两个 AI 同一段课本材料，请它们用原文证据回答三个问题。用同一套标准比较答案，挑一个错例写下漏掉了哪条证据。",
       "从人物路线里选一个方向深入看。读刘聪NLP的微调文章或 Zony 的图像后训练访谈，记下他们想解决的问题、用什么判断改进有没有效果，再从报告的课程里挑一门最想了解的课。",
     ],

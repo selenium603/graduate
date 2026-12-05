@@ -20,6 +20,7 @@ export default function CareerIsland({ sea, occ, initialReport }) {
       if (type !== "career-island-report" && type !== "career-island-return") return;
       record("islands", occ.id);
       if (type === "career-island-return") router.push("/sea/" + sea.id);
+      else if (sea.id === "cs" && occ.id === "llm-algo") router.push("/sea/cs/llm-algo/report");
       else {
         setSceneCompletedCount(event.data?.completedCount);
         setReportOpen(true);
@@ -38,6 +39,9 @@ export default function CareerIsland({ sea, occ, initialReport }) {
       <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start" }}>
         <Link className="px-btn" href={"/sea/" + sea.id}>← 返回海域</Link>
         <strong>{sea.name}　›　{occ.name}岛</strong>
+        {sea.id === "cs" && occ.id === "llm-algo" && (
+          <Link className="px-btn" style={{ marginLeft: "auto" }} href="/sea/cs/llm-algo/report">查看探索报告 →</Link>
+        )}
       </div></header>
       <iframe ref={frame} title={occ.name + "岛探索场景"} src={"/llm-island-scene.html?career=" + occ.id}
         style={{ display: "block", width: "min(100%, max(80vw, 640px))", height: "calc(100dvh - 56px)", margin: "0 auto", border: 0 }} />

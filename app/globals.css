@@ -374,13 +374,16 @@ aside.shore-letter{position:absolute;z-index:20;inset:12px 12px auto auto;width:
 @media(max-width:600px) { .career-path { grid-template-columns:1fr; } }
 .island-report .report-wish { padding:clamp(40px,7vw,86px) 18px; text-align:center; }
 .island-report .report-wish p { margin:14px auto 0; max-width:34em; font-size:clamp(17px,2vw,22px); line-height:1.8; text-wrap:balance; }
-.island-report a[target="_blank"] {
+.island-report a[target="_blank"],
+.llm-report-source-links a[target="_blank"] {
   display:inline-block; padding:5px 11px; border:1px dashed #77959d;
   border-left:4px solid #527986; background:#e8f1f2; color:#294e59;
   text-decoration:none; font-size:13px; font-weight:600;
 }
-.island-report a[target="_blank"]:hover { background:#d5e7eb; border-color:#496f7a; }
-.island-report a[target="_blank"]:focus-visible { outline:2px solid #345f6d; outline-offset:3px; }
+.island-report a[target="_blank"]:hover,
+.llm-report-source-links a[target="_blank"]:hover { background:#d5e7eb; border-color:#496f7a; }
+.island-report a[target="_blank"]:focus-visible,
+.llm-report-source-links a[target="_blank"]:focus-visible { outline:2px solid #345f6d; outline-offset:3px; }
 .course-applications summary { width:fit-content; max-width:100%; }
 .course-applications dl { max-width:48em; margin-top:12px; display:grid; gap:10px; }
 .course-applications dl > div { display:grid; grid-template-columns:clamp(6em,16%,9em) minmax(0,1fr); gap:14px; line-height:1.65; }

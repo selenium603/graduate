@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SEAS } from "../../../../../game/data";
 import { hasExperience } from "../../../../../game/catalog";
 import Island from "../../../../../game/Island";
+import LlmExplorationReport from "../../../../../game/LlmExplorationReport";
 
 export function generateStaticParams() {
   return SEAS.filter(sea => sea.id !== "energy").flatMap(sea =>
@@ -14,5 +15,9 @@ export default async function IslandReportPage({ params }) {
   const sea = SEAS.find(({ id }) => id === industry);
   const occ = sea?.occupations.find(({ id }) => id === career);
   if (!hasExperience(occ)) notFound();
-  return <Island key={career} sea={{ id: sea.id, name: sea.name }} occ={occ} initialReport />;
+  const seaInfo = { id: sea.id, name: sea.name };
+  if (industry === "cs" && career === "llm-algo") {
+    return <LlmExplorationReport sea={seaInfo} occ={occ} />;
+  }
+  return <Island key={career} sea={seaInfo} occ={occ} initialReport />;
 }

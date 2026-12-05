@@ -1,0 +1,337 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { workdayMementos, workdayProgressKey } from "./island-progress.mjs";
+import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
+import styles from "./LlmExplorationReport.module.css";
+import LlmReportPostcard from "./LlmReportPostcard";
+import "./LlmExplorationLetters.css";
+
+function Section({ id, eyebrow, title, children, className = "" }) {
+  return (
+    <section id={id} aria-labelledby={id + "-title"} className={styles.panel + " " + className}>
+      <p className={styles.eyebrow}>{eyebrow}</p>
+      <h2 id={id + "-title"}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function SourceList({ sources, buttonLinks = false }) {
+  if (!sources.length) return null;
+  return (
+    <ul className={styles.sources + (buttonLinks ? " llm-report-source-links" : "")}>
+      {sources.map(({ title, url, author, date }) => (
+        <li key={url + title}>
+          <a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a>
+          {(author || date) && <small>{[author, date].filter(Boolean).join(" · ")}</small>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+const islandLetters = [
+  { id: "evaluation", title: "关于错例", label: "EVAL NOTES", text: "总分涨了，先别急着庆祝。去翻翻错例：哪一类题变好了，哪一类反而退步了？下一轮实验，往往就藏在那几条答错的样本里。" },
+  { id: "training", title: "关于对照", label: "TRAINING LOG", text: "一轮只改一个变量。把数据版本、训练配置和随机种子记下来。下次跑出好结果，你得知道它为什么好，而不只是记得它好过。" },
+  { id: "inference", title: "关于上线", label: "INFERENCE CHECK", text: "答对，还要答得及时。上线前，用真实的长短输入测一遍，看看用户要等多久、显存够不够，再决定要不要换推理方案。" },
+];
+
+
+function LetterWall({ saved, onSave, onRemove }) {
+  const [view, setView] = useState(null);
+  const [notice, setNotice] = useState(false);
+  const focusTarget = useRef(null);
+  const noticeTimer = useRef(null);
+  useEffect(() => {
+    if (focusTarget.current) {
+      document.getElementById(focusTarget.current)?.focus();
+      focusTarget.current = null;
+    }
+  }, [view]);
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  const letter = islandLetters.find(item => item.id === view);
+  function show(next, focusId) {
+    focusTarget.current = focusId;
+    setView(next);
+  }
+  function close() {
+    show(null, letter ? "letter-" + letter.id : "favorites");
+  }
+  function keep() {
+    onSave(letter.id);
+    setNotice(true);
+    clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setNotice(false), 1800);
+  }
+
+  return (
+    <section id="letters" className="card wall-card" aria-label="岛上便签墙">
+      <div className="wall-heading">
+        <span>LETTERS FROM THE ISLAND</span>
+        <button className="link" id="favorites" type="button" onClick={() => show(saved.length ? "favorites" : islandLetters[0].id, "closeLetter")}>已收藏 <b id="savedNoteCount">{saved.length}</b></button>
+      </div>
+      <div className={"letter-wall" + (view === null ? "" : " reading")}>
+        <img src="/report-cork.svg" alt="像素软木板" />
+        {islandLetters.map(({ id, title, label }, i) => (
+          <button key={id} id={"letter-" + id} type="button" className={"letter letter-" + "abc"[i] + (saved.includes(id) ? " is-saved" : "")}
+            data-letter={i} aria-label={"打开" + title + "的便签"} inert={view !== null} onClick={() => show(id, "closeLetter")}>
+            <img src="/report-paper.svg" alt="" /><i /><span>{title}</span><small>{label}</small><em>点开读一读</em>
+          </button>
+        ))}
+        <div className="letter-reading" id="letterReading" inert={view === null}>
+          <div id="letterBody">
+            {view !== null && <>
+              <div className="letter-title">
+                <span>{letter ? letter.title : "收藏的寄语"}</span>
+                <button type="button" id="closeLetter" aria-label="返回便签墙" onClick={close}>×</button>
+              </div>
+              {letter ? <>
+                <button type="button" className="letter-message" id="letterMessage" aria-label="读完了，返回便签墙" onClick={close}>{letter.text}</button>
+                <button type="button" className="keep-letter" id="keepLetter" onClick={keep}>{saved.includes(letter.id) ? "已收藏 · 设为寄语" : "收藏这句话 · 设为寄语"}</button>
+                <small className="back-note">再次点击纸面，返回便签墙</small>
+              </> : saved.map(id => {
+                const item = islandLetters.find(candidate => candidate.id === id);
+                return <div className="saved-letter" key={id}>
+                  <button type="button" onClick={() => show(id, "closeLetter")}>{item.title}</button>
+                  <button type="button" aria-label={"取消收藏" + item.title} onClick={() => {
+                    onRemove(id);
+                    if (saved.length === 1) show(islandLetters[0].id, "closeLetter");
+                    else document.getElementById("closeLetter")?.focus();
+                  }}>取消收藏</button>
+                </div>;
+              })}
+            </>}
+          </div>
+        </div>
+      </div>
+      <p className="hint wall-caption">拆开一张小纸条，收藏此刻的共鸣。</p>
+      <div role="status" id="reportLetterToast" className={notice ? "show" : undefined}>{notice ? "已收藏，寄语已更新" : ""}</div>
+    </section>
+  );
+}
+
+const overview = "大模型算法工程师负责设计、训练和微调模型，通过评测找出模型的不足，并优化推理速度和资源占用，让模型能在实际应用中稳定运行。";
+
+export default function LlmExplorationReport({ sea, occ }) {
+  const report = occ.report;
+  const base = foundationCourses[sea.id] ?? [];
+  const journey = "/sea/" + sea.id + "/" + occ.id;
+  const progressKey = workdayProgressKey(occ.id);
+  const actionKey = "zhihai-bay-report-actions:" + occ.id;
+  const lettersKey = "zhihai-bay-report-letters:" + occ.id;
+  const [letters, setLetters] = useState({ saved: [], activeId: null });
+  const wish = islandLetters.find(letter => letter.id === letters.activeId)?.text ?? report.wish;
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(lettersKey) || "{}");
+      const saved = Array.isArray(stored?.saved) ? islandLetters.map(letter => letter.id).filter(id => stored.saved.includes(id)) : [];
+      setLetters({ saved, activeId: saved.includes(stored?.activeId) ? stored.activeId : null });
+    } catch {}
+  }, [lettersKey]);
+
+  function updateLetters(next) {
+    setLetters(next);
+    try { localStorage.setItem(lettersKey, JSON.stringify(next)); } catch {}
+  }
+
+  function saveLetter(id) {
+    updateLetters({ saved: [...new Set([...letters.saved, id])], activeId: id });
+  }
+
+  function removeLetter(id) {
+    updateLetters({ saved: letters.saved.filter(item => item !== id), activeId: letters.activeId === id ? null : letters.activeId });
+  }
+
+  const [count, setCount] = useState(null);
+  const [checked, setChecked] = useState([]);
+  const [major, setMajor] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  useEffect(() => {
+    function read(e) {
+      if (e?.key && e.key !== progressKey && e.key !== actionKey) return;
+      try {
+        setCount(localStorage.getItem(progressKey));
+        const saved = JSON.parse(localStorage.getItem(actionKey) || "[]");
+        setChecked(Array.isArray(saved) ? [...new Set(saved.filter(i => Number.isInteger(i) && i >= 0 && i < report.actions.length))] : []);
+      } catch {}
+    }
+    read();
+    window.addEventListener("storage", read);
+    return () => window.removeEventListener("storage", read);
+  }, [actionKey, progressKey, report.actions.length]);
+  const mementos = workdayMementos(occ.quests, count);
+  const specialty = major ? specialtyCourses[major] ?? [] : [];
+
+  function toggleAction(i) {
+    const next = checked.includes(i) ? checked.filter(n => n !== i) : [...checked, i];
+    setChecked(next);
+    try { localStorage.setItem(actionKey, JSON.stringify(next)); } catch {}
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.bar}>
+        <div className={styles.barInner}>
+          <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知海航图</Link>
+          <span className={styles.barPath}>{sea.name} / 探索报告</span>
+          <Link href={journey} className="px-btn">← 返回岛上</Link>
+        </div>
+      </header>
+      <div className={styles.shell}>
+        <div className={styles.reportHeading}>
+          <p className={styles.eyebrow}>CAREER FIELD NOTES / 职业海图标本</p>
+        </div>
+
+        <section className={styles.hero} aria-labelledby="llm-report-title">
+          <div className={styles.heroCopy}>
+            <span className="px-badge">{sea.name} · {occ.funTitle}</span>
+            <div className={styles.heroTitle}>
+              <img src="/AI研发岛初稿/看山-挥手.png" alt="" />
+              <div><h1 id="llm-report-title">{occ.name}</h1><span>LARGE LANGUAGE MODEL ENGINEER</span></div>
+            </div>
+            <p>{overview}</p>
+          </div>
+        <figure className={styles.heroArt}>
+          <img src="/海上梦幻科技研究岛.png" alt="人工智能海域里的像素科技研究岛" width={480} height={270} />
+          <figcaption>01 / AI WATERS · 大模型算法工程师岛</figcaption>
+        </figure>
+        </section>
+        <nav className={styles.jump} aria-label="报告目录">
+          <a href="#work-duties">主要工作内容</a><a href="#study">专业与课程</a>
+          <a href="#letters">岛上便签墙</a><a href="#routes">真实航线</a><a href="#actions">下一步行动</a>
+        </nav>
+
+        <div className={styles.columns}>
+          <article className={styles.center} aria-labelledby="llm-report-title">
+            <Section id="work-duties" eyebrow="02 / WHAT YOU DO" title="主要工作内容">
+              <p className={styles.hint}>从训练和评测到后训练与部署，看看这个岗位实际要做哪些事。</p>
+              <div className={styles.sketches}>
+                {report.duties.map(({ title, summary, example, sources }) => (
+                  <details key={title} className={styles.sketch}>
+                    <summary><strong>{title}</strong><span>{summary}</span><i aria-hidden="true" /></summary>
+                    <div className={styles.expanded}>
+                      <h3>工作实例</h3><p>{example}</p>
+                      <SourceList sources={sources} />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </Section>
+            <Section id="outlook" eyebrow="03 / THE HORIZON" title="未来五年前景">
+              <p>{report.outlookShort}</p>
+            </Section>
+            <Section id="study" eyebrow="04 / COURSE MAP" title="推荐专业与大学课程">
+              <div className={styles.majors} aria-label="推荐大学专业">
+                {report.majors.map(name => (
+                  <button className="px-btn" key={name} type="button" aria-pressed={major === name}
+                    aria-controls="llm-course-panel" onClick={() => setMajor(major === name ? null : name)}>{name}</button>
+                ))}
+              </div>
+              <div id="llm-course-panel" aria-live="polite">
+                <h3>{sea.name} · 方向基础课</h3>
+                <dl className={styles.courseGrid}>
+                  {base.map(([name, why]) => <div key={name}><dt>{name}</dt><dd>{why}</dd></div>)}
+                </dl>
+                {major && <><h3>{major} · 专业特色课</h3><dl className={styles.courseGrid}>
+                  {specialty.map(name => <div key={name}><dt>{name}</dt>{courseDescriptions[name] && <dd>{courseDescriptions[name]}</dd>}</div>)}
+                </dl></>}
+              </div>
+              <details className={styles.details}>
+                <summary>查看课程在岗位上的应用</summary>
+                <dl className={styles.courseGrid}>{report.courses.map(({ name, why }) => <div key={name}><dt>{name}</dt><dd>{why}</dd></div>)}</dl>
+              </details>
+            </Section>
+          </article>
+
+          <aside className={styles.side + " " + styles.leftRail}>
+            <Section id="abilities" eyebrow="YOUR COMPASS" title="核心能力要求" className={styles.abilityCard}>
+              <img className={styles.compass} src="/航海道具/罗盘.png" width={28} height={28} alt="" />
+              <p className={styles.hint}>点开能力，看看它在工作中的样子。</p>
+              <ul className={styles.abilityList}>
+                {report.abilities.map(({ title, weight, description }) => (
+                  <li key={title}><details>
+                    <summary>
+                      <span className={styles.abilityHead}><strong>{title}</strong><span aria-hidden="true">{weight}</span></span>
+                      <meter min={0} max={100} value={weight} aria-label={title + "：岗位重要度参考"} />
+                    </summary>
+                    <p>{description}</p>
+                  </details></li>
+                ))}
+              </ul>
+              <p className={styles.abilityNote}>分数为岗位重要度参考，不是招聘方评分、录用门槛或个人测评。</p>
+              <details className={styles.details}>
+                <summary>查看设定依据</summary>
+                <p>依据公开岗位说明，将训练原理、工程实现和评测排在前面，数据与推理则按通用算法岗位赋分。专项岗位侧重点可能不同。</p>
+                <SourceList sources={report.abilitySources} />
+              </details>
+            </Section>
+            <Section id="mementos" eyebrow="ISLAND MEMORIES" title="登岛纪念印记">
+              <p className={styles.hint}>{mementos.length ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
+              <ul className={styles.stamps}>
+                {occ.quests.map((quest, i) => (
+                  <li key={quest.period} className={i < mementos.length ? styles.unlocked : styles.locked}>
+                    <span aria-hidden="true">{i < mementos.length ? mementos[i].icon : "◇"}</span>
+                    <span>{quest.memento.name}<small>{i < mementos.length ? "已获得" : "未获得"}</small></span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+            <figure id="wish" className={styles.wish} aria-label="探索寄语">
+              <span className={styles.wishMark} aria-hidden="true">“</span>
+              <blockquote className={styles.wishText} aria-live="polite">{wish}</blockquote>
+              <div className={styles.wishDots} aria-hidden="true"><i /><i /><i /></div>
+            </figure>
+          </aside>
+
+          <aside className={styles.side + " " + styles.rightRail}>
+            <LetterWall saved={letters.saved} onSave={saveLetter} onRemove={removeLetter} />
+            <Section id="routes" eyebrow="05 / OTHER VOYAGES" title="不同的真实航线">
+              <p className={styles.hint}>三位从业者的公开经历，看看他们如何从不同起点走到具体工作。</p>
+              <div className={styles.routes}>
+                {report.people.map(person => (
+                  <details className={styles.route} key={person.name}>
+                    <summary>
+                      <span className={styles.initial} aria-hidden="true">{person.initials}</span>
+                      <span><strong>{person.title}</strong><small>{person.name} · {person.role}</small></span>
+                    </summary>
+                    <div className={styles.expanded}>
+                      <dl className={styles.profile}>
+                        <div><dt>起点</dt><dd>{person.background}</dd></div>
+                        <div><dt>转折</dt><dd>{person.turning}</dd></div>
+                        <div><dt>公开工作</dt><dd>{person.work}</dd></div>
+                      </dl>
+                      <p className={styles.takeaway}>{person.lesson}</p>
+                      <SourceList buttonLinks sources={[
+                        ...(person.profileUrl ? [{ title: "知乎主页", url: person.profileUrl }] : []),
+                        ...person.links.map(([title, url]) => ({ title, url })),
+                      ]} />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </Section>
+            <Section id="actions" eyebrow="06 / NEXT STEPS" title="下一步行动" className={styles.actionSheet}>
+              <p className={styles.hint} role="status">{checked.length}/{report.actions.length} 已完成</p>
+              <progress max={report.actions.length} value={checked.length} aria-label="行动清单进度" />
+              <ul className={styles.checks}>
+                {report.actions.map((action, i) => <li key={action}><label>
+                  <input type="checkbox" checked={checked.includes(i)} onChange={() => toggleAction(i)} /><span>{action}</span>
+                </label></li>)}
+              </ul>
+            </Section>
+          </aside>
+        </div>
+        <div className={styles.reportDock}>
+          <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
+            aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
+        </div>
+        {previewOpen && <LlmReportPostcard name={occ.name}
+          majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}
+      </div>
+    </main>
+  );
+}
