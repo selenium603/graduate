@@ -295,11 +295,15 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
             <Section id="mementos" eyebrow="ISLAND MEMORIES" title="登岛纪念印记">
               <p className={styles.hint}>{completedCount ? "记录你在岛上完成的工作任务。" : "完成岛上任务后获得，回到这里就能看到。"}</p>
               <ul className={styles.stamps}>
-                {mementos.map(({ icon, name }, i) => {
+                {mementos.map(({ icon, name, reportIconSrc }, i) => {
                   const earned = i < completedCount;
                   return (
                     <li key={occ.quests[i].period} className={earned ? styles.unlocked : styles.locked}>
-                      <span aria-hidden="true">{earned ? icon : "◇"}</span>
+                      <span aria-hidden="true">
+                        {earned && reportIconSrc
+                          ? <img src={reportIconSrc} alt="" width={20} height={20} style={{ display: "block", imageRendering: "pixelated" }} />
+                          : earned ? icon : "◇"}
+                      </span>
                       <span>{name}<small>{earned ? "已获得" : "未获得"}</small></span>
                     </li>
                   );
