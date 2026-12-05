@@ -65,3 +65,16 @@
 .close:hover { background: #ffe0a0; }
 .preview { background: var(--ui-soft); border-radius: 15px; }
 .controls small { color: var(--ui-muted); }
+
+.desktopControls { display: none; }
+.manualLink { display: grid; gap: 4px; margin-top: 8px; font-size: .85rem; }
+.manualLink input {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--ui-edge); border-radius: 4px;
+  background: var(--ui-soft); color: var(--ui-ink);
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .desktopControls { display: block; }
+  .mobileControls { display: none; }
+  .withManualLink .image { max-height: calc(94dvh - 192px); }
+}

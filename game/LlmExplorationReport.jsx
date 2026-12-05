@@ -5,7 +5,8 @@ import Link from "next/link";
 import { bestWorkdayProgressKey, getBestWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 import styles from "./LlmExplorationReport.module.css";
-import LlmReportPostcard from "./LlmReportPostcard";
+import LlmReportPostcard, { usePostcardPreview } from "./LlmReportPostcard";
+import { careerReportPath } from "./career-ids.mjs";
 import "./LlmExplorationLetters.css";
 
 function Section({ id, eyebrow, title, children, className = "" }) {
@@ -150,7 +151,8 @@ export default function LlmExplorationReport({ sea, occ }) {
   const [count, setCount] = useState(null);
   const [checked, setChecked] = useState([]);
   const [major, setMajor] = useState(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const reportPath = careerReportPath(sea.id, occ.id);
+  const { previewOpen, openPreview, closePreview } = usePostcardPreview(reportPath);
   useEffect(() => {
     function read(e) {
       if (e?.key && e.key !== progressKey && e.key !== bestProgressKey && e.key !== actionKey) return;
@@ -328,10 +330,10 @@ export default function LlmExplorationReport({ sea, occ }) {
         </div>
         <div className={styles.reportDock}>
           <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
-            aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
+            aria-haspopup="dialog" onClick={openPreview}>生成一页纸报告</button>
         </div>
         {previewOpen && <LlmReportPostcard useLlmArtwork name={occ.name}
-          majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}
+          majors={report.majors} wish={wish} reportPath={reportPath} onDismiss={closePreview} />}
       </div>
     </main>
   );
