@@ -322,6 +322,7 @@ export async function renderReportPostcard({ name, majors: reportMajors, wish, u
 
 const previewParam = "preview";
 const previewValue = "postcard";
+const zhihuHome = "https://www.zhihu.com/";
 
 function getLinkedPreview(reportPath) {
   const url = new URL(window.location.href);
@@ -355,6 +356,8 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
   const [failed, setFailed] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [manualLink, setManualLink] = useState("");
+  const [posterShare, setPosterShare] = useState("");
+  const posterCopied = posterShare === "opened" || posterShare === "popup-blocked";
   const width = useLlmArtwork || design ? llmPostcard.width : W;
   const height = useLlmArtwork || design ? llmPostcard.height : H;
   useEffect(() => {
@@ -386,6 +389,29 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
     }
   }
 
+  async function copyPosterAndOpenZhihu() {
+    if (!imageData) return;
+    setPosterShare("copying");
+    try {
+      // Start the clipboard write inside the click, even while the PNG Blob is being read.
+      const png = fetch(imageData).then(response => response.blob());
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    } catch {
+      setPosterShare("copy-failed");
+      return;
+    }
+    if (!dialog.current?.open) return;
+
+    const zhihuTab = window.open("about:blank", "_blank");
+    if (!zhihuTab) {
+      setPosterShare("popup-blocked");
+      return;
+    }
+    zhihuTab.opener = null;
+    zhihuTab.location.replace(zhihuHome);
+    setPosterShare("opened");
+  }
+
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="llm-postcard-title"
       onCancel={event => { event.preventDefault(); close(); }}
@@ -396,7 +422,7 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
         close();
       }}
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
-      <div className={styles.frame + (manualLink ? " " + styles.withManualLink : "")}>
+      <div className={styles.frame + (manualLink || posterCopied || posterShare === "copy-failed" ? " " + styles.withShareFeedback : "")}>
         <header className={styles.top}>
           <h2 id="llm-postcard-title">一页纸报告预览</h2>
           <button autoFocus type="button" className={styles.close} aria-label="关闭预览" onClick={close}>×</button>
@@ -408,12 +434,22 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
         </div>
         {reportPath && <div className={styles.desktopControls}>
           <div className={styles.controls}>
-            <button className="px-btn px-btn-brass" type="button" onClick={copyReviewLink}>
+            <button className="px-btn px-btn-brass" type="button" disabled={posterShare === "copying"} onClick={copyReviewLink}>
               <span aria-live="polite">{linkCopied ? "评审链接已复制" : "复制评审链接"}</span>
             </button>
             {imageData ? <a className="px-btn" href={imageData} download={`知业解惑-${name}.png`}>下载海报</a> :
               <button className="px-btn" type="button" disabled>下载海报</button>}
+            <button className="px-btn" type="button" disabled={!imageData || posterShare === "copying"} onClick={copyPosterAndOpenZhihu}>
+              {posterShare === "copying" ? "正在复制海报…" : "复制海报并打开知乎"}
+            </button>
           </div>
+          {posterCopied && <p className={styles.shareFeedback} role="status">
+            海报已复制，在知乎「发想法」正文按 Ctrl+V 粘贴。
+            {posterShare === "popup-blocked" && <> <a href={zhihuHome} target="_blank" rel="noopener noreferrer">打开知乎</a></>}
+          </p>}
+          {posterShare === "copy-failed" && <p className={styles.shareFeedback} role="status">
+            未能复制海报，可先下载 PNG，再到知乎添加图片。
+          </p>}
           {manualLink && <div className={styles.manualLink}>
             <label htmlFor="postcard-review-link">请手动复制评审链接</label>
             <input id="postcard-review-link" type="url" readOnly value={manualLink}

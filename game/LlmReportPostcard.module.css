@@ -67,6 +67,8 @@
 .controls small { color: var(--ui-muted); }
 
 .desktopControls { display: none; }
+.shareFeedback { margin: 8px 0 0; text-align: center; font-size: .85rem; }
+.shareFeedback a { text-decoration: underline; }
 .manualLink { display: grid; gap: 4px; margin-top: 8px; font-size: .85rem; }
 .manualLink input {
   width: 100%; padding: 6px 8px; border: 1px solid var(--ui-edge); border-radius: 4px;
@@ -76,5 +78,5 @@
 @media (any-hover: hover) and (any-pointer: fine) {
   .desktopControls { display: block; }
   .mobileControls { display: none; }
-  .withManualLink .image { max-height: calc(94dvh - 192px); }
+  .withShareFeedback .image { max-height: calc(94dvh - 192px); }
 }
