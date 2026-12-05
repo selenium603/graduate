@@ -45,7 +45,7 @@ const SYSTEM_PROMPT = `你是一个职业探索游戏关卡策划。请根据给
       "name": "人物昵称",
       "bio": "头衔与方向",
       "badge": "不超过5个字的角标",
-      "animPreset": "desk_typing | coffee_chill | pace_think | phone_urgent | focus_inspect",
+      "animPreset": "desk_typing | coffee_chill | pace_think | phone_urgent | focus_inspect | notebook_jot | tea_sip | alert_ping",
       "ambientChatter": ["日常冒泡碎碎念1", "日常冒泡碎碎念2"],
       "flipCard": {
         "complaint": "真实吐槽（一句）",
@@ -76,7 +76,7 @@ const SYSTEM_PROMPT = `你是一个职业探索游戏关卡策划。请根据给
 要求：
 1. npcs 固定 3 位，分别对应早（slotIdx: 0）、中（slotIdx: 1）、晚（slotIdx: 2）。
 2. badge 长度严格 <= 5 个字。
-3. animPreset 仅限上述 5 种枚举之一。
+3. animPreset 仅限上述 8 种枚举之一；人物本体保持静止，仅使用身旁的像素微粒提示，不得添加旋转或高频晃动。
 4. workTheater.miniGameType 仅限 "progress_run" | "priority_pick" | "slider_tune" 之一。
 5. 所有事实与细节须贴合输入语料，严禁编造虚构薪资或数据。`;
 
