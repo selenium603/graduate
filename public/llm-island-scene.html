@@ -553,15 +553,13 @@
   #page-island[data-time="night"]   { background: linear-gradient(180deg, #27364F 0%, #3E5575 58%, #233247 58%, #1A2638 100%); }
 
   .top-hud {
-    position: absolute;
-    top: 12px;
-    right: 12px;
+    position: relative;
     z-index: 60;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    gap: 8px;
+    padding-inline: 4px;
     pointer-events: none;
   }
   .top-hud-group {
@@ -578,23 +576,38 @@
     border: 3px solid var(--ink);
     box-shadow: 3px 3px 0 var(--ink);
     border-radius: 2px;
-    padding: 4px 10px;
+    padding: 5px 9px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: clamp(6px,.7vw,14px);
   }
   .clock-icon {
-    width: 26px;
-    height: 26px;
+    flex: none;
+    width: clamp(30px,2.6vw,48px);
+    height: clamp(30px,2.6vw,48px);
     background: var(--parchment-deep);
     border: 2px solid var(--ink);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
+    font-size: clamp(16px,1.5vw,26px);
   }
-  .clock-time { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; display: block; }
-  .clock-sub { font-size: 10px; font-weight: 700; color: var(--ink-soft); display: block; }
+  .clock-time { font-family: ui-monospace, monospace; font-size: clamp(1rem,1.15vw,1.5rem); font-weight: 800; display: block; }
+  .clock-sub { font-size: clamp(.8125rem,.86vw,1.125rem); font-weight: 700; color: var(--ink-soft); display: block; }
+  .top-hud .clock-switch {
+    flex: none;
+    min-height: clamp(36px,2vw,42px);
+    padding: 3px clamp(6px,.6vw,11px);
+    font-size: clamp(.8125rem,.85vw,1rem);
+    white-space: nowrap;
+  }
+  @media (pointer: coarse), (max-width: 650px) {
+    .top-hud .clock-switch { min-height: 44px; }
+  }
+  @media (max-width: 360px) {
+    .stardew-clock { padding-inline: 6px; }
+    .clock-icon { display: none; }
+  }
 
   .onboarding-banner {
     position: fixed;
@@ -1248,7 +1261,6 @@
   }
   .toast.show { display: block; }
   body, #page-island[data-time] { background: transparent; }
-  .island-canvas-frame { width: min(100%, calc((100dvh - 136px) * 16 / 9)); }
   </style>
   <link rel="stylesheet" href="/career-island-ui.css">
   <link rel="stylesheet" href="/dialog-frames/frames.css">
@@ -1259,19 +1271,20 @@
 
     <!-- 16:9 岛屿主舞台 -->
     <div class="island-stage-wrap">
-      <div class="island-canvas-frame">
-        <header class="top-hud">
-          <div class="top-hud-group">
-            <div class="stardew-clock">
-              <div class="clock-icon" id="clock-icon">🌅</div>
-              <div>
-                <span class="clock-time" id="clock-time">09:00 上午</span>
-                <span class="clock-sub" id="clock-weather">晴 · 阳光正好</span>
-              </div>
-              <button class="px-btn" style="padding:3px 8px; font-size:11px; margin-left:4px;" onclick="cycleTime()">切换时段</button>
-            </div>
+      <div class="island-window">
+      <header class="top-hud">
+      <div class="top-hud-group">
+        <div class="stardew-clock">
+          <div class="clock-icon" id="clock-icon" aria-hidden="true">🌅</div>
+          <div aria-live="polite" aria-atomic="true">
+            <span class="clock-time" id="clock-time">09:00 上午</span>
+            <span class="clock-sub" id="clock-weather">晴 · 阳光正好</span>
           </div>
-        </header>
+          <button type="button" class="px-btn clock-switch" onclick="cycleTime()">切换时段</button>
+        </div>
+      </div>
+    </header>
+      <div class="island-canvas-frame">
         <div class="island-bg-layer" id="island-bg-layer"></div>
         <div class="ambient-overlay"></div>
 
@@ -1288,7 +1301,7 @@
 
         <!-- 草帽主角（从左下角木码头出发） -->
         <div class="actor-node" id="player-node">
-          <div class="player-tag">🧭 刘看山</div>
+          <div class="player-tag">刘看山</div>
           <div class="player-sprite-box" id="player-sprite-box">
             <div class="ground-shadow"></div>
             <div class="player-sprite-inner" id="player-sprite-inner">
@@ -1398,9 +1411,19 @@
   </div>
 
       </div>
+      </div>
     </div>
 
     <div class="bottom-progress-bar px-panel" id="bottom-progress"></div>
+    <dialog class="replay-dialog px-panel" id="replay-dialog" aria-labelledby="replay-title" aria-describedby="replay-description">
+      <h2 id="replay-title">再体验一次这座岛？</h2>
+      <p id="replay-description">这座岛会保留「已探索」标记，你的纪念印记和兴趣记录也不会变。本轮任务会从上午重新开始。</p>
+      <p class="replay-error" id="replay-error" role="status" hidden>暂时无法保存进度，当前状态没有重置。请检查浏览器的存储设置，再试一次。</p>
+      <form method="dialog" class="replay-actions">
+        <button class="px-btn" autofocus>先不重玩</button>
+        <button class="px-btn primary" type="button" onclick="confirmReplay()">确认重新游玩</button>
+      </form>
+    </dialog>
   </section>
   <div class="toast" id="toast"></div>
 
@@ -1508,8 +1531,13 @@
   document.title = island.name + " · 知海航图";
   const progressKey = (careerConfig?.island.id ?? (careerParam === "llm-algo" ? "llm" : careerParam)) +
     (["digital-ic", "ic-verify", "pie"].includes(careerParam) ? "-island-workday-v2" : "-island-workday-v1");
+  const bestProgressKey = progressKey + "-best";
+  function readWorkdayCount(storage, key) {
+    const saved = storage.getItem(key);
+    return /^[0-3]$/.test(saved) ? Number(saved) : 0;
+  }
   let savedCount = 0;
-  try { savedCount = Number(localStorage.getItem(progressKey)); } catch {}
+  try { savedCount = readWorkdayCount(localStorage, progressKey); } catch {}
   const completedSlots = new Set([0, 1, 2].filter(i => i < savedCount));
   const chipWelcome = {
     "digital-ic": ["aisf1.svg", "欢迎上岛！数字 IC 设计工程师把产品需求变成电路规则，再用仿真检查它们。", "今天我们一起设计一个按钮计数器，看看长按和再按一次有什么区别。"],
@@ -1562,7 +1590,8 @@
     return inside;
   }
   const playerPos = { left: terrain.dock[0], top: terrain.dock[1] };
-  let npcStateTimers = [];
+  let npcBubbleTimer;
+  let activeNpcBubble;
   let wecomTimers = [];
   let activeWecomNpc = null;
   let theaterDone = false;
@@ -1607,6 +1636,32 @@
     closeModal("modal-lantern");
     parent.postMessage({ type: "career-island-report", completedCount: completedSlots.size }, location.origin);
   }
+  function announceIslandComplete() {
+    parent.postMessage({ type: "career-island-complete", completedCount: completedSlots.size }, location.origin);
+  }
+  function openReplay() {
+    if (completedSlots.size !== island.npcs.length) return;
+    document.getElementById("replay-error").hidden = true;
+    document.getElementById("replay-dialog").showModal();
+  }
+  function resetWorkdayRound(storage) {
+    // Preserve the legacy earned count before clearing only this island's active run.
+    const best = Math.max(readWorkdayCount(storage, bestProgressKey), completedSlots.size);
+    storage.setItem(bestProgressKey, String(best));
+    storage.removeItem(progressKey + "-intro");
+    storage.setItem(progressKey, "0");
+  }
+  function confirmReplay() {
+    if (completedSlots.size !== island.npcs.length) return;
+    try {
+      resetWorkdayRound(localStorage);
+    } catch {
+      document.getElementById("replay-error").hidden = false;
+      return;
+    }
+    announceIslandComplete();
+    location.reload();
+  }
   function applyTime(idx) {
     currentTimeIdx = idx % TIME_META.length;
     const meta = TIME_META[currentTimeIdx];
@@ -1618,8 +1673,9 @@
   }
   function cycleTime() { applyTime(currentTimeIdx + 1); }
   function stopNpcStateMachine() {
-    npcStateTimers.forEach(t => clearTimeout(t));
-    npcStateTimers = [];
+    clearTimeout(npcBubbleTimer);
+    activeNpcBubble?.classList.remove("show");
+    activeNpcBubble = undefined;
   }
 
   const ANIM_PRESET_FX = {
@@ -1640,32 +1696,38 @@
 
   function startNpcStateMachine(npcs) {
     stopNpcStateMachine();
-    npcs.forEach((npc, idx) => {
-      const schedule = () => {
-        const waitMs = 3200 + Math.random() * 2600;
-        const t = setTimeout(() => {
-          const fx = document.getElementById("npc-fx-" + npc.id);
-          if (fx) {
-            fx.textContent = getNpcFxLabel(npc);
-            fx.classList.add("show");
-            npcStateTimers.push(setTimeout(() => fx.classList.remove("show"), 1800));
-          }
-          const chatters = npc.ambientChatter;
-          if (Array.isArray(chatters) && chatters.length > 0 && Math.random() < 0.65) {
-            const amb = document.getElementById("npc-amb-" + npc.id);
-            if (amb) {
-              amb.textContent = chatters[Math.floor(Math.random() * chatters.length)];
-              amb.classList.add("show");
-              clearTimeout(amb._t);
-              amb._t = setTimeout(() => amb.classList.remove("show"), 2600);
-            }
-          }
-          schedule();
-        }, waitMs + idx * 400);
-        npcStateTimers.push(t);
-      };
-      schedule();
-    });
+    const turns = npcs.map(npc => ({
+      npc,
+      lines: [...new Set(Array.isArray(npc.ambientChatter) ? npc.ambientChatter.filter(Boolean) : [])],
+      lineIndex: 0,
+    }));
+    if (!turns.length) return;
+
+    let npcIndex = 0;
+    function showNextBubble() {
+      const turn = turns[npcIndex];
+      npcIndex = (npcIndex + 1) % turns.length;
+      const isChatter = turn.lineIndex < turn.lines.length;
+      const text = isChatter ? turn.lines[turn.lineIndex++] : getNpcFxLabel(turn.npc);
+      if (!isChatter) turn.lineIndex = 0;
+      const bubble = document.getElementById((isChatter ? "npc-amb-" : "npc-fx-") + turn.npc.id);
+      if (!bubble) {
+        npcBubbleTimer = setTimeout(showNextBubble, 700);
+        return;
+      }
+
+      activeNpcBubble = bubble;
+      bubble.textContent = text;
+      bubble.classList.add("show");
+      npcBubbleTimer = setTimeout(() => {
+        bubble.classList.remove("show");
+        activeNpcBubble = undefined;
+        // Leave a gap longer than the fade-out before showing another bubble.
+        npcBubbleTimer = setTimeout(showNextBubble, 700);
+      }, isChatter ? 2600 : 1800);
+    }
+
+    npcBubbleTimer = setTimeout(showNextBubble, 1800);
   }
 
   // Normalized positions of the pedestal feet on each island's original artwork.
@@ -1753,7 +1815,8 @@
       <strong>探索进度</strong>
       <span class="shift-track" aria-label="已完成 ${doneSet.size} 个时段">${["上午","中午","傍晚"].map((label, i) => `<span class="${i < unlockedIdx ? "done" : i === unlockedIdx ? "current" : ""}">${i < unlockedIdx ? "✓ " : ""}${label}</span>`).join("")}</span>
       ${doneSet.size >= 3
-        ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击归航灯笼准备离岛</button>`
+        ? `<button class="px-btn primary" onclick="handleLanternClick()">🏮 点击归航灯笼准备离岛</button>
+           <button class="px-btn replay-trigger" onclick="openReplay()">↻ 重新游玩</button>`
         : `<button class="px-btn primary" onclick="handleNpcClick(island.npcs[${unlockedIdx}].id)">找${cfg.npcs[unlockedIdx].name}谈谈 →</button>`
       }
     `;
@@ -2090,11 +2153,19 @@ function removeWfBtn(btn) {
 
   function finishWecomTask() {
     completedSlots.add(activeWecomNpc.slotIdx);
-    try { localStorage.setItem(progressKey, completedSlots.size); } catch {}
+    try {
+      localStorage.setItem(progressKey, String(completedSlots.size));
+      if (completedSlots.size > readWorkdayCount(localStorage, bestProgressKey)) {
+        localStorage.setItem(bestProgressKey, String(completedSlots.size));
+      }
+    } catch {}
     closeModal("modal-wecom");
     renderIsland();
     const cnt = completedSlots.size;
-    if (cnt >= island.npcs.length) showToast("今天的任务已完成，可以继续聊天，或点击归航灯笼查看报告。");
+    if (cnt >= island.npcs.length) {
+      announceIslandComplete();
+      showToast("今天的任务已完成，可以查看报告，也可以重新游玩。");
+    }
     else showToast(`✨ 已解锁下一时段！也可以点击已完成的 NPC「聊两句？」`);
   }
 
@@ -2250,6 +2321,7 @@ function removeWfBtn(btn) {
     } catch {}
     resetPlayerToDock();
     renderIsland();
+    if (completedSlots.size === island.npcs.length) announceIslandComplete();
   }
   initCareerIsland();
 </script>

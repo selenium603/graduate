@@ -12,13 +12,14 @@ export default function CareerIsland({ sea, occ, initialReport }) {
   const frame = useRef(null);
   const [reportOpen, setReportOpen] = useState(initialReport);
   const [sceneCompletedCount, setSceneCompletedCount] = useState();
-  const { record } = useVoyage();
+  const { recordIslandCompletion } = useVoyage();
   useEffect(() => {
     function handleSceneAction(event) {
       if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
       const type = typeof event.data === "string" ? event.data : event.data?.type;
-      if (type !== "career-island-report" && type !== "career-island-return") return;
-      record("islands", occ.id);
+      if (!["career-island-complete", "career-island-report", "career-island-return"].includes(type)) return;
+      if (event.data?.completedCount === 3) recordIslandCompletion(occ.id);
+      if (type === "career-island-complete") return;
       if (type === "career-island-return") router.push("/sea/" + sea.id);
       else if (sea.id === "cs" && occ.id === "llm-algo") router.push("/sea/cs/llm-algo/report");
       else {
@@ -28,15 +29,15 @@ export default function CareerIsland({ sea, occ, initialReport }) {
     }
     window.addEventListener("message", handleSceneAction);
     return () => window.removeEventListener("message", handleSceneAction);
-  }, [occ.id, record, router, sea.id]);
+  }, [occ.id, recordIslandCompletion, router, sea.id]);
   function closeReport() {
     setReportOpen(false);
     if (initialReport) window.history.replaceState(null, "", "/sea/" + sea.id + "/" + occ.id);
   }
   return (
-    <main className="island-page career-ui" style={{ paddingBottom: 0 }}>
+    <main className="island-page career-ui" style={{ paddingBottom: 0, display: "flex", flexDirection: "column", height: "100dvh" }}>
       <link rel="stylesheet" href="/career-island-ui.css" precedence="island-theme" />
-      <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start" }}>
+      <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start", flexWrap: "wrap" }}>
         <Link className="px-btn" href={"/sea/" + sea.id}>← 返回海域</Link>
         <strong>{sea.name}　›　{occ.name}岛</strong>
         {sea.id === "cs" && occ.id === "llm-algo" && (
@@ -44,7 +45,7 @@ export default function CareerIsland({ sea, occ, initialReport }) {
         )}
       </div></header>
       <iframe ref={frame} title={occ.name + "岛探索场景"} src={"/llm-island-scene.html?career=" + occ.id}
-        style={{ display: "block", width: "min(100%, max(80vw, 640px))", height: "calc(100dvh - 56px)", margin: "0 auto", border: 0 }} />
+        style={{ display: "block", width: "min(100%, max(94vw, 640px))", flex: "1 1 0", minHeight: 0, margin: "0 auto", border: 0 }} />
       {reportOpen && <Report occ={occ} sea={sea} close={closeReport} sceneCompletedCount={sceneCompletedCount} />}
     </main>
   );

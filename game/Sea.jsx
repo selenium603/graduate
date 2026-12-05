@@ -13,8 +13,8 @@ export default function Sea({ sea, chart }) {
   const stage = useRef(null),
     boat = useRef({ x: 0.14, y: 0.76, facing: 1 });
   const [selected, setSelected] = useState(null),
-    [compass, setCompass] = useState(false);
-  const { log } = useVoyage();
+    [gear, setGear] = useState(null);
+  const { log, voyageComplete, reviewVoyage } = useVoyage();
   const occ = sea.occupations.find((o) => o.id === selected);
   useLayoutEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -53,10 +53,16 @@ export default function Sea({ sea, chart }) {
             {sea.occupations.length} 座岛
           </span>
         </div>
-        <div className="flex gap-2 text-xs">
-          <button className="px-btn" onClick={() => setCompass(true)}>
-            🧭 校准罗盘换海
-          </button>
+        <div className="ml-auto flex flex-wrap justify-end gap-2 text-xs">
+          {voyageComplete && <button className="px-btn" type="button" onClick={reviewVoyage}>航行回顾</button>}
+          <div className="flex gap-2 whitespace-nowrap">
+            <button className="px-btn" type="button" aria-haspopup="dialog" onClick={() => setGear("罗盘")}>
+              🧭 校准罗盘换海
+            </button>
+            <button className="px-btn" type="button" aria-haspopup="dialog" onClick={() => setGear("地图")}>
+              <span aria-hidden="true">🗺️</span> 看地图
+            </button>
+          </div>
           <Link className="px-btn" href="/">
             返回首页
           </Link>
@@ -114,7 +120,7 @@ export default function Sea({ sea, chart }) {
           />
         )}
       </div>
-      {compass && <Gear name="罗盘" close={() => setCompass(false)} />}
+      {gear && <Gear name={gear} close={() => setGear(null)} />}
     </main>
   );
 }

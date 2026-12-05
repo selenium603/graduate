@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
-import { normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
+import { bestWorkdayProgressKey, getBestWorkdayCount, normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { Dialog, EvidenceLinks } from "./shared";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 
@@ -37,11 +37,12 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
   const { checks, setChecks } = useVoyage();
   const [savedCompletedCount, setSavedCompletedCount] = useState(0);
   const progressKey = workdayProgressKey(occ.id);
+  const bestProgressKey = bestWorkdayProgressKey(occ.id);
   useEffect(() => {
     function readProgress(event) {
-      if (event?.key && event.key !== progressKey) return;
+      if (event?.key && event.key !== progressKey && event.key !== bestProgressKey) return;
       try {
-        setSavedCompletedCount(normalizeWorkdayCount(window.localStorage.getItem(progressKey)));
+        setSavedCompletedCount(getBestWorkdayCount(window.localStorage, occ.id));
       } catch {
         setSavedCompletedCount(0);
       }
@@ -49,8 +50,8 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
     readProgress();
     window.addEventListener("storage", readProgress);
     return () => window.removeEventListener("storage", readProgress);
-  }, [progressKey]);
-  const mementos = workdayMementos(occ.quests, sceneCompletedCount ?? savedCompletedCount);
+  }, [bestProgressKey, occ.id, progressKey]);
+  const mementos = workdayMementos(occ.quests, Math.max(normalizeWorkdayCount(sceneCompletedCount), savedCompletedCount));
   const [copied, setCopied] = useState(""),
     [manual, setManual] = useState("");
   const r = occ.report,

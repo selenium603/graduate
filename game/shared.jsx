@@ -31,7 +31,7 @@ export function animate(draw, interval = 0) {
   frame = requestAnimationFrame(update);
   return () => cancelAnimationFrame(frame);
 }
-export function Dialog({ title, children, close, className = "", id }) {
+export function Dialog({ title, titleIcon, children, close, className = "", id }) {
   const ref = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -51,7 +51,7 @@ export function Dialog({ title, children, close, className = "", id }) {
       }}
     >
       <header>
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId}>{titleIcon}{title}</h2>
         <button className="px-btn" aria-label="关闭" onClick={close}>
           ×
         </button>

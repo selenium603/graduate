@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { workdayMementos, workdayProgressKey } from "./island-progress.mjs";
+import { bestWorkdayProgressKey, getBestWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 import styles from "./LlmExplorationReport.module.css";
 import LlmReportPostcard from "./LlmReportPostcard";
@@ -121,6 +121,7 @@ export default function LlmExplorationReport({ sea, occ }) {
   const base = foundationCourses[sea.id] ?? [];
   const journey = "/sea/" + sea.id + "/" + occ.id;
   const progressKey = workdayProgressKey(occ.id);
+  const bestProgressKey = bestWorkdayProgressKey(occ.id);
   const actionKey = "zhihai-bay-report-actions:" + occ.id;
   const lettersKey = "zhihai-bay-report-letters:" + occ.id;
   const [letters, setLetters] = useState({ saved: [], activeId: null });
@@ -152,9 +153,9 @@ export default function LlmExplorationReport({ sea, occ }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   useEffect(() => {
     function read(e) {
-      if (e?.key && e.key !== progressKey && e.key !== actionKey) return;
+      if (e?.key && e.key !== progressKey && e.key !== bestProgressKey && e.key !== actionKey) return;
       try {
-        setCount(localStorage.getItem(progressKey));
+        setCount(getBestWorkdayCount(localStorage, occ.id));
         const saved = JSON.parse(localStorage.getItem(actionKey) || "[]");
         setChecked(Array.isArray(saved) ? [...new Set(saved.filter(i => Number.isInteger(i) && i >= 0 && i < report.actions.length))] : []);
       } catch {}
@@ -162,7 +163,7 @@ export default function LlmExplorationReport({ sea, occ }) {
     read();
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
-  }, [actionKey, progressKey, report.actions.length]);
+  }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length]);
   const mementos = workdayMementos(occ.quests, count);
   const specialty = major ? specialtyCourses[major] ?? [] : [];
 

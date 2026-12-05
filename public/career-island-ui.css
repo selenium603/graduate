@@ -40,10 +40,55 @@
 .shift-track span { padding: 3px 8px; background: #e8e1d2; color: #53594d; }
 .shift-track .current { background: var(--water); color: var(--line); }
 .shift-track .done { background: var(--leaf); color: var(--line); }
-.career-ui .player-tag, .career-ui .npc-bubble.task-done {
+.career-ui .player-tag {
   background: var(--paper); color: var(--line); border: 2px solid var(--moss); box-shadow: 2px 2px #75856a;
 }
-.career-ui .npc-bubble.task-active { background: var(--leaf); color: var(--line); border-color: var(--line); box-shadow: 2px 3px #5d7846; }
+/* On-island speech follows the opening boat's soft paper bubble and tail. */
+.career-ui :is(.npc-ambient-msg, .npc-red-q, .npc-fx-particle) {
+  --bubble-fill: rgba(255, 250, 232, .78);
+  background: var(--bubble-fill);
+  color: #23383c;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  text-align: center;
+  filter: drop-shadow(0 2px 2px rgba(25, 55, 63, .23));
+}
+.career-ui :is(.npc-ambient-msg, .npc-red-q, .npc-fx-particle)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 50%;
+  width: 9px;
+  height: 6px;
+  background: var(--bubble-fill);
+  clip-path: polygon(0 0, 100% 0, 12% 100%);
+  pointer-events: none;
+}
+/* Task and follow-up markers are pixel badges, not speech bubbles. */
+.career-ui .npc-bubble {
+  position: relative;
+  padding: 3px 8px;
+  border: 2px solid var(--line);
+  border-radius: 0;
+  color: var(--line);
+  box-shadow: inset 0 2px #fff8, 2px 2px #293738;
+  text-align: center;
+}
+.career-ui .npc-bubble.task-active { background: #f4d17e; }
+.career-ui .npc-bubble.task-done { background: var(--water); }
+.career-ui .npc-bubble.task-done::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 5px;
+  background: currentColor;
+  vertical-align: 2px;
+}
+.career-ui .npc-ambient-msg { padding: 5px 10px; }
+.career-ui .npc-red-q { padding: 2px 7px; color: var(--warn-red); }
+.career-ui .npc-fx-particle { padding: 2px 6px; }
 .career-ui .wecom-header, .career-ui #modal-rag .wecom-header, .career-ui .island-report > header {
   background: #e5edcb !important; color: var(--line); border-bottom: 3px double var(--moss);
 }
@@ -72,9 +117,36 @@
 @keyframes island-water-drift { to { background-position: 8px 2px; } }
 @media (prefers-reduced-motion: reduce) { .career-ui.island-page::before { animation: none; } }
 .career-ui.island-page iframe { position: relative; }
-.career-ui #page-island { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 22px; padding: 14px 14px 12px; }
+.career-ui #page-island { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px 14px 12px; }
 .career-ui .island-stage-wrap { position: relative; inset: auto; min-height: 0; container-type: size; }
-.career-ui .island-canvas-frame { width: min(100cqw, 177.7778cqh); }
+.career-ui .island-window { position: relative; width: min(100cqw, 177.7778cqh); }
+.career-ui .island-window .island-canvas-frame { width: 100%; }
+.career-ui .island-window .top-hud {
+  position: absolute;
+  top: clamp(8px, 1vw, 16px);
+  right: clamp(8px, 1vw, 16px);
+  padding: 0;
+}
+@media (max-width: 650px), (max-height: 560px) {
+  .career-ui #page-island { gap: 10px; padding: 8px 12px; }
+  .career-ui .bottom-progress-bar { max-width: 100%; }
+}
+@media (max-width: 650px) and (min-height: 441px) {
+  .career-ui .island-stage-wrap { align-items: stretch; }
+  .career-ui .island-window {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    width: min(100cqw, calc((100cqh - 84px) * 16 / 9));
+  }
+  .career-ui .island-window .top-hud { position: relative; inset: auto; }
+}
+@media (max-height: 440px) {
+  .career-ui .island-window .clock-icon,
+  .career-ui .island-window .clock-sub { display: none; }
+  .career-ui .island-window .stardew-clock { padding: 2px 6px; }
+}
 .career-ui .bottom-progress-bar { position: static; transform: none; justify-self: center; }
 .career-ui .modal-mask { position: absolute; inset: 0; }
 .career-ui .modal-card { max-height: 100%; overflow-y: auto; }
@@ -84,3 +156,27 @@
 .island-guide .npc-bubble { font-size: 16px; font-weight: 900; }
 .welcome-copy { padding: 16px; line-height: 1.7; overflow: auto; }
 .welcome-copy p + p { margin-top: 10px; }
+
+
+/* Replay is offered after a completed workday and confirmed before any reset. */
+.career-ui .bottom-progress-bar .replay-trigger { background: var(--paper); white-space: nowrap; }
+.career-ui .replay-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  margin: auto;
+  padding: 20px;
+  overflow: auto;
+  color: var(--line);
+  background: var(--paper);
+  border: 5px double var(--moss);
+  border-radius: 2px;
+  box-shadow: 4px 5px 0 #33473b;
+}
+.replay-dialog::backdrop { background: #233733a6; }
+.replay-dialog h2 { margin: 0 0 8px; font-size: 1.2rem; line-height: 1.35; }
+.replay-dialog p { margin: 0 0 16px; line-height: 1.65; }
+.replay-dialog .replay-error { color: #962c29; }
+.replay-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.replay-actions .px-btn { min-height: 44px; padding-inline: 12px; }
