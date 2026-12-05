@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
 import { bestWorkdayProgressKey, getBestWorkdayCount, normalizeWorkdayCount, workdayMementos, workdayProgressKey } from "./island-progress.mjs";
 import { Dialog, EvidenceLinks } from "./shared";
+import LlmReportPostcard from "./LlmReportPostcard";
+import { getCareerReportDesign } from "./career-report-design";
+import styles from "./LlmExplorationReport.module.css";
 import { courseDescriptions, foundationCourses, specialtyCourses } from "./report-curriculum";
 
 function SketchCard({ quest }) {
@@ -34,6 +37,8 @@ function SketchCard({ quest }) {
 
 export default function Report({ sea, occ, close, sceneCompletedCount, returnHref = "/sea/" + sea.id, returnLabel = "← 返回海域继续探索" }) {
   const router = useRouter();
+  const design = getCareerReportDesign(sea.id, occ.id);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { checks, setChecks } = useVoyage();
   const [savedCompletedCount, setSavedCompletedCount] = useState(0);
   const progressKey = workdayProgressKey(occ.id);
@@ -89,172 +94,191 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
     }
   }
   return (
-    <Dialog title="一页纸探索报告" close={close ?? (() => router.push(returnHref))} className="island-report">
-      <article className="overflow-hidden">
-        <header className="report-cover">
-          <h1>{occ.name}</h1>
-          <div className="report-portrait">
-            <img src="/AI研发岛初稿/看山-挥手.png" alt="挥手的看山" />
-          </div>
-          <div className="report-intro">
-            {occ.funTitle && <div className="mb-4"><span className="px-badge bg-[#e0e8bf]">{occ.funTitle}</span></div>}
-            <h2>职业简介</h2>
-            {Array.isArray(r.profile) ? (
-              <ul className="report-overview-points">
-                {r.profile.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-            ) : <p>{r.profile || occ.shortIntro}</p>}
-            <h2>未来五年前景</h2>
-            <p>{r.outlookShort}</p>
-            <div className="text-xs" aria-label="登岛纪念印记">
-              登岛纪念印记
-              {" · "}
-              {mementos.length
-                ? mementos.map(({ name, icon }, i) => (
-                    <span key={i} role="img" aria-label={name} title={name} className="mr-1">{icon}</span>
-                  ))
-                : "完成岛上任务后获得"}
-            </div>
-          </div>
-        </header>
-        <div className="p-6 space-y-6">
-          <section className="report-curriculum">
-            <h2>{sea.name} · 方向基础课</h2>
-            <div id="report-course-grid" className="report-course-grid" aria-live="polite">
-              {foundation.map(([name, why]) => <div key={name}><strong>{name}</strong><p>{why}</p></div>)}
-              {featuredCourses.map((name) => (
-                <div key={name} className="report-specialty">
-                  <strong>{name}</strong>
-                  <p>{courseDescriptions[name]}</p>
-                </div>
-              ))}
-            </div>
-            <h3>推荐大学专业</h3>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {majors.map((name) => (
-                <button type="button" className="px-btn" key={name}
-                  aria-pressed={major === name} aria-controls="report-course-grid"
-                  onClick={() => setMajor(major === name ? null : name)}>{name}</button>
-              ))}
-            </div>
-            <details className="course-applications"><summary>查看课程在「{occ.name}」岗位上的应用</summary>
-              <dl>{r.courses.map((c) => (
-                <div key={c.name}><dt>{c.name}</dt><dd>{c.why}</dd></div>
-              ))}</dl>
-            </details>
-            {r.sources?.length > 0 && (
-              <details><summary className="px-btn cursor-pointer">查看课程、招聘与前景来源</summary><EvidenceLinks sources={r.sources} /></details>
-            )}
-          </section>
-          <section className="report-curriculum" aria-labelledby="career-sketch">
-            <h2 id="career-sketch">职业速写</h2>
-            <p>{r.sketchIntro ?? occ.shortIntro}</p>
-            <div className="sketch-grid">
-              {occ.quests.map((quest) => <SketchCard key={quest.period} quest={quest} />)}
-            </div>
-          </section>
-          {r.routes?.length > 0 && <details className="space-y-3">
-            <summary className="px-btn cursor-pointer">
-              📌 查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
-            </summary>
-            <h3 className="font-bold">🧭 通往这座岛的 3 条真实航线</h3>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {r.routes.map((rt) => (
-                <div key={rt.title} className="bg-white border-2 p-3">
-                  <strong>{rt.title}</strong>
-                  <p className="text-sm">{rt.desc}</p>
-                  <small>{rt.src}</small>
-                </div>
-              ))}
-            </div>
-            <h3 className="font-bold">📝 咖啡店便利贴墙</h3>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {r.notes.map((n) => (
-                <p key={n} className="bg-[#FEF3E2] border-2 p-3 text-sm">
-                  {n}
-                </p>
-              ))}
-            </div>
-          </details>}
-          {r.people?.length > 0 && (
-            <section className="report-curriculum" aria-labelledby="career-paths">
-              <h2 id="career-paths">不同的路线</h2>
-              {r.people.map((person) => (
-                <article key={person.name} className="career-path">
+    <>
+      <Dialog title="一页纸探索报告" close={close ?? (() => router.push(returnHref))} className={"island-report " + styles.reportDialog}>
+        <article className={styles.page}>
+          <div className={styles.shell}>
+            <p className={styles.eyebrow + " " + styles.reportKicker}>CAREER FIELD NOTES / 职业海图标本</p>
+            <section className={styles.hero + " " + styles.illustratedHero} aria-labelledby="career-report-title">
+              <div className={styles.heroCopy}>
+                {occ.funTitle && <span className="px-badge">{sea.name} · {occ.funTitle}</span>}
+                <div className={styles.heroTitle}>
+                  <img src="/AI研发岛初稿/看山-挥手.png" alt="挥手的看山" />
                   <div>
-                    <span className="path-avatar" aria-hidden="true">{person.initials}</span>
-                    <h3>{person.name}</h3><small>{person.role}</small>
-                    {person.profileUrl && (
-                      <div className="mt-3">
-                        <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">查看知乎主页 ↗</a>
-                      </div>
-                    )}
+                    <h1 id="career-report-title">{occ.name}</h1>
+                    {design && <span>{design.englishName}</span>}
                   </div>
-                  <div>
-                    <h3>{person.title}</h3>
-                    <ol className="path-stages">
-                      <li><b>起点</b>{person.background}</li>
-                      <li><b>转折</b>{person.turning}</li>
-                      <li><b>公开工作</b>{person.work}</li>
-                    </ol>
-                    <p><strong>经验提炼　</strong>{person.lesson}</p>
-                    <div className="flex flex-wrap gap-4 text-sm">
-                      {person.links.map(([label, url]) => (
-                        <a key={url} className="underline text-blue-800" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
+                </div>
+                <div className={styles.reportProfile}>
+                  <h2>职业简介</h2>
+                  {Array.isArray(r.profile) ? (
+                    <ul className={styles.heroProfile}>
+                      {r.profile.map(point => <li key={point}>{point}</li>)}
+                    </ul>
+                  ) : <p>{r.profile || occ.shortIntro}</p>}
+                </div>
+              </div>
+              {design && <figure className={styles.heroArt}>
+                <img src={design.art} alt={occ.name + "的像素风工作场景"} width={480} height={270} />
+                <figcaption>{design.islandLabel} · {occ.name}岛</figcaption>
+              </figure>}
             </section>
-          )}
-          <section className="space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-black">✅ 下一步行动清单</h2>
-              <span className="px-badge">
-                {completed.length}/{r.actions.length} 已完成
-              </span>
+
+            <div className={styles.columns}>
+              <div className={styles.center}>
+                <section className={styles.panel} aria-labelledby="career-sketch">
+                  <p className={styles.eyebrow}>WHAT YOU DO</p>
+                  <h2 id="career-sketch">职业速写</h2>
+                  <p>{r.sketchIntro ?? occ.shortIntro}</p>
+                  <div className="sketch-grid">
+                    {occ.quests.map(quest => <SketchCard key={quest.period} quest={quest} />)}
+                  </div>
+                </section>
+                <section className={styles.panel}>
+                  <p className={styles.eyebrow}>THE HORIZON</p>
+                  <h2>未来五年前景</h2>
+                  <p>{r.outlookShort}</p>
+                </section>
+                <section className={styles.panel}>
+                  <p className={styles.eyebrow}>COURSE MAP</p>
+                  <h2>{sea.name} · 方向基础课</h2>
+                  <div id="report-course-grid" className={styles.courseGrid} aria-live="polite">
+                    {foundation.map(([name, why]) => <div key={name}><strong>{name}</strong><p>{why}</p></div>)}
+                    {featuredCourses.map(name => (
+                      <div key={name} className="report-specialty">
+                        <strong>{name}</strong>
+                        <p>{courseDescriptions[name]}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <h3>推荐大学专业</h3>
+                  <div className={styles.majors}>
+                    {majors.map(name => (
+                      <button type="button" className="px-btn" key={name}
+                        aria-pressed={major === name} aria-controls="report-course-grid"
+                        onClick={() => setMajor(major === name ? null : name)}>{name}</button>
+                    ))}
+                  </div>
+                  <details className={styles.details}><summary>查看课程在「{occ.name}」岗位上的应用</summary>
+                    <dl className={styles.courseGrid}>{r.courses.map(c => (
+                      <div key={c.name}><dt>{c.name}</dt><dd>{c.why}</dd></div>
+                    ))}</dl>
+                  </details>
+                  {r.sources?.length > 0 && (
+                    <details className={styles.details}><summary>查看课程、招聘与前景来源</summary><EvidenceLinks sources={r.sources} /></details>
+                  )}
+                </section>
+              </div>
+
+              <aside className={styles.side + " " + styles.leftRail}>
+                <section className={styles.panel} aria-label="登岛纪念印记">
+                  <p className={styles.eyebrow}>ISLAND MEMORIES</p>
+                  <h2>登岛纪念印记</h2>
+                  {mementos.length ? (
+                    <ul className={styles.stamps}>{mementos.map(({ name, icon }, i) => (
+                      <li key={i} className={styles.unlocked}><span role="img" aria-label={name} title={name}>{icon}</span><span>{name}</span></li>
+                    ))}</ul>
+                  ) : <p>完成岛上任务后获得</p>}
+                </section>
+                <figure className={styles.wish} aria-label="探索寄语">
+                  <span className={styles.wishMark} aria-hidden="true">“</span>
+                  <blockquote className={styles.wishText}>{r.wish}</blockquote>
+                </figure>
+              </aside>
+
+              <aside className={styles.side + " " + styles.rightRail}>
+                {r.routes?.length > 0 && <details className="space-y-3">
+                  <summary className="px-btn cursor-pointer">
+                    📌 查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
+                  </summary>
+                  <h3 className="font-bold">🧭 通往这座岛的 3 条真实航线</h3>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    {r.routes.map((rt) => (
+                      <div key={rt.title} className="bg-white border-2 p-3">
+                        <strong>{rt.title}</strong>
+                        <p className="text-sm">{rt.desc}</p>
+                        <small>{rt.src}</small>
+                      </div>
+                    ))}
+                  </div>
+                  <h3 className="font-bold">📝 咖啡店便利贴墙</h3>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    {r.notes.map((n) => (
+                      <p key={n} className="bg-[#FEF3E2] border-2 p-3 text-sm">
+                        {n}
+                      </p>
+                    ))}
+                  </div>
+                </details>}
+                {r.people?.length > 0 && (
+                  <section className={styles.panel} aria-labelledby="career-paths">
+                    <p className={styles.eyebrow}>OTHER VOYAGES</p>
+                  <h2 id="career-paths">不同的路线</h2>
+                    {r.people.map((person) => (
+                      <article key={person.name} className="career-path">
+                        <div>
+                          <span className="path-avatar" aria-hidden="true">{person.initials}</span>
+                          <h3>{person.name}</h3><small>{person.role}</small>
+                          {person.profileUrl && (
+                            <div className="mt-3">
+                              <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">查看知乎主页 ↗</a>
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <h3>{person.title}</h3>
+                          <ol className="path-stages">
+                            <li><b>起点</b>{person.background}</li>
+                            <li><b>转折</b>{person.turning}</li>
+                            <li><b>公开工作</b>{person.work}</li>
+                          </ol>
+                          <p><strong>经验提炼　</strong>{person.lesson}</p>
+                          <div className="flex flex-wrap gap-4 text-sm">
+                            {person.links.map(([label, url]) => (
+                              <a key={url} className="underline text-blue-800" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </section>
+                )}
+                <section className={styles.panel + " " + styles.actionSheet}>
+                  <p className={styles.eyebrow}>NEXT STEPS</p>
+                  <h2>下一步行动清单</h2>
+                  <p role="status">{completed.length}/{r.actions.length} 已完成</p>
+                  <ul className={styles.checks}>
+                    {r.actions.map((action, i) => <li key={action}>
+                      <label>
+                        <input type="checkbox" checked={completed.includes(i)} onChange={() => toggle(i)} />
+                        <span>{action}</span>
+                      </label>
+                    </li>)}
+                  </ul>
+                </section>
+              </aside>
             </div>
-            {r.actions.map((a, i) => (
-              <label
-                key={a}
-                className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-3 bg-white p-3 border-2 border-[#2C3E32] cursor-pointer leading-6"
-              >
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 mt-1"
-                  checked={completed.includes(i)}
-                  onChange={() => toggle(i)}
-                />
-                <span className={completed.includes(i) ? "line-through" : ""}>
-                  {a}
-                </span>
-              </label>
-            ))}
-          </section>
-          <section className="report-wish">
-            <p>{r.wish}</p>
-          </section>
-          <footer className="flex justify-between flex-wrap gap-2">
-            <Link className="px-btn" href={returnHref}>
-              {returnLabel}
-            </Link>
-            <button className="px-btn px-btn-brass" onClick={copy}>
-              📋 保存 / 复制报告摘要
-            </button>
-          </footer>
-          <span role="status">{copied}</span>
-          {manual && (
-            <textarea
-              className="w-full p-2"
-              aria-label="报告摘要"
-              readOnly
-              value={manual}
-              onFocus={(e) => e.target.select()}
-            />
-          )}
-        </div>
-      </article>
-    </Dialog>
+            <footer className={styles.reportFooter}>
+              <Link className="px-btn" href={returnHref}>{returnLabel}</Link>
+              <button className="px-btn px-btn-brass" onClick={copy}>📋 保存 / 复制报告摘要</button>
+              {design && <button className={styles.reportButton + " px-btn"} type="button"
+                aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>}
+            </footer>
+            <span role="status">{copied}</span>
+            {manual && (
+              <textarea
+                className="w-full p-2"
+                aria-label="报告摘要"
+                readOnly
+                value={manual}
+                onFocus={(e) => e.target.select()}
+              />
+            )}
+          </div>
+        </article>
+      </Dialog>
+      {previewOpen && <LlmReportPostcard name={occ.name} design={design} majors={majors}
+        wish={r.wish} onDismiss={() => setPreviewOpen(false)} />}
+    </>
   );
 }
