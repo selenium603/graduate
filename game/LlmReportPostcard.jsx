@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./LlmReportPostcard.module.css";
-import { renderCareerPostcard } from "./career-postcard-art";
+import { drawPostcardMajors, getPostcardMajors, loadPostcardFrame, renderCareerPostcard } from "./career-postcard-art";
 
 const W = 800;
 const H = 1216;
@@ -43,14 +43,15 @@ function wrapLines(ctx, text, width) {
   return lines;
 }
 
-async function renderLlmArtwork(wish) {
-  const art = await loadArt(llmPostcard.src);
+async function renderLlmArtwork(wish, majors) {
+  const [art, frame] = await Promise.all([loadArt(llmPostcard.src), loadPostcardFrame()]);
   const canvas = document.createElement("canvas");
   canvas.width = llmPostcard.width;
   canvas.height = llmPostcard.height;
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Canvas unavailable");
   ctx.drawImage(art, 0, 0);
+  drawPostcardMajors(ctx, majors, frame);
 
   if (wish !== llmPostcard.wish) {
     // Reuse the plain paper next to the original wish, leaving the printed ornaments intact.
@@ -79,9 +80,10 @@ async function renderLlmArtwork(wish) {
   return canvas.toDataURL("image/png");
 }
 
-export async function renderReportPostcard({ name, majors, wish, useLlmArtwork, design }) {
+export async function renderReportPostcard({ name, majors: reportMajors, wish, useLlmArtwork, design }) {
+  const majors = getPostcardMajors(reportMajors);
   if (design) return renderCareerPostcard({ name, majors, wish, design });
-  if (useLlmArtwork) return renderLlmArtwork(wish);
+  if (useLlmArtwork) return renderLlmArtwork(wish, majors);
   const art = await loadArt("/career-report-art/llm-algo.webp");
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -188,7 +190,7 @@ export async function renderReportPostcard({ name, majors, wish, useLlmArtwork, 
     label(letter, x, y, 11, { align: "center", weight: 800 });
   }
   fill(153, 76, 1, 45, "#618977");
-  label("知海航图", 170, 110, 34, { family: serif, weight: 900, outline: .9 });
+  label("知业解惑", 170, 110, 34, { family: '"Noto Serif SC", ' + serif, weight: 900, outline: .9 });
   ctx.save();
   ctx.letterSpacing = "3px";
   label("CAREER POSTCARD", 720, 103, 17, { align: "right", family: "Georgia, serif", weight: 700 });
@@ -351,7 +353,7 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
         </header>
         <div className={styles.preview}>
           {imageData ? <img className={styles.image} src={imageData} width={width} height={height}
-            alt={name + "的职业明信片。" + (design?.intro ?? postcardIntro) + "推荐专业：" + majors.join("、") + (design ? "。邮戳：" + design.stamp : "") + "。寄语：" + wish} /> :
+            alt={name + "的职业明信片。" + (design?.intro ?? postcardIntro) + "推荐专业：" + getPostcardMajors(majors).join("、") + (design ? "。邮戳：" + design.stamp : "") + "。寄语：" + wish} /> :
             <p role="status">{failed ? "预览图未能生成，请关闭后重试。" : "正在绘制明信片…"}</p>}
         </div>
         <div className={styles.controls}>
