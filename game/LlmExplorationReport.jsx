@@ -356,7 +356,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
         {previewOpen && <LlmReportPostcard useLlmArtwork={!postcardDesign} design={postcardDesign} name={occ.name}
-          majors={report.majors} wish={postcardDesign ? report.wish : wish} onDismiss={() => setPreviewOpen(false)} />}
+          majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}
       </div>
     </main>
   );
