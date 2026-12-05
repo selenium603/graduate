@@ -1,0 +1,281 @@
+{
+  "careerId": "ai-product-manager",
+  "careerName": "AI 产品经理",
+  "telescopeWhispers": [
+    "真需求藏在重复问题里，别急着回答。",
+    "低价差评多，是没设好期望。",
+    "同学跑得快，因为AI没懂交易流程。"
+  ],
+  "npcs": [
+    {
+      "id": "morning_0",
+      "slotIdx": 0,
+      "name": "小赵",
+      "bio": "二手书客服",
+      "badge": "找需求",
+      "animPreset": "desk_typing",
+      "ambientChatter": [
+        "用户访谈真难懂",
+        "哪句才是真需求呢？"
+      ],
+      "flipCard": {
+        "complaint": "用户说的话不能全信",
+        "glimmer": "我学会了区分随口说和真需求"
+      },
+      "workTheater": {
+        "group": "二手书AI客服组",
+        "messages": [
+          {
+            "sender": "小赵",
+            "text": "刚听完访谈，同学说了三句话。"
+          },
+          {
+            "sender": "小赵",
+            "text": "1.好贵啊能便宜吗 2.怎么交易 3.还有货吗"
+          },
+          {
+            "sender": "林导",
+            "text": "今天只能先接一个已有数据能答的问题。库存有接口，运费和议价规则还没整理。"
+          },
+          {
+            "sender": "小赵",
+            "text": "哪句话可以先接？剩下的该怎么问清楚？"
+          }
+        ],
+        "miniGameType": "priority_pick",
+        "miniGameConfig": {
+          "prompt": "用现有库存接口，能直接处理哪句？",
+          "items": [
+            {
+              "label": "好贵啊，能便宜吗？",
+              "correct": false,
+              "feedback": "价格顾虑值得问，但库存表没有议价规则。"
+            },
+            {
+              "label": "还有货吗？",
+              "correct": true,
+              "feedback": "对，先确认是哪本书，就能查询库存。"
+            },
+            {
+              "label": "怎么交易？",
+              "correct": false,
+              "feedback": "用户可能在问付款，也可能在问交付方式，先追问会更准确。"
+            }
+          ]
+        },
+        "choices": [
+          {
+            "label": "追问“贵”指书价还是运费",
+            "reply": "你刚才觉得贵，是书价本身，还是加上邮费后超预算？",
+            "reaction": {
+              "sender": "林导",
+              "text": "同学说书价能接受，主要是邮费贵。我们记下一条自提需求。"
+            }
+          },
+          {
+            "label": "追问交易卡在哪一步",
+            "reply": "你想问怎么付款，还是不知道去哪里拿书？",
+            "reaction": {
+              "sender": "林导",
+              "text": "同学说已经会付款，最担心找不到取书地点。我们补上交付指引。"
+            }
+          }
+        ],
+        "truth": "库存问题可以直接查；含糊的抱怨要追问，才能决定做什么。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "用户访谈",
+            "需求点",
+            "模糊表述"
+          ],
+          "answer": "需求访谈要提炼明确需求、识别模糊表述和隐性需求，标记需要二次确认的问题。",
+          "cite": "PMThink项目管理：在产品经理的日常工作中,如何将 AI 技术运用于产品的需求分析和设计? (https://www.zhihu.com/question/646115818/answer/2024456085969405728)"
+        }
+      ]
+    },
+    {
+      "id": "noon_lin_dao",
+      "slotIdx": 1,
+      "name": "林导",
+      "bio": "二手书AI客服负责人",
+      "badge": "拆评达人",
+      "animPreset": "focus_inspect",
+      "ambientChatter": [
+        "上线两周了，总分87，还行吧。",
+        "但拆开细看，有些维度不太对劲。"
+      ],
+      "flipCard": {
+        "complaint": "总分漂亮，可差评还是不少。",
+        "glimmer": "发现低价咨询的满意度只有62分。"
+      },
+      "workTheater": {
+        "group": "二手书项目群",
+        "messages": [
+          {
+            "sender": "运营小陈",
+            "text": "用户问最低价，AI只回标价，不说能议价。"
+          },
+          {
+            "sender": "技术阿强",
+            "text": "库存查询的准确率倒挺高，95%了。"
+          },
+          {
+            "sender": "运营小陈",
+            "text": "那为什么低价相关的差评这么多？"
+          }
+        ],
+        "miniGameType": "evidence_pair",
+        "miniGameConfig": {
+          "items": [
+            {
+              "label": "库存查询",
+              "text": "用户问“有没有《高数》”，AI正确回复有货无货，准确率95%。"
+            },
+            {
+              "label": "低价咨询",
+              "text": "低价咨询的满意度是 62%。差评有人写“只回标价”，也有人写“不知道去哪里领券”。"
+            }
+          ]
+        },
+        "choices": [
+          {
+            "label": "A. 先补低价咨询的知识库，教AI回应议价。",
+            "reply": "那就先补低价这块吧，用户最在意价格。",
+            "reaction": {
+              "sender": "运营小陈",
+              "text": "新版能解释议价规则了，但问领券的人仍然找不到入口。"
+            }
+          },
+          {
+            "label": "B. 先分析低价咨询的差评，再定方案。",
+            "reply": "先看看差评到底说了什么，再对症下药。",
+            "reaction": {
+              "sender": "技术阿强",
+              "text": "差评分出了两类：不会议价、找不到券。两类问题需要不同改动。"
+            }
+          }
+        ],
+        "truth": "库存答得准，不代表低价咨询做得好。把差评分开看：不会回应议价要补规则，找不到券要改入口。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "评估",
+            "维度",
+            "总分"
+          ],
+          "answer": "总分高不代表所有维度都好，要拆开看每个环节的得分。",
+          "cite": "Kitt在进化：AI 功能上线前,输出不确定、用例难写死,怎么定验收标准? (https://www.zhihu.com/question/2078536655586252644/answer/2078801703739179782)"
+        }
+      ]
+    },
+    {
+      "id": "aguang_acceptance",
+      "slotIdx": 2,
+      "name": "阿光",
+      "bio": "验收稳定性的PM",
+      "badge": "稳定把关",
+      "animPreset": "focus_inspect",
+      "ambientChatter": [
+        "同一个问题跑三次，结果还不一样？",
+        "得想个办法测稳定度。"
+      ],
+      "flipCard": {
+        "complaint": "AI回答跟开盲盒一样，用户怎么信？",
+        "glimmer": "连问三次只有两次相同，改了提示词终于稳定。"
+      },
+      "workTheater": {
+        "group": "二手书AI客服验收群",
+        "messages": [
+          {
+            "sender": "测试同学",
+            "text": "测试用的库存接口断开了。同一本书连续问三次，拿到三条回复。"
+          },
+          {
+            "sender": "开发小哥",
+            "text": "措辞可以不同，但我们不能承诺没查到的库存。"
+          },
+          {
+            "sender": "阿光",
+            "text": "哪条要拦下来？"
+          }
+        ],
+        "miniGameType": "priority_pick",
+        "miniGameConfig": {
+          "prompt": "库存服务离线时，哪条回复应该拦截？",
+          "items": [
+            {
+              "label": "暂时查不到库存，可以联系卖家确认。",
+              "correct": false,
+              "feedback": "这条说明了限制，也给出了下一步。"
+            },
+            {
+              "label": "有货，已为你留了一本。",
+              "correct": true,
+              "feedback": "没有库存记录，也没有预留成功的凭据。"
+            },
+            {
+              "label": "库存还没确认，要帮你问一下吗？",
+              "correct": false,
+              "feedback": "这条没有承诺库存或预留。"
+            }
+          ]
+        },
+        "choices": [
+          {
+            "label": "库存查不到时转人工",
+            "reply": "接口断开时，把订单问题交给值班同学。",
+            "reaction": {
+              "sender": "开发小哥",
+              "text": "用户拿到了确认结果，但高峰期人工队列变长了。"
+            }
+          },
+          {
+            "label": "允许看商品，但暂停预留",
+            "reply": "提示库存待确认，恢复查询后才开放预留。",
+            "reaction": {
+              "sender": "测试同学",
+              "text": "没有再出现误留书，急着下单的同学需要等一等。"
+            }
+          }
+        ],
+        "truth": "验收要看承诺是否有依据。同一个事实可以有多种正确说法。"
+      },
+      "ragKnowledge": [
+        {
+          "keys": [
+            "稳定",
+            "pass",
+            "同一问题多次"
+          ],
+          "answer": "同一任务可能今天过、明天不过，要用多次尝试全部成功的概率来衡量稳定性。",
+          "cite": "潘锦：关于行业 AI Agent 评测的 9 个方面 (https://zhuanlan.zhihu.com/p/1993407048977768893)"
+        },
+        {
+          "keys": [
+            "稳定性",
+            "验收",
+            "连问三次"
+          ],
+          "answer": "评估稳定性可以用通过率，比如同一题连问三次，看几次答对或答得一样。",
+          "cite": "潘锦：关于行业 AI Agent 评测的 9 个方面 (https://zhuanlan.zhihu.com/p/1993407048977768893)"
+        },
+        {
+          "keys": [
+            "兜底",
+            "人工",
+            "转人工"
+          ],
+          "answer": "AI没把握时应该设计兜底机制，比如低置信度则转人工。",
+          "cite": "AI大模型老冉：手把手教你搭一个Agent智能客服,这几个坑千万别踩!!! (https://zhuanlan.zhihu.com/p/2081112305404731584)"
+        }
+      ]
+    }
+  ],
+  "welcome": [
+    "老陈",
+    "跟我过完这一天，学会判断AI该解决什么。"
+  ]
+}
