@@ -2,6 +2,13 @@ const ink = "#103e36";
 const serif = '"Noto Serif CJK SC", "Songti SC", SimSun, serif';
 const postcardSerif = '"Noto Serif SC", ' + serif;
 const wishPaper = { x: 154, y: 1268, width: 730, height: 112 };
+const majorCenters = [214, 511, 809];
+const majorTextWidth = 232;
+const majorPaper = [
+  [136, 1150, 166, 48],
+  [430, 1150, 175, 48],
+  [698, 1150, 223, 48],
+];
 
 function loadArt(src) {
   return new Promise((resolve, reject) => {
@@ -84,6 +91,51 @@ function printLabel(ctx, text, x, y, { size, maxWidth, weight = 800, family = po
   ctx.restore();
 }
 
+export function getPostcardMajors(majors = []) {
+  const names = majors.flatMap((entry) => entry.split(/[/／]/).map((name) => name.trim()));
+  return [...new Set(names.filter(Boolean))].slice(0, majorCenters.length);
+}
+
+export function loadPostcardFrame() {
+  return loadArt("/career-postcard-frame.png");
+}
+
+function majorLines(ctx, name) {
+  if (ctx.measureText(name).width <= majorTextWidth) return [name];
+
+  const characters = [...name];
+  const middle = Math.ceil(characters.length / 2);
+  const splitAt = (index) => [characters.slice(0, index).join(""), characters.slice(index).join("")];
+  const joiner = characters.findIndex((character, index) =>
+    index > 0 && Math.abs(index - middle) <= 2 && /[与及]/.test(character));
+  if (joiner > 0) {
+    const lines = splitAt(joiner);
+    if (lines.every((line) => ctx.measureText(line).width <= majorTextWidth)) return lines;
+  }
+  return splitAt(middle);
+}
+
+export function drawPostcardMajors(ctx, majors, blankFrame) {
+  // The original LLM postcard prints its old majors directly onto the tickets.
+  if (blankFrame) {
+    for (const [x, y, width, height] of majorPaper) {
+      ctx.drawImage(blankFrame, x, y, width, height, x, y, width, height);
+    }
+  }
+
+  ctx.save();
+  ctx.font = "800 32px " + postcardSerif;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = ink;
+  majors.forEach((name, index) => {
+    const lines = majorLines(ctx, name);
+    const start = lines.length === 1 ? 1174 : 1157;
+    lines.forEach((line, row) => ctx.fillText(line, majorCenters[index], start + 34 * row, majorTextWidth));
+  });
+  ctx.restore();
+}
+
 function balanceWish(wish) {
   if (wish.length > 46) return wish;
   const middle = wish.length / 2;
@@ -97,7 +149,7 @@ export async function renderCareerPostcard({ name, majors, wish, design }) {
 
   const [art, frame] = await Promise.all([
     loadArt(design.art),
-    loadArt("/career-postcard-frame.png"),
+    loadPostcardFrame(),
   ]);
   const { canvas, ctx } = renderCanvas();
   drawCover(ctx, art, { x: 194, y: 546, width: 749, height: 476 });
@@ -111,11 +163,7 @@ export async function renderCareerPostcard({ name, majors, wish, design }) {
   printLabel(ctx, design.tags[0], 302, 991, { size: 29, maxWidth: 152, align: "center" });
   printLabel(ctx, design.tags[1], 827, 991, { size: 29, maxWidth: 166, align: "center" });
 
-  // The approved frame has three tickets. Pair the remaining majors in the third ticket.
-  const ticketLabels = [majors[0], majors[1], majors.slice(2).join(" / ")].filter(Boolean);
-  ticketLabels.forEach((major, i) => {
-    printLabel(ctx, major, [214, 511, 809][i], 1189, { size: 42, maxWidth: 210, align: "center" });
-  });
+  drawPostcardMajors(ctx, majors);
 
   ctx.save();
   ctx.translate(806, 508);
