@@ -196,7 +196,7 @@ export default function LlmExplorationReport({ sea, occ }) {
             <p>{overview}</p>
           </div>
         <figure className={styles.heroArt}>
-          <img src="/海上梦幻科技研究岛.png" alt="人工智能海域里的像素科技研究岛" width={480} height={270} />
+          <img src="/career-report-art/llm-algo.webp" alt="大模型算法工程师在海边研究站对比两组评测结果" width={480} height={270} />
           <figcaption>01 / AI WATERS · 大模型算法工程师岛</figcaption>
         </figure>
         </section>
@@ -329,7 +329,7 @@ export default function LlmExplorationReport({ sea, occ }) {
           <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
             aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
-        {previewOpen && <LlmReportPostcard name={occ.name}
+        {previewOpen && <LlmReportPostcard useLlmArtwork name={occ.name}
           majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}
       </div>
     </main>

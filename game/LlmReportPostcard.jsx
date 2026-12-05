@@ -20,8 +20,67 @@ function loadArt(src) {
   });
 }
 
-export async function renderReportPostcard({ name, majors, wish }) {
-  const art = await loadArt("/海上梦幻科技研究岛.png");
+const llmPostcard = {
+  src: "/llm-career-postcard.png",
+  width: 1024,
+  height: 1536,
+  wish: "愿你在一次次小实验里，慢慢找到自己最想追问的问题。",
+};
+
+function wrapLines(ctx, text, width) {
+  let line = "";
+  const lines = [];
+  for (const char of text) {
+    if (char === "\n" || (line && ctx.measureText(line + char).width > width && !/^[，。！？、；：）”]$/.test(char))) {
+      if (line) lines.push(line);
+      line = "";
+      if (char === "\n") continue;
+    }
+    line += char;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function renderLlmArtwork(wish) {
+  const art = await loadArt(llmPostcard.src);
+  const canvas = document.createElement("canvas");
+  canvas.width = llmPostcard.width;
+  canvas.height = llmPostcard.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("Canvas unavailable");
+  ctx.drawImage(art, 0, 0);
+
+  if (wish !== llmPostcard.wish) {
+    // Reuse the plain paper next to the original wish, leaving the printed ornaments intact.
+    const paper = { x: 154, y: 1268, width: 730, height: 112 };
+    ctx.drawImage(art, paper.x, 1383, paper.width, 24, paper.x, paper.y, paper.width, paper.height);
+    ctx.beginPath();
+    ctx.rect(paper.x, paper.y, paper.width, paper.height);
+    ctx.clip();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = ink;
+    let size = 41;
+    let rows;
+    let leading;
+    while (true) {
+      ctx.font = "italic 750 " + size + "px " + serif;
+      rows = wrapLines(ctx, wish, paper.width - 30);
+      leading = Math.round(size * 1.25);
+      if (size <= 12 || size + (rows.length - 1) * leading <= paper.height - 8) break;
+      size--;
+    }
+    const startY = paper.y + (paper.height - (rows.length - 1) * leading) / 2;
+    rows.forEach((row, i) => ctx.fillText(row, 512, startY + i * leading));
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+export async function renderReportPostcard({ name, majors, wish, useLlmArtwork }) {
+  if (useLlmArtwork) return renderLlmArtwork(wish);
+  const art = await loadArt("/career-report-art/llm-algo.webp");
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -51,18 +110,7 @@ export async function renderReportPostcard({ name, majors, wish }) {
   }
   function lines(text, x, y, w, size, leading, opts = {}) {
     ctx.font = (opts.weight ?? 600) + " " + size + "px " + (opts.family ?? sans);
-    let line = "";
-    const chunks = [];
-    for (const char of text) {
-      if (char === "\n" || (line && ctx.measureText(line + char).width > w && !/^[，。！？、；：）”]$/.test(char))) {
-        if (line) chunks.push(line);
-        line = "";
-        if (char === "\n") continue;
-      }
-      line += char;
-    }
-    if (line) chunks.push(line);
-    chunks.forEach((chunk, i) => label(chunk, x, y + i * leading, size, { ...opts, max: w + size }));
+    wrapLines(ctx, text, w).forEach((line, i) => label(line, x, y + i * leading, size, { ...opts, max: w + size }));
   }
   function pixelBox(x, y, w, h, fillColor, strokeColor = ink, notch = 6) {
     const s = notch;
@@ -268,20 +316,22 @@ export async function renderReportPostcard({ name, majors, wish }) {
   return canvas.toDataURL("image/png");
 }
 
-export default function LlmReportPostcard({ name, majors, wish, onDismiss }) {
+export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, onDismiss }) {
   const dialog = useRef(null);
   const [imageData, setImageData] = useState("");
   const [failed, setFailed] = useState(false);
+  const width = useLlmArtwork ? llmPostcard.width : W;
+  const height = useLlmArtwork ? llmPostcard.height : H;
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
     let active = true;
-    renderReportPostcard({ name, majors, wish }).then(
+    renderReportPostcard({ name, majors, wish, useLlmArtwork }).then(
       url => { if (active) setImageData(url); },
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
-  }, [name, majors, wish]);
+  }, [name, majors, wish, useLlmArtwork]);
 
   function close() {
     dialog.current?.close();
@@ -298,7 +348,7 @@ export default function LlmReportPostcard({ name, majors, wish, onDismiss }) {
           <button autoFocus type="button" className={styles.close} aria-label="关闭预览" onClick={close}>×</button>
         </header>
         <div className={styles.preview}>
-          {imageData ? <img className={styles.image} src={imageData} width={W} height={H}
+          {imageData ? <img className={styles.image} src={imageData} width={width} height={height}
             alt={name + "的职业明信片。" + postcardIntro + "推荐专业：" + majors.join("、") + "。寄语：" + wish} /> :
             <p role="status">{failed ? "预览图未能生成，请关闭后重试。" : "正在绘制明信片…"}</p>}
         </div>
