@@ -865,6 +865,7 @@
     font-weight: 800;
     white-space: nowrap;
     margin-bottom: 4px;
+    translate: 0 -12px;
   }
   .npc-bubble.task-active {
     background: var(--accent);
@@ -882,7 +883,7 @@
   /* 提前点击未解锁 NPC 或自发碎碎念气泡 */
   .npc-ambient-msg {
     position: absolute;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 18px);
     left: 50%;
     transform: translateX(-50%);
     background: rgba(246, 242, 228, 0.96);
@@ -930,6 +931,7 @@
     align-items: flex-end;
     justify-content: center;
     transform-origin: bottom center;
+    scale: 1.15;
   }
   .npc-sprite-inner img, .npc-sprite-inner svg {
     width: 100%;
@@ -995,6 +997,20 @@
     position: relative;
   }
 
+  :is(#modal-wecom, #modal-rag) > .modal-card {
+    max-width: 800px;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  :is(#modal-wecom, #modal-rag) :is(.wecom-header, .wecom-footer) { flex: none; }
+  :is(#modal-wecom, #modal-rag) .wecom-header > :last-child { flex-shrink: 0; }
+  :is(#modal-wecom, #modal-rag) .wecom-body { min-height: 0; max-height: none; }
+  :is(#modal-wecom, #modal-rag) .px-btn { font-size: 14px; }
+  .npc-dialog-title { font-size: 18px; font-weight: 800; }
+  #modal-rag > .modal-card { height: min(100%, 560px); }
+  #modal-rag .wecom-body { min-height: min(8rem, 20vh); }
+  #rag-input { min-width: 0; }
+
   .wecom-header {
     background: var(--forest-dark);
     color: var(--parchment);
@@ -1024,7 +1040,7 @@
   }
   @keyframes msgPop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   .wecom-msg.me { align-self: flex-end; align-items: flex-end; }
-  .wecom-sender { font-size: 11px; font-weight: 800; color: var(--ink-soft); margin-bottom: 3px; }
+  .wecom-sender { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 3px; }
   .wecom-bubble {
     width: fit-content;
     max-width: 100%;
@@ -1034,11 +1050,11 @@
     border: 2px solid var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
     padding: 8px 11px;
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: 16px;
+    line-height: 1.6;
   }
   .wecom-msg.me .wecom-bubble { background: var(--grass-light); }
-  .wecom-typing { font-size: 11px; font-weight: 700; color: var(--ink-soft); padding: 4px 12px; display: none; background: var(--parchment-deep); }
+  .wecom-typing { flex: none; font-size: 13px; font-weight: 700; color: var(--ink-soft); padding: 4px 12px; display: none; background: var(--parchment-deep); }
 
   .micro-theater {
     background: var(--parchment);
@@ -1049,7 +1065,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 12px;
+    font-size: 16px;
   }
   .theater-progress {
     width: 100%;
@@ -1070,7 +1086,7 @@
     border: 2px solid var(--ink);
     box-shadow: 3px 3px 0 var(--ink);
     padding: 11px 12px;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.65;
   }
   .wecom-footer {
@@ -1090,6 +1106,8 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
   }
   .npc-profile-top {
     display: flex;
@@ -1097,8 +1115,8 @@
     gap: 10px;
   }
   .npc-profile-avatar {
-    width: 48px;
-    height: 48px;
+    width: 64px;
+    height: 64px;
     background: var(--parchment-deep);
     border: 2px solid var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
@@ -1118,7 +1136,7 @@
     margin-top: 2px;
   }
   .flip-card-inner {
-    position: relative;
+    display: grid;
     width: 100%;
     min-height: 74px;
     transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -1128,8 +1146,8 @@
     transform: rotateY(180deg);
   }
   .flip-card-face {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
+    min-width: 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     border: 2px solid var(--ink);
@@ -1139,7 +1157,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.45;
   }
   .flip-front {
@@ -1158,7 +1176,7 @@
     margin-bottom: 4px;
   }
   .flip-hint {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--ink-soft);
     background: rgba(255, 255, 255, 0.55);
@@ -1313,12 +1331,12 @@
     <div class="modal-card px-panel">
       <div class="wecom-header">
         <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-weight:800; font-size:14px;" id="wecom-title">💬 知海企微 · 项目群</span>
+          <span class="npc-dialog-title" id="wecom-title">💬 知海企微 · 项目群</span>
           <span class="px-tag" id="wecom-slot-tag" style="background:var(--accent); color:var(--parchment);">🌅 上午工作</span>
         </div>
         <div style="display:flex; gap:6px;">
-          <button class="px-btn" id="btn-skip-chat" style="padding:3px 8px; font-size:11px;" onclick="skipWecomStream()">跳过动画 ⏭</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="closeModal('modal-wecom')">✕</button>
+          <button class="px-btn" id="btn-skip-chat" style="padding:3px 8px;" onclick="skipWecomStream()">跳过动画 ⏭</button>
+          <button class="px-btn" style="padding:3px 8px;" onclick="closeModal('modal-wecom')">✕</button>
         </div>
       </div>
       <div class="wecom-body" id="wecom-body"></div>
@@ -1331,26 +1349,26 @@
        弹窗：自由输入知乎 RAG Agent 对话（顶部常驻「从业者手账名片」）
        ========================================================================= -->
   <div class="modal-mask" id="modal-rag">
-    <div class="modal-card px-panel" style="max-width:540px;">
+    <div class="modal-card px-panel">
       <div class="wecom-header" style="background:var(--ink);">
-        <span style="font-weight:800; font-size:14px;">💬 与从业者自由对话 · 知乎真实语料库</span>
-        <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="closeModal('modal-rag')">关闭 ✕</button>
+        <span class="npc-dialog-title">💬 与从业者自由对话 · 知乎真实语料库</span>
+        <button class="px-btn" style="padding:3px 8px;" onclick="closeModal('modal-rag')">关闭 ✕</button>
       </div>
       <!-- 顶部固定：从业者手账名片（简介 + ☁️ 吐槽 + ✨ 微光） -->
       <div class="npc-profile-card" id="rag-profile-card"></div>
       <!-- 滚动聊天记录 -->
-      <div class="wecom-body" id="rag-chat-body" style="max-height:34vh; min-height:160px;"></div>
+      <div class="wecom-body" id="rag-chat-body"></div>
       <!-- 快捷问题 + 自由输入框 -->
       <div class="wecom-footer">
         <div style="display:flex; flex-wrap:wrap; gap:5px;">
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" data-workload-preset onclick="sendRagQuestion(quickQuestion('这行平时加班狠吗？'))">加班</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('入行门槛和学历要求高吗？'))">门槛</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('应届生薪资待遇怎么样？'))">薪资</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('平时日常都在做什么？'))">日常</button>
-          <button class="px-btn" style="padding:3px 8px; font-size:11px;" onclick="sendRagQuestion(quickQuestion('明天天气怎么样？'))">测防幻觉</button>
+          <button class="px-btn" style="padding:3px 8px;" data-workload-preset onclick="sendRagQuestion(quickQuestion('这行平时加班狠吗？'))">加班</button>
+          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('入行门槛和学历要求高吗？'))">门槛</button>
+          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('应届生薪资待遇怎么样？'))">薪资</button>
+          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('平时日常都在做什么？'))">日常</button>
+          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('明天天气怎么样？'))">测防幻觉</button>
         </div>
         <form onsubmit="handleRagSubmit(event)" style="display:flex; gap:6px;">
-          <input id="rag-input" type="text" maxlength="400" placeholder="向 TA 提问，仅查询指定职业资料…" style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:13px;" />
+          <input id="rag-input" type="text" maxlength="400" placeholder="向 TA 提问，仅查询指定职业资料…" style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:16px;" />
           <button type="submit" class="px-btn primary">发送</button>
         </form>
       </div>
@@ -1806,7 +1824,7 @@
     document.getElementById("wecom-title").textContent = w.group;
     document.getElementById("wecom-slot-tag").textContent = npc.badgeText;
     document.getElementById("wecom-body").innerHTML = "";
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">正在接收群消息…</div>`;
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">正在接收群消息…</div>`;
     document.getElementById("btn-skip-chat").style.display = "inline-flex";
     openModal("modal-wecom");
 
@@ -1961,7 +1979,7 @@
 
     body.appendChild(box);
     scrollWecom();
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">👆 请先完成上方动手微剧场操作，即可解锁职场决策</div>`;
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">👆 请先完成上方动手微剧场操作，即可解锁职场决策</div>`;
   }
 
   function runAiEval() {
@@ -2046,7 +2064,7 @@ function removeWfBtn(btn) {
     showToast(toastMsg);
     const w = activeWecomNpc.wecom;
     document.getElementById("wecom-footer").innerHTML = `
-      <div style="font-size:12px; font-weight:800; color:var(--forest-dark);">⚡ 现在轮到你拍板了：</div>
+      <div style="font-size:14px; font-weight:800; color:var(--forest-dark);">⚡ 现在轮到你拍板了：</div>
       ${w.choices.map((c, i) => `<button class="px-btn" style="justify-content:flex-start; text-align:left;" onclick="chooseWecomOption(${i})">▸ ${c.label}</button>`).join("")}
     `;
     scrollWecom();
@@ -2056,7 +2074,7 @@ function removeWfBtn(btn) {
     const npc = activeWecomNpc;
     const chosen = npc.wecom.choices[idx];
     appendWecomMsg("我（体验中）", chosen.reply, true);
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:12px; color:var(--ink-soft);">同事正在回复…</div>`;
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">同事正在回复…</div>`;
     wecomTimers.push(setTimeout(() => {
       appendWecomMsg(chosen.reaction.sender, chosen.reaction.text, false);
       const card = document.createElement("div");
@@ -2091,8 +2109,8 @@ function removeWfBtn(btn) {
       <div class="npc-profile-top">
         <div class="npc-profile-avatar">${renderAssetHtml(npc.assetKey, npc.name)}</div>
         <div>
-          <div style="font-weight:900; font-size:15px;">${npc.name}</div>
-          <div style="font-size:12px; color:var(--ink-soft); font-weight:700;">${npc.bio}</div>
+          <div style="font-weight:900; font-size:17px;">${npc.name}</div>
+          <div style="font-size:14px; color:var(--ink-soft); font-weight:700;">${npc.bio}</div>
         </div>
       </div>
       <div class="flip-card-scene" onclick="this.classList.toggle('flipped')" title="点击翻转查看职业微光">
