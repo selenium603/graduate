@@ -11,3 +11,6 @@ services:
         value: "true"
       - key: ZHIHU_ACCESS_SECRET
         sync: false
+
+      - key: ZHIHU_ACCESS_SECRET_BACKUP
+        sync: false

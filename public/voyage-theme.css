@@ -1,0 +1,305 @@
+/* Voyage interface: warm paper and amber chrome around the original pixel art. */
+:root {
+  --ui-ink: #2f2a24;
+  --ui-muted: #665b50;
+  --ui-paper: #fdf8ef;
+  --ui-soft: #f8eddb;
+  --ui-edge: #d8b984;
+  --ui-rule: #e8d5b7;
+  --ui-amber: #f6c361;
+  --ui-ring: #8b591c;
+  --ui-leaf: #e6edc5;
+  --ui-water: #e0edf0;
+  --ui-radius: clamp(16px, 2.35vw, 28px);
+  --ui-panel: linear-gradient(145deg, #fffaf2, #fcf4e8);
+  --ui-shadow: 0 12px 30px #152c3950, inset 0 0 0 2px #fffaf4;
+  --ui-button-shadow: 0 2px 4px #6d4b271d, inset 0 1px #fff8;
+}
+
+/* The embarkation scroll (.shore-letter) keeps its own border art and controls. */
+html body .px-btn:not(:where(.shore-letter *)) {
+  color: var(--ui-ink);
+  background: linear-gradient(#fffaf0, #f7ead3);
+  border: 1px solid #c99a58;
+  border-radius: 999px;
+  box-shadow: var(--ui-button-shadow);
+  font-weight: 750;
+}
+html body .px-btn:is(.primary, .forest, .px-btn-grass, .px-btn-brass, .px-btn-sea):not(:where(.shore-letter *)),
+html body .island-report .px-btn[aria-pressed=true] {
+  background: linear-gradient(140deg, #ffdb88, var(--ui-amber));
+  border-color: #d59d46;
+  color: #372411;
+}
+html body .px-btn:hover:not(:disabled):not(:where(.shore-letter *)) {
+  filter: brightness(1.04);
+  border-color: var(--ui-ring);
+}
+html body .px-btn:active:not(:disabled):not(:where(.shore-letter *)) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px #a7743829;
+}
+html body .px-btn:disabled:not(:where(.shore-letter *)) { opacity: .52; }
+html body .px-btn:focus-visible:not(:where(.shore-letter *)),
+html body :is(.atlas-query, .compass-query, #rag-input):focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 3px;
+}
+html body .px-badge:not(:where(.shore-letter *)) {
+  background: var(--ui-soft); color: var(--ui-ink);
+  border: 1px solid var(--ui-edge); border-radius: 999px;
+}
+
+/* Top navigation and harbour controls. */
+html body :is(.ports-page > header, .island-page > .island-bar) {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 0;
+  border-bottom: 1px solid var(--ui-edge);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 12px #21475030;
+  z-index: 2;
+}
+html body .ports-page > header { z-index: 20; }
+html body .island-bar .island-row { min-height: 50px; gap: 10px 16px; padding: 6px clamp(10px, 1.6vw, 24px); }
+html body .island-bar .island-row > strong { font-size: clamp(.87rem, 1.3vw, 1.13rem); }
+html body .island-bar .px-btn { margin: 0; }
+html body .port-target span,
+html body .ports-page .island-scene + div {
+  border: 1px solid var(--ui-edge);
+  border-radius: 12px;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  box-shadow: 0 3px 8px #173b5240;
+}
+html body .port-target:is(:hover,:focus-visible) span { background: #ffdc88; }
+html body .island-page.career-ui {
+  background-color: #72bec7;
+  background-image: linear-gradient(150deg, #83ccd0, #55a8b6);
+  background-size: cover;
+}
+html body .island-page.career-ui::before { opacity: .7; }
+
+/* Home keeps the seascape; the tools, label and tooltip use the new materials. */
+html body .bay-heading h1 { color: #fff8e8; text-shadow: 0 2px 3px #244859, 0 4px 10px #21475180; }
+html body .bay-heading .bay-intro { color: #fff9ed; text-shadow: 0 1px 4px #254554; }
+html body .kit-button {
+  background: var(--ui-panel); border: 1px solid #c99a58; border-radius: 20%;
+  box-shadow: var(--ui-button-shadow), 0 5px 13px #17435442;
+}
+html body .kit-button::before { background: none; }
+html body .kit-button:is(:hover,:focus-visible) { background: #ffe2a2; border-color: var(--ui-ring); }
+html body .kit-tip {
+  background: var(--ui-paper); border: 1px solid var(--ui-edge); border-radius: 13px;
+  color: var(--ui-ink); box-shadow: 0 4px 14px #213f5140;
+}
+html body .kit-tip::after { background: var(--ui-paper); border-color: var(--ui-edge); border-width: 0 1px 1px 0; }
+html body .kit-tip strong { color: #754b1d; }
+html body .boat-speech { border-color: var(--ui-edge); background: #fff8e8f2; color: var(--ui-ink); }
+html body .boat-speech::after { border-color: var(--ui-edge); background-color: #fff8e8; }
+
+/* Dialog shells. Keep the scroll on the harbour card, not on other dialogs. */
+html body :is(dialog.gear-sheet, .island-chat.px-panel-sm, .modal-mask > .modal-card.px-panel) {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-edge);
+  border-image: none;
+  background-clip: border-box;
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+html body dialog.gear-sheet::backdrop,
+html body .career-ui .replay-dialog::backdrop,
+body.career-ui .modal-mask { background: #132635b8; }
+html body .gear-sheet > header {
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-rule);
+  padding-bottom: 9px;
+}
+html body .gear-sheet > header h2 {
+  color: var(--ui-ink);
+  font-size: clamp(1.2rem, 2vw, 1.85rem);
+  font-weight: 850;
+}
+html body .gear-sheet > header > .px-btn {
+  padding: 0; width: 38px; min-width: 38px; height: 38px;
+  font-size: 22px; line-height: 1; border-radius: 50%;
+}
+html body .gear-sheet.compass-sheet > header > .px-btn::after { content: none; }
+html body .gear-sheet.compass-sheet > header > .px-btn { color: var(--ui-ink); text-indent: 0; }
+html body :is(.compass-query, .atlas-query, .gear-sheet textarea, .gear-sheet select) {
+  background: var(--ui-paper); border: 1px solid #c99a58; border-radius: 12px;
+  color: var(--ui-ink); box-shadow: none;
+}
+html body :is(.compass-query, .atlas-query) { min-height: 34px; padding-inline: 11px; }
+html body :is(.compass-label, .atlas-field, .atlas-search p) { color: var(--ui-muted); }
+html body .compass-references button {
+  border: 1px solid var(--ui-edge); border-radius: 999px;
+  background: var(--ui-soft); color: var(--ui-ink); box-shadow: none;
+}
+html body .compass-references button:is(:hover,[aria-pressed="true"]) { background: #ffe0a0; }
+html body .compass-sheet .compass-status { border-color: var(--ui-rule); background: var(--ui-soft); color: var(--ui-ink); border-radius: 12px; }
+html body .scope-caption { color: var(--ui-ink); }
+html body .scope-voice { border-radius: 15px; border-color: var(--ui-rule); background: var(--ui-soft); color: var(--ui-ink); box-shadow: none; }
+html body .gear-sheet.atlas-wide[open] {
+  padding: clamp(10px, 1.65vw, 26px);
+  column-gap: clamp(12px, 1.5vw, 23px);
+}
+html body .atlas-wide > header { border: 0; padding-bottom: 0; }
+html body .atlas-wide > header h2::before {
+  content: ""; display: inline-block; inline-size: 1.35em; block-size: 1.35em;
+  margin-inline-end: .35em; vertical-align: -.31em;
+  background: url("/航海道具/地图.png") center / contain no-repeat; image-rendering: pixelated;
+}
+html body .atlas-chart > img { border-radius: 12px; }
+html body .atlas-log {
+  padding: 10px 13px; background: var(--ui-soft);
+  border: 1px solid var(--ui-rule); border-radius: 16px; color: var(--ui-ink);
+}
+html body .atlas-log h3 { font-size: clamp(.94rem, 1.2vw, 1.16rem); }
+html body .atlas-entry { border-color: var(--ui-edge); }
+html body .atlas-entry span { color: var(--ui-muted); }
+html body .sea-name {
+  background: var(--ui-paper); color: var(--ui-ink);
+  border: 1px solid #9b7749; border-radius: 7px; box-shadow: 0 2px 4px #18445545;
+}
+
+/* Island HUD and NPC interactions; this sheet also loads inside the iframe. */
+html body.career-ui .island-canvas-frame {
+  border: 4px solid #fff8e9;
+  outline: 1px solid #d9a760;
+  border-radius: clamp(12px, 1.5vw, 22px);
+  box-shadow: 0 7px 20px #23607051;
+}
+html body.career-ui :is(.stardew-clock,.bottom-progress-bar) {
+  background: var(--ui-panel); color: var(--ui-ink);
+  border: 1px solid var(--ui-edge); border-radius: 15px;
+  box-shadow: 0 4px 12px #153c4850;
+}
+html body.career-ui .clock-icon {
+  background: transparent; border: 0; border-right: 1px solid var(--ui-edge);
+  padding-inline-end: 5px; border-radius: 0;
+}
+html body.career-ui .clock-time { font-family: inherit; }
+html body.career-ui .clock-sub { color: var(--ui-muted); }
+html body.career-ui .bottom-progress-bar .shift-track span { border-radius: 999px; background: var(--ui-soft); }
+html body.career-ui .bottom-progress-bar .shift-track .current { background: #ffe1a4; }
+html body.career-ui .bottom-progress-bar .shift-track .done { background: var(--ui-leaf); }
+html body.career-ui .player-tag,
+html body.career-ui .npc-bubble {
+  background: var(--ui-paper); color: var(--ui-ink);
+  border: 1px solid #d6ad73; border-radius: 8px;
+  box-shadow: 0 2px 4px #33281940;
+}
+html body.career-ui .player-tag { border-radius: 999px; }
+html body.career-ui .npc-bubble.task-active { background: #ffda86; }
+html body.career-ui .npc-bubble.task-done { background: #fff1d7; }
+html body.career-ui .dock-lantern-badge {
+  background: #ffab53; color: #3b200d; border: 1px solid #dc8e3c;
+  border-radius: 999px; box-shadow: 0 3px 8px #3e2c2570;
+}
+html body.career-ui :is(.dock-lantern-hint,.toast) {
+  background: var(--ui-paper); color: var(--ui-ink);
+  border: 1px solid var(--ui-edge); border-radius: 12px;
+  box-shadow: 0 3px 12px #1d34434f;
+}
+html body.career-ui :is(.replay-dialog,.wecom-bubble,.wecom-truth-card,.micro-theater,.flip-card-face,.asset-slot-card) {
+  color: var(--ui-ink); border: 1px solid var(--ui-rule); border-radius: 15px;
+  background: var(--ui-paper); box-shadow: 0 2px 5px #4f352719;
+}
+html body.career-ui .replay-dialog { border-color: var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
+html body.career-ui .wecom-header,
+html body.career-ui #modal-rag .wecom-header {
+  background: transparent !important;
+  color: var(--ui-ink); border-bottom: 1px solid var(--ui-rule);
+  padding: clamp(10px, 1.1vw, 18px) clamp(14px, 2vw, 25px);
+}
+html body.career-ui .npc-dialog-title { font-size: clamp(1rem, 1.55vw, 1.45rem); }
+html body.career-ui .wecom-header > .px-btn { min-height: 34px; padding-inline: 10px !important; }
+html body.career-ui :is(.wecom-body,.wecom-typing) {
+  background: transparent; padding-inline: clamp(14px, 2vw, 25px);
+}
+html body.career-ui .wecom-sender { color: #49626d; }
+html body.career-ui .wecom-msg.me .wecom-bubble { background: #fce8bd; }
+html body.career-ui :is(.wecom-footer,.npc-profile-card) {
+  background: transparent; border-width: 1px; border-color: var(--ui-rule);
+  padding-inline: clamp(14px, 2vw, 25px);
+}
+html body.career-ui .npc-profile-avatar {
+  border: 1px solid #ac8b63; border-radius: 12px; background: var(--ui-soft);
+  box-shadow: none;
+}
+html body.career-ui .flip-card-face { padding: 10px 14px; background: #f8ecda; }
+html body.career-ui .flip-card-face.flip-back { background: #f7edcf; }
+html body.career-ui .flip-face-head { flex-wrap: wrap; gap: 4px 8px; }
+html body.career-ui .flip-hint {
+  border: 1px solid var(--ui-edge); border-radius: 999px; padding: 2px 8px;
+  background: transparent; color: var(--ui-muted);
+}
+html body.career-ui #modal-rag > .modal-card {
+  width: min(100%, 860px); height: min(100%, 650px);
+}
+html body.career-ui #modal-rag .wecom-body { min-height: 0; }
+html body.career-ui #rag-input {
+  min-width: 0; min-height: 38px;
+  background: var(--ui-paper) !important;
+  color: var(--ui-ink); border: 1px solid #be9a6a !important; border-radius: 13px;
+}
+html body.career-ui #modal-lantern > .modal-card { width: min(100%, 680px); max-width: 680px !important; }
+html body.career-ui #modal-lantern .wecom-header > span { font-size: clamp(1.05rem, 1.8vw, 1.48rem) !important; }
+html body.career-ui #modal-lantern .wecom-body { min-height: 0; padding: clamp(14px, 2vw, 26px) !important; }
+html body.career-ui #modal-lantern .wecom-body > div,
+html body.career-ui #modal-lantern .wecom-body > p { font-size: clamp(.88rem, 1.25vw, 1.1rem) !important; }
+html body.career-ui #modal-lantern .wecom-footer { flex-wrap: wrap; }
+html body.career-ui .theater-progress { border: 1px solid var(--ui-edge); border-radius: 999px; background: var(--ui-soft); }
+html body.career-ui .theater-progress-fill { background: var(--ui-amber); }
+
+/* Standard exploration reports, including the standalone new-energy pages. */
+html body .gear-sheet.island-report > header {
+  background: var(--ui-panel); border-bottom: 1px solid var(--ui-edge);
+  color: var(--ui-ink);
+}
+html body .island-report article > .report-cover { background: var(--ui-soft); border-color: var(--ui-edge); }
+html body .island-report :is(.report-portrait,.island-face,.report-curriculum,.report-course-grid > div,.course-applications dl > div,.report-wish,.path-stages li) {
+  border-color: var(--ui-rule); border-radius: 15px;
+  background: var(--ui-paper); box-shadow: none;
+}
+html body .island-report :is(.report-specialty,.island-back,.report-wish) { background: var(--ui-soft); }
+html body .island-report :is(.career-path + .career-path, article header) { border-color: var(--ui-rule); }
+html body .island-report :is(label,textarea) { border-color: var(--ui-edge); border-radius: 12px; }
+html body .island-report input[type=checkbox] { accent-color: #9b6225; }
+@media (max-width: 720px) {
+  html body .atlas-log { margin-top: 10px; }
+  html body .island-bar .island-row { gap: 5px 9px; }
+}
+@media (max-height: 500px) {
+  html body.career-ui #modal-rag .npc-profile-card { flex-shrink: 2; }
+  html body.career-ui #modal-rag .wecom-body { min-height: min(54px, 14vh); }
+  html body.career-ui :is(.wecom-header,.wecom-footer,.npc-profile-card) { padding-block: 6px; }
+}
+
+/* Keep existing controls legible when local styles draw their own close icon. */
+html body .gear-sheet.compass-sheet > header > .px-btn::before { content: none; }
+html body.career-ui #modal-rag > .modal-card { max-width: 860px; }
+html body .career-ui .island-report > header { background: var(--ui-panel) !important; }
+html body.career-ui .px-tag { border-color: var(--ui-edge); border-radius: 999px; box-shadow: none; }
+html body.career-ui .asset-slot-preview { background: var(--ui-soft); border: 1px solid var(--ui-rule); border-radius: 10px; }
+
+
+/* Override the older high-specificity island button chrome in both documents. */
+html :is(body.career-ui, body .career-ui) :is(.island-bar,.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn {
+  color: var(--ui-ink);
+  background: linear-gradient(#fffaf0, #f7ead3);
+  border: 1px solid #c99a58;
+  border-radius: 999px;
+  box-shadow: var(--ui-button-shadow);
+}
+html :is(body.career-ui, body .career-ui) :is(.island-bar,.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn:is(.primary,.forest,.px-btn-grass,.px-btn-brass,.px-btn-sea,[aria-pressed="true"]),
+html body.career-ui .bottom-progress-bar .px-btn:not(.replay-trigger) {
+  color: #372411;
+  background: linear-gradient(140deg, #ffdb88, var(--ui-amber));
+  border-color: #d59d46;
+}
+html body.career-ui .top-hud .clock-switch { margin-inline-start: 4px; }
+html body.career-ui .wecom-header .px-btn[onclick^="closeModal"] { border-radius: 999px; }
+html body .gear-sheet.island-report article > div .border-2 { border: 1px solid var(--ui-rule); border-radius: 14px; }

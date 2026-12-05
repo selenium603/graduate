@@ -22,6 +22,21 @@ export function normalizeWorkdayCount(value) {
   return Number.isInteger(value) && value >= 0 && value <= shifts.length ? value : 0;
 }
 
+export function bestWorkdayProgressKey(careerId) {
+  return workdayProgressKey(careerId) + "-best";
+}
+
+export function getBestWorkdayCount(storage, careerId) {
+  try {
+    return Math.max(
+      normalizeWorkdayCount(storage.getItem(workdayProgressKey(careerId))),
+      normalizeWorkdayCount(storage.getItem(bestWorkdayProgressKey(careerId))),
+    );
+  } catch {
+    return 0;
+  }
+}
+
 export function workdayMementos(quests, completedCount) {
   return shifts.slice(0, normalizeWorkdayCount(completedCount)).map((shift, i) => (
     quests?.[i]?.memento ?? shift

@@ -55,3 +55,13 @@
 .controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
 .controls small { color: #475f4e; font-size: .73rem; }
 .controls button:disabled { min-height: 34px; color: #48594c; background: #e0e7d8; }
+
+.dialog {
+  color: var(--ui-ink); background: var(--ui-panel);
+  border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow);
+}
+.dialog::backdrop { background: #132635b8; }
+.close { background: var(--ui-soft); border-color: var(--ui-edge); border-radius: 50%; color: var(--ui-ink); }
+.close:hover { background: #ffe0a0; }
+.preview { background: var(--ui-soft); border-radius: 15px; }
+.controls small { color: var(--ui-muted); }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readCareerSamples } from "./zhihu-career-samples.mjs";
 
 const origin = "https://developer.zhihu.com";
@@ -8,12 +9,13 @@ const rateLimited = { status: "rate_limited" };
 class ZhihuRateLimit extends Error {}
 const clean = (value) => typeof value === "string" ? value.replace(/\s+/gu, " ").trim() : "";
 const validId = (value) => typeof value === "string" && /^[0-9]+$/.test(value);
-let cachedDocument;
+const documentCache = new Map();
 
 async function resolveDocument(request, secret) {
-  if (cachedDocument?.secret === secret && cachedDocument.expires > Date.now()) {
-    return cachedDocument.document;
-  }
+  const key = createHash("sha256").update(secret).digest("hex");
+  const cached = documentCache.get(key);
+  if (cached?.expires > Date.now()) return cached.document;
+  documentCache.delete(key);
   const { Items: bases } = await request("/api/v1/knowledge/bases?Scope=created");
   const defaults = bases.filter((base) => base.IsDefault === true);
   const baseId = defaults.length === 1 ? defaults[0].KnowledgeBaseID : null;
@@ -37,7 +39,8 @@ async function resolveDocument(request, secret) {
     if (HasMore === false) {
       if (matches.size !== 1) return null;
       const document = { baseId, contentId: [...matches][0] };
-      cachedDocument = { secret, expires: Date.now() + 300_000, document };
+      if (documentCache.size >= 2) documentCache.delete(documentCache.keys().next().value);
+      documentCache.set(key, { expires: Date.now() + 300_000, document });
       return document;
     }
     if (HasMore !== true || typeof NextCursor !== "string" || !NextCursor || seen.has(NextCursor)) return null;
@@ -62,12 +65,37 @@ export function verifiedQuotes(output, evidence) {
   }
 }
 
-export async function answerCareerQuestion({ question, careerName, careerId, previousQuestion = "" },
-  { secret = process.env.ZHIHU_ACCESS_SECRET?.trim(), fetchImpl = fetch, readSamples = readCareerSamples } = {}) {
+export async function answerCareerQuestion(input, options = {}) {
+  const { question } = input;
   // Forecasts are not supported by this career-only conversation.
   if (/^(?:请问[，,\s]*)?(?:(?:今天|今日|明天|明日|后天|现在|当前|当地|本地)(?:的)?\s*)?天气(?:预报|怎么样|如何|好不好|好吗|会下雨吗)?[？?。！!\s]*$/u.test(question)) return refused;
-  if (!secret) return unavailable;
-  const signal = AbortSignal.timeout(18000);
+  const {
+    secret = process.env.ZHIHU_ACCESS_SECRET,
+    backupSecret = Object.hasOwn(options, "secret") ? undefined : process.env.ZHIHU_ACCESS_SECRET_BACKUP,
+    fetchImpl = fetch,
+    readSamples = readCareerSamples,
+  } = options;
+  const secrets = [...new Set([secret, backupSecret].map(value => value?.trim()).filter(Boolean))];
+  const deadline = performance.now() + 20_000;
+  for (const [index, credential] of secrets.entries()) {
+    const remaining = Math.floor(deadline - performance.now());
+    if (remaining <= 0) break;
+    // Reserve time for the alternate credential without extending the client deadline.
+    const attemptBudget = index === 0 && secrets.length > 1 ? 10_000 : 18_000;
+    const result = await answerWithCredential(input, {
+      secret: credential,
+      fetchImpl,
+      readSamples,
+      signal: AbortSignal.timeout(Math.min(remaining, attemptBudget)),
+    });
+    // Do not bypass rate limits or retry a valid no-evidence response.
+    if (result.status !== "unavailable") return result;
+  }
+  return unavailable;
+}
+
+async function answerWithCredential({ question, careerName, careerId, previousQuestion = "" },
+  { secret, fetchImpl, readSamples, signal }) {
   async function request(path, payload) {
     const response = await fetchImpl(origin + path, {
       method: payload ? "POST" : "GET",

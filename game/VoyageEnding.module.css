@@ -1,0 +1,33 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 28px), 540px);
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  padding: 0;
+  background: #faf4df;
+  color: #2c4035;
+  border: 3px double #536c50;
+  box-shadow: 0 0 0 3px #ece5cd, 0 0 0 5px #435848, 6px 8px 0 #24362a66;
+}
+.dialog::backdrop { background: #253a32a6; }
+.inside { position: relative; padding: clamp(16px, 4vw, 30px); }
+.kicker { color: #526b54; font-weight: 800; }
+.close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; font-size: 24px; line-height: 1; }
+.close:hover { background: #ebe5cf; }
+.inside h2 { font-size: clamp(1.2rem, 4vw, 1.55rem); font-weight: 850; line-height: 1.4; margin: 8px 22px 12px 0; }
+.inside p { font-size: 1rem; line-height: 1.7; margin-bottom: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 9px; padding-top: 10px; }
+.actions button { min-height: 44px; }
+.homeReview { position: absolute; top: 12px; right: 12px; z-index: 10; }
+
+.dialog {
+  color: var(--ui-ink); background: var(--ui-panel);
+  border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow);
+}
+.dialog::backdrop { background: #132635b8; }
+.kicker { color: #8b591c; }
+.actions { border-top: 1px solid var(--ui-rule); }
+.close { color: var(--ui-ink); border: 1px solid var(--ui-edge); border-radius: 50%; background: var(--ui-soft); }
+.close:hover { background: #ffe0a0; }

@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { createBayRenderer } from "./graphics/bay";
 import { boatArt, Wind, animate } from "./shared";
+import { useVoyage } from "./Voyage";
+import endingStyles from "./VoyageEnding.module.css";
 const Gear = dynamic(() => import("./Gear"));
 const tools = [
   ["罗盘", "用关键词寻找海域"],
@@ -10,6 +12,7 @@ const tools = [
   ["望远镜", "看看岛上的工作日常"],
 ];
 export default function Home() {
+  const { voyageComplete, reviewVoyage } = useVoyage();
   const water = useRef(null),
     boat = useRef(null);
   const [gear, setGear] = useState(null),
@@ -34,12 +37,14 @@ export default function Home() {
   return (
     <main className="bay-home">
       <Wind />
+      {voyageComplete && <button className={"px-btn " + endingStyles.homeReview} type="button" onClick={reviewVoyage}>航行回顾</button>}
       <canvas className="bay-ripples" ref={water} aria-hidden="true" />
       <header className="bay-heading">
-        <small>知海航图 · 知乎真实职场体验</small>
-        <h1>别急着“上岸”，先看看岸上的人</h1>
+        <small>知业解惑 · 知乎真实职场体验</small>
+        <h1>别急着“上岸”，先看看远方与日常</h1>
         <p className="bay-intro">
-          我们总把一场成功当作上岸。不如先登上未来的岛，看看毕业后岸上的人真实经历了什么，再选今天的路。
+          基于知乎真实从业经验，探索职业未来 5 年的趋势，体验工作日常，<br className="bay-intro-break" />
+          找到适合你的大学专业与学习方向
         </p>
       </header>
       <div className="sailing">

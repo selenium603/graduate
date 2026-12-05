@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { legacyCareerIds } from "./career-ids.mjs";
 import { isOpenIndustry } from "./industries";
+import { getBestWorkdayCount } from "./island-progress.mjs";
+import VoyageEnding from "./VoyageEnding";
+import { allOpenIslandsComplete, isVoyageHarbor, shouldPromptVoyageEnding, voyageCatalogKey } from "./voyage-ending.mjs";
 const Context = createContext(null);
 const prefix = "zhihai-bay-";
 function read(key) {
@@ -21,8 +24,11 @@ function write(key, value) {
   }
 }
 export const useVoyage = () => useContext(Context);
-export function VoyageProvider({ children }) {
-  const [log, setLog] = useState({ seas: [], islands: [], note: "" });
+export function VoyageProvider({ children, openSeaIds, openCareerIds }) {
+  const [log, setLog] = useState({ seas: [], islands: [], note: "", completedIslands: [] });
+  const reflectionKey = "reflection-v1:" + voyageCatalogKey(openCareerIds);
+  const [reflection, setReflection] = useState(null);
+  const [ending, setEnding] = useState(null);
   const current = useRef(log);
   const pathname = usePathname();
   const [quests, setQuests] = useState({});
@@ -30,10 +36,14 @@ export function VoyageProvider({ children }) {
   useEffect(() => {
     const restore = () => {
       const islandIds = read("islands").split(",").filter(Boolean);
-      const islands = [...new Set(islandIds.map((id) => legacyCareerIds.get(id) ?? id))];
+      let completedIslands = [];
+      try { completedIslands = openCareerIds.filter(id => getBestWorkdayCount(localStorage, id) === 3); } catch {}
+      const islands = [...new Set([...islandIds.map(id => legacyCareerIds.get(id) ?? id), ...completedIslands])];
+      setReflection(read(reflectionKey));
       current.current = {
         seas: read("seas").split(",").filter(Boolean),
         islands,
+        completedIslands,
         note: read("note"),
       };
       setLog(current.current);
@@ -41,11 +51,41 @@ export function VoyageProvider({ children }) {
     restore();
     window.addEventListener("storage", restore);
     return () => window.removeEventListener("storage", restore);
-  }, []);
+  }, [openCareerIds, reflectionKey]);
   useEffect(() => {
     const sea = pathname.match(/^\/sea\/([^/]+)(?:\/|$)/)?.[1];
     if (isOpenIndustry(sea)) record("seas", sea);
   }, [pathname]);
+  const atHarbor = isVoyageHarbor(pathname, openSeaIds);
+  const voyageComplete = allOpenIslandsComplete(openCareerIds, log.completedIslands);
+  useEffect(() => {
+    if (!atHarbor || !voyageComplete) setEnding(null);
+    if (reflection !== null && shouldPromptVoyageEnding({
+      pathname, openSeaIds, openIds: openCareerIds, completedIds: log.completedIslands, reflection,
+    })) {
+      write(reflectionKey, "seen");
+      setReflection("seen");
+      setEnding("question");
+    }
+  }, [atHarbor, voyageComplete, pathname, reflection, reflectionKey, openSeaIds, openCareerIds, log.completedIslands]);
+  function recordIslandCompletion(id) {
+    if (!openCareerIds.includes(id)) return;
+    const previous = current.current;
+    if (previous.completedIslands.includes(id) && previous.islands.includes(id)) return;
+    const completedIslands = [...new Set([...previous.completedIslands, id])];
+    const islands = [...new Set([...previous.islands, id])];
+    current.current = { ...previous, completedIslands, islands };
+    setLog(current.current);
+    write("islands", islands.join(","));
+  }
+  function chooseEnding(choice) {
+    write(reflectionKey, choice);
+    setReflection(choice);
+    setEnding(choice === "none" ? "guide" : null);
+  }
+  function reviewVoyage() {
+    if (voyageComplete && atHarbor) setEnding(reflection === "none" ? "guide" : "question");
+  }
   function save(key, value) {
     current.current = { ...current.current, [key]: value };
     setLog(current.current);
@@ -67,6 +107,9 @@ export function VoyageProvider({ children }) {
         log,
         save,
         record,
+        recordIslandCompletion,
+        voyageComplete,
+        reviewVoyage,
         quests,
         complete,
         checks,
@@ -74,6 +117,8 @@ export function VoyageProvider({ children }) {
       }}
     >
       {children}
+      {ending && voyageComplete && atHarbor && <VoyageEnding guide={ending === "guide"}
+        onChoice={chooseEnding} onClose={() => setEnding(null)} onReview={() => setEnding("question")} />}
     </Context.Provider>
   );
 }

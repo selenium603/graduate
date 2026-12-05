@@ -16,6 +16,12 @@ const islandViews = {
   "power-electronics": ["效率、温度都有机会通过设计改善", "把不同负载的记录放在一起，可以看出发热差异。", "平均读数容易掩盖异常", "平均电压正常，开关瞬间仍可能出现尖峰。"],
 };
 
+function LinkedPoint({ title }) {
+  const chars = Array.from(title.trimEnd());
+  const last = chars.pop();
+  return <>{chars.join("")}<span className="letter-link-tail">{last}<span className="letter-link-arrow">↗</span></span></>;
+}
+
 export default function ShoreLetter({ sea, occ, close }) {
   const [source, setSource] = useState(false);
   const candidates = [...(occ.sources ?? []), occ.source, ...(occ.report?.sources ?? []), ...(occ.quests ?? []).map(q => q.source)];
@@ -38,9 +44,11 @@ export default function ShoreLetter({ sea, occ, close }) {
   const detailed = isBms || Boolean(samples);
   return (
     <aside className={"shore-letter px-panel animate-pop" + (detailed ? " bms-letter" : "")} aria-label={occ.name + "职业速览"}>
-      <article className="letter-body">
-        <button className="letter-close" aria-label="收起职业速览" onClick={close}>×</button>
+      <header className="shore-letter-header">
         <h2>职业速览 <span className="letter-career">{occ.name}</span></h2>
+        <button type="button" className="letter-close" aria-label="收起职业速览" onClick={close}>×</button>
+      </header>
+      <article className="letter-body" tabIndex={0} aria-label="职业速览内容">
         <p>{isBms ? "根据电压、电流和温度，估算剩余电量与电池老化程度。" : occ.shortIntro}</p>
         <h2>岛民有话说</h2>
         {detailed && <p className="bms-caption">关于职业前景的不同声音。</p>}
@@ -54,7 +62,7 @@ export default function ShoreLetter({ sea, occ, close }) {
             </div>
             <table><thead><tr><th>观点判断</th><th>一线观察</th></tr></thead>
               <tbody>{samples ? featured.flatMap(s => s.points.filter(p => p.side === label).map(p =>
-                <tr key={s.url+p.title}><td><a href={s.url} target="_blank" rel="noopener noreferrer" title={p.quote}>{p.title} ↗</a></td><td>• {p.observation}</td></tr>
+                <tr key={s.url+p.title}><td><a href={s.url} target="_blank" rel="noopener noreferrer" title={p.quote}><LinkedPoint title={p.title} /></a></td><td>• {p.observation}</td></tr>
               )).slice(0,3) : isBms ? (i === 0 ? [
                 ["上层算法有发展空间", "用电池模型解释电量变化"],
                 ["底层技能可以迁移", "驱动、通信经验也适用于其他车载设备"],
@@ -66,7 +74,7 @@ export default function ShoreLetter({ sea, occ, close }) {
               ]).map(([point, observation], j) => <tr key={point}><td><a target="_blank" rel="noopener noreferrer" href={"https://www.zhihu.com/question/" + [
                 ["500482629/answer/2236086560","500482629/answer/2236086560","542263802/answer/3609743639"],
                 ["2101415583719876008/answer/2101440629997826616","666347553/answer/2075583253998724773","542263802/answer/2597140312"]
-              ][i][j]}>{point} ↗</a></td><td>• {observation}</td></tr>)
+              ][i][j]}><LinkedPoint title={point} /></a></td><td>• {observation}</td></tr>)
                 : <tr><td>{view[i*2]}</td><td>{view[i*2+1]}</td></tr>}</tbody>
             </table>
           </section>

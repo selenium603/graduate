@@ -130,3 +130,104 @@ test("power-electronics guide questions retrieve instruments and fieldwork, not 
   const daily = await readCareerSamples({ ...role, question: "电力电子工程师做储能设备和逆变器时，日常有哪些调试和现场工作？" });
   assert.match(daily[0], /调试储能柜子、逆变器/u);
 });
+
+
+test("a healthy primary, no evidence, and a throttle each leave the backup untouched", async () => {
+  for (const [index, [mock, status]] of [
+    [fixture(), "answered"],
+    [fixture({ hits: [] }), "no_evidence"],
+    [fixture({ fail: true }), "rate_limited"],
+  ].entries()) {
+    const secret = "test-primary-route-" + index;
+    const used = [];
+    const result = await answerCareerQuestion(sample, {
+      secret,
+      backupSecret: "test-unused-backup",
+      readSamples: async () => [],
+      fetchImpl: (url, options) => {
+        used.push(options.headers.Authorization);
+        return mock.fetchImpl(url, options);
+      },
+    });
+    assert.equal(result.status, status);
+    assert.deepEqual([...new Set(used)], ["Bearer " + secret]);
+  }
+});
+
+test("an unavailable primary starts fresh discovery and retrieval with the backup's own IDs", async () => {
+  const primary = "test-primary-failover";
+  const backup = "test-backup-failover";
+  const backupBase = { ...base, KnowledgeBaseID: "987" };
+  const backupFile = { ...file, RecallContentID: "backup-doc" };
+  const backupChunk = { ...chunk, KnowledgeBaseID: "987", RecallContentID: "backup-doc" };
+  const seen = [];
+  const fetchImpl = async (url, options) => {
+    const path = new URL(url).pathname;
+    const isPrimary = options.headers.Authorization === "Bearer " + primary;
+    seen.push([isPrimary ? "primary" : "backup", path]);
+    if (path.endsWith("/bases")) return itemResult([isPrimary ? base : backupBase]);
+    if (path.endsWith("/items")) return itemResult([isPrimary ? file : backupFile]);
+    if (path.endsWith("/search")) {
+      if (isPrimary) throw new Error("simulated connection failure");
+      assert.deepEqual(JSON.parse(options.body).KnowledgeBaseIDs, ["987"]);
+      return itemResult([chunk, backupChunk]);
+    }
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ quotes: [good] }) } }] });
+  };
+  assert.equal((await answerCareerQuestion(sample, { secret: primary, backupSecret: backup, fetchImpl })).status, "answered");
+  assert.deepEqual(seen, [
+    ["primary", "/api/v1/knowledge/bases"], ["primary", "/api/v1/knowledge/bases/123/items"], ["primary", "/api/v1/knowledge/search"],
+    ["backup", "/api/v1/knowledge/bases"], ["backup", "/api/v1/knowledge/bases/987/items"], ["backup", "/api/v1/knowledge/search"],
+    ["backup", "/v1/chat/completions"],
+  ]);
+  seen.length = 0;
+  await answerCareerQuestion(sample, { secret: primary, backupSecret: backup, fetchImpl });
+  assert.deepEqual(seen, [["primary", "/api/v1/knowledge/search"], ["backup", "/api/v1/knowledge/search"], ["backup", "/v1/chat/completions"]]);
+});
+
+test("a rejected credential can fall back; missing or duplicated credentials do not add calls", async () => {
+  const mock = fixture();
+  const keys = [];
+  const fetchImpl = async (url, options) => {
+    const key = options.headers.Authorization;
+    keys.push(key);
+    if (key === "Bearer test-auth-rejected") return new Response(null, { status: 401 });
+    return mock.fetchImpl(url, options);
+  };
+  assert.equal((await answerCareerQuestion(sample, {
+    secret: "test-auth-rejected", backupSecret: " test-working-backup ", fetchImpl,
+  })).status, "answered");
+  assert.deepEqual([...new Set(keys)], ["Bearer test-auth-rejected", "Bearer test-working-backup"]);
+  keys.length = 0;
+  assert.equal((await answerCareerQuestion(sample, {
+    secret: "test-auth-rejected", backupSecret: "test-auth-rejected", fetchImpl,
+  })).status, "unavailable");
+  assert.deepEqual(keys, ["Bearer test-auth-rejected"]);
+  keys.length = 0;
+  assert.equal((await answerCareerQuestion(sample, {
+    secret: " ", backupSecret: "test-working-backup", fetchImpl,
+  })).status, "answered");
+  assert.deepEqual([...new Set(keys)], ["Bearer test-working-backup"]);
+});
+
+test("the production entry point reads the backup environment variable", async () => {
+  const oldMain = process.env.ZHIHU_ACCESS_SECRET;
+  const oldBackup = process.env.ZHIHU_ACCESS_SECRET_BACKUP;
+  try {
+    delete process.env.ZHIHU_ACCESS_SECRET;
+    process.env.ZHIHU_ACCESS_SECRET_BACKUP = "test-env-backup-only";
+    const { fetchImpl } = fixture();
+    const result = await answerCareerQuestion(sample, {
+      fetchImpl: (url, options) => {
+        assert.equal(options.headers.Authorization, "Bearer test-env-backup-only");
+        return fetchImpl(url, options);
+      },
+    });
+    assert.equal(result.status, "answered");
+  } finally {
+    if (oldMain === undefined) delete process.env.ZHIHU_ACCESS_SECRET;
+    else process.env.ZHIHU_ACCESS_SECRET = oldMain;
+    if (oldBackup === undefined) delete process.env.ZHIHU_ACCESS_SECRET_BACKUP;
+    else process.env.ZHIHU_ACCESS_SECRET_BACKUP = oldBackup;
+  }
+});
