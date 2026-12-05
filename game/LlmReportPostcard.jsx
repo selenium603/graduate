@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./LlmReportPostcard.module.css";
+import { renderCareerPostcard } from "./career-postcard-art";
 
 const W = 800;
 const H = 1216;
@@ -78,7 +79,8 @@ async function renderLlmArtwork(wish) {
   return canvas.toDataURL("image/png");
 }
 
-export async function renderReportPostcard({ name, majors, wish, useLlmArtwork }) {
+export async function renderReportPostcard({ name, majors, wish, useLlmArtwork, design }) {
+  if (design) return renderCareerPostcard({ name, majors, wish, design });
   if (useLlmArtwork) return renderLlmArtwork(wish);
   const art = await loadArt("/career-report-art/llm-algo.webp");
   const canvas = document.createElement("canvas");
@@ -316,22 +318,22 @@ export async function renderReportPostcard({ name, majors, wish, useLlmArtwork }
   return canvas.toDataURL("image/png");
 }
 
-export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, onDismiss }) {
+export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, design, onDismiss }) {
   const dialog = useRef(null);
   const [imageData, setImageData] = useState("");
   const [failed, setFailed] = useState(false);
-  const width = useLlmArtwork ? llmPostcard.width : W;
-  const height = useLlmArtwork ? llmPostcard.height : H;
+  const width = useLlmArtwork || design ? llmPostcard.width : W;
+  const height = useLlmArtwork || design ? llmPostcard.height : H;
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
     let active = true;
-    renderReportPostcard({ name, majors, wish, useLlmArtwork }).then(
+    renderReportPostcard({ name, majors, wish, useLlmArtwork, design }).then(
       url => { if (active) setImageData(url); },
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
-  }, [name, majors, wish, useLlmArtwork]);
+  }, [name, majors, wish, useLlmArtwork, design]);
 
   function close() {
     dialog.current?.close();
@@ -349,7 +351,7 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, o
         </header>
         <div className={styles.preview}>
           {imageData ? <img className={styles.image} src={imageData} width={width} height={height}
-            alt={name + "的职业明信片。" + postcardIntro + "推荐专业：" + majors.join("、") + "。寄语：" + wish} /> :
+            alt={name + "的职业明信片。" + (design?.intro ?? postcardIntro) + "推荐专业：" + majors.join("、") + (design ? "。邮戳：" + design.stamp : "") + "。寄语：" + wish} /> :
             <p role="status">{failed ? "预览图未能生成，请关闭后重试。" : "正在绘制明信片…"}</p>}
         </div>
         <div className={styles.controls}>

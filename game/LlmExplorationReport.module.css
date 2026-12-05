@@ -12,6 +12,7 @@
 .heroCopy>p:last-child{max-width:40ch;font-size:.92rem;line-height:1.8;color:#3e5145}
 .heroTitle{display:flex;align-items:center;gap:clamp(10px,1.5vw,20px);min-width:0}
 .heroTitle img{width:clamp(45px,6vw,80px);height:clamp(56px,7vw,94px);object-fit:contain;image-rendering:pixelated;flex:none}
+.heroProfile{display:grid;gap:6px;margin:0;padding-left:1.2em;list-style:disc}
 .heroTitle h1{font-size:clamp(1.48rem,3.1vw,2.75rem);font-weight:900;line-height:1.16;letter-spacing:.015em}
 .heroTitle div>span{display:block;margin-top:8px;font-size:clamp(.56rem,.9vw,.72rem);font-weight:800;color:#4d6254;letter-spacing:.115em}
 .heroArt{position:relative;border-left:2px solid var(--ink);min-height:242px;background:var(--sky-base)}
@@ -174,6 +175,7 @@
 .heroTitle > div { flex: 1; min-width: 0; container-type: inline-size; }
 .heroTitle img { width: clamp(43px, 6vw, 84px); height: clamp(50px, 7vw, 95px); }
 .heroTitle h1 { font-size: min(3rem, 11.5cqi); line-height: 1.13; white-space: nowrap; }
+.illustratedHero .heroTitle h1 { font-size: min(3rem, 10.5cqi); white-space: normal; text-wrap: balance; }
 .heroTitle div > span { color: #425b51; }
 .heroCopy > p:last-child { max-width: 35em; margin: 0; line-height: 1.78; color: #3d5046; }
 .heroArt { margin: 0; border-left: 2px solid var(--cover-ink); min-height: 269px; aspect-ratio: 2.2; }
@@ -363,3 +365,28 @@
   .center,.leftRail,.rightRail { grid-area: auto; }
   .panel,.shell :global(.wall-card) { scroll-margin-top: 72px; }
 }
+
+.reportDialog:global(.gear-sheet.island-report) {
+  width: min(1440px, 100vw);
+}
+.reportDialog:global(.gear-sheet.island-report) > header {
+  background: #28443b !important;
+  border-bottom: 2px solid #1c322a;
+  color: #fff3d3;
+  box-shadow: none;
+  z-index: 3;
+}
+.reportDialog > article > .shell {
+  padding: 23px var(--report-gutter) 32px;
+}
+.reportDialog .reportKicker { margin: 0 0 12px; }
+.reportDialog .hero { margin-bottom: var(--report-gap); }
+.reportDialog .heroArt { align-self: stretch; }
+.reportProfile h2 { font-size: .86rem; margin-bottom: 4px; }
+.reportProfile p { margin: 0; }
+.reportDialog .courseGrid p { margin: 4px 0 0; }
+.reportDialog .courseGrid :global(.report-specialty) { background: #e3eced; }
+.reportDialog :global(.sketch-grid) { grid-template-columns: minmax(0, 1fr); }
+.reportDialog :global(.career-path) { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; }
+.reportFooter { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--report-gap); }
+.reportFooter .reportButton { background: #cfdfc9; }
