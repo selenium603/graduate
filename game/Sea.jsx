@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
+import VoyageNavActions from "./VoyageNavActions";
 import dynamic from "next/dynamic";
 import { drawPorts } from "./graphics/ports";
 import { useVoyage } from "./Voyage";
@@ -53,20 +53,9 @@ export default function Sea({ sea, chart }) {
             {sea.occupations.length} 座岛
           </span>
         </div>
-        <div className="ml-auto flex flex-wrap justify-end gap-2 text-xs">
+        <VoyageNavActions label="海域航行工具" openTool={setGear} backHref="/" backLabel="返回首页">
           {voyageComplete && <button className="px-btn" type="button" onClick={reviewVoyage}>航行回顾</button>}
-          <div className="flex gap-2 whitespace-nowrap">
-            <button className="px-btn" type="button" aria-haspopup="dialog" onClick={() => setGear("罗盘")}>
-              🧭 校准罗盘换海
-            </button>
-            <button className="px-btn" type="button" aria-haspopup="dialog" onClick={() => setGear("地图")}>
-              <span aria-hidden="true">🗺️</span> 看地图
-            </button>
-          </div>
-          <Link className="px-btn" href="/">
-            返回首页
-          </Link>
-        </div>
+        </VoyageNavActions>
       </header>
       <div className="flex-1 relative overflow-hidden">
         <div className="island-scene">

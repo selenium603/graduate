@@ -61,9 +61,46 @@ html body :is(.ports-page > header, .island-page > .island-bar) {
   z-index: 2;
 }
 html body .ports-page > header { z-index: 20; }
-html body .island-bar .island-row { min-height: 50px; gap: 10px 16px; padding: 6px clamp(10px, 1.6vw, 24px); }
+html body .island-page > .island-bar { flex: 0 0 auto; }
+html body .island-bar .island-row {
+  max-width: none;
+  min-height: 50px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 6px clamp(10px, 1.6vw, 24px);
+}
+html body .voyage-nav-actions {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin-inline-start: auto;
+}
+html body .voyage-nav-actions > .px-btn {
+  color: var(--ui-ink);
+  background: linear-gradient(#fffaf0, #f7ead3);
+  border: 1px solid #c99a58;
+  border-radius: 999px;
+  box-shadow: var(--ui-button-shadow);
+  margin: 0;
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+html body .voyage-nav-actions > .px-btn:hover:not(:disabled) {
+  color: var(--ui-ink);
+  border-color: var(--ui-ring);
+  filter: brightness(1.04);
+}
+html body .voyage-nav-actions > .px-btn:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 3px;
+}
 html body .island-bar .island-row > strong { font-size: clamp(.87rem, 1.3vw, 1.13rem); }
-html body .island-bar .px-btn { margin: 0; }
 html body .port-target span,
 html body .ports-page .island-scene + div {
   border: 1px solid var(--ui-edge);
@@ -271,6 +308,8 @@ html body .island-report input[type=checkbox] { accent-color: #9b6225; }
 @media (max-width: 720px) {
   html body .atlas-log { margin-top: 10px; }
   html body .island-bar .island-row { gap: 5px 9px; }
+  html body .voyage-nav-actions { margin-inline-start: 0; }
+  html body .voyage-nav-actions > .px-btn { min-height: 36px; padding-inline: 9px; }
 }
 @media (max-height: 500px) {
   html body.career-ui #modal-rag .npc-profile-card { flex-shrink: 2; }
@@ -287,14 +326,14 @@ html body.career-ui .asset-slot-preview { background: var(--ui-soft); border: 1p
 
 
 /* Override the older high-specificity island button chrome in both documents. */
-html :is(body.career-ui, body .career-ui) :is(.island-bar,.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn {
+html :is(body.career-ui, body .career-ui) :is(.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn {
   color: var(--ui-ink);
   background: linear-gradient(#fffaf0, #f7ead3);
   border: 1px solid #c99a58;
   border-radius: 999px;
   box-shadow: var(--ui-button-shadow);
 }
-html :is(body.career-ui, body .career-ui) :is(.island-bar,.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn:is(.primary,.forest,.px-btn-grass,.px-btn-brass,.px-btn-sea,[aria-pressed="true"]),
+html :is(body.career-ui, body .career-ui) :is(.top-hud,.bottom-progress-bar,.wecom-footer,.wecom-header,.island-report,.replay-dialog) .px-btn:is(.primary,.forest,.px-btn-grass,.px-btn-brass,.px-btn-sea,[aria-pressed="true"]),
 html body.career-ui .bottom-progress-bar .px-btn:not(.replay-trigger) {
   color: #372411;
   background: linear-gradient(140deg, #ffdb88, var(--ui-amber));

@@ -1,0 +1,3 @@
+Voyage Pixel Heading is a glyph subset of Fusion Pixel Font 12px Proportional (Simplified Chinese), release 2026.11.10. Only the character set and internal font names were changed.
+https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10
+License notices are included in OFL.txt and LICENSES/.

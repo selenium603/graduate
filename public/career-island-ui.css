@@ -20,7 +20,7 @@
 .career-ui .px-btn.primary, .career-ui .px-btn.forest, .career-ui .px-btn-grass {
   color: var(--line); background-color: var(--leaf);
 }
-.career-ui .top-hud .px-btn, .career-ui .island-bar .px-btn { background: var(--water); }
+.career-ui .top-hud .px-btn { background: var(--water); }
 .career-ui .bottom-progress-bar .px-btn:not(.primary) { background: #e9a361; }
 .career-ui .px-btn:hover:not(:disabled) { filter: brightness(1.05); color: var(--line); }
 .career-ui .px-btn:focus-visible { outline: 3px dashed var(--moss); outline-offset: 4px; }
@@ -180,3 +180,27 @@
 .replay-dialog .replay-error { color: #962c29; }
 .replay-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .replay-actions .px-btn { min-height: 44px; padding-inline: 12px; }
+
+/* Compact task controls inside the existing work chat. */
+.energy-lab { display: grid; gap: .55rem; min-width: 0; }
+.energy-lab > p { margin: 0; }
+.energy-lab-readings { display: grid; gap: 1px; margin: 0; overflow: hidden; border: 1px solid #ddcba5; border-radius: .65rem; background: #ddcba5; }
+.energy-lab-readings > div { display: grid; grid-template-columns: minmax(4.5rem, 28%) minmax(0, 1fr); gap: .45rem; padding: .38rem .55rem; background: #fff9e9; }
+.energy-lab-readings dt { font-weight: 750; }
+.energy-lab-readings dd { margin: 0; overflow-wrap: anywhere; }
+.energy-lab-controls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .4rem; }
+.energy-lab-controls .px-btn { min-height: 34px; max-width: 100%; white-space: normal; }
+.energy-lab-field { flex: 1 1 10rem; min-width: 0; display: grid; gap: .25rem; font-weight: 700; }
+.energy-lab-field :is(select, input) { width: 100%; min-width: 0; accent-color: #35654e; }
+.energy-lab-field select { min-height: 34px; padding: .2rem .35rem; color: inherit; background: #fff9e9; border: 1px solid #bca979; border-radius: .45rem; font: inherit; }
+.energy-lab-field:has(input) { flex-basis: 100%; }
+.energy-lab-ticks { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: .3rem; }
+.energy-lab-ticks [aria-pressed="true"] { border-color: #35654e; box-shadow: inset 0 0 0 1px #35654e; }
+.energy-lab-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .45rem; }
+.energy-lab-file { min-width: 0; border: 1px solid #ddcba5; border-radius: .65rem; background: #fff9e9; overflow-wrap: anywhere; }
+.energy-lab-file summary { cursor: pointer; min-height: 36px; padding: .38rem .55rem; font-weight: 750; }
+.energy-lab-file[open] summary { border-bottom: 1px dashed #ddcba5; }
+.energy-lab-file p { margin: 0; padding: .4rem .55rem; }
+.energy-lab-feedback:empty { display: none; }
+.energy-lab-feedback[data-result="retry"] { color: #81532b; }
+.energy-lab-feedback[data-result="success"] { color: #305e43; font-weight: 700; }
