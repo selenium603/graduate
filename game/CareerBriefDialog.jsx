@@ -3,8 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./CareerBriefDialog.module.css";
 import learning from "./data/career-brief-learning.json";
+import { learningCareerKey } from "./brief-learning.mjs";
 
 const labels = ["工作与前景", "知识与专业"];
+const tradePath = {
+  person: "韩文莉",
+  text: "韩文莉通过校招进入伊莱特做外贸业务，后来担任公司销售中心国际部副部长。",
+  url: "https://www.iraeta.com/employee-stories/52",
+};
 
 export default function CareerBriefDialog({ name, close }) {
   const modal = useRef(null);
@@ -14,6 +20,31 @@ export default function CareerBriefDialog({ name, close }) {
   const [report, setReport] = useState(null);
   const [tab, setTab] = useState(0);
   const [attempt, retry] = useState(0);
+  const [courseQuery, setCourseQuery] = useState("");
+  const [courseAttempt, retryCourses] = useState(0);
+  const [courseResult, setCourseResult] = useState(null);
+  const courseName = learningCareerKey(name);
+  const localCourses = Object.hasOwn(learning, courseName) ? learning[courseName] : null;
+
+  useEffect(() => {
+    if (tab === 1 && !localCourses) setCourseQuery(courseName);
+  }, [tab, localCourses, courseName]);
+
+  useEffect(() => {
+    if (!courseQuery || localCourses || courseQuery !== courseName) return;
+    const controller = new AbortController();
+    let active = true;
+    const timeout = setTimeout(() => controller.abort(), 17000);
+    setCourseResult(null);
+    fetch("/api/career-learning", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ occupation: courseQuery }), signal: controller.signal,
+    }).then(response => response.json())
+      .catch(() => ({ status: "unavailable" }))
+      .then(result => { if (active) setCourseResult({ ...result, occupation: courseQuery }); })
+      .finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [courseQuery, courseName, localCourses, courseAttempt]);
 
   useEffect(() => {
     const node = modal.current;
@@ -55,7 +86,24 @@ export default function CareerBriefDialog({ name, close }) {
       {link(report.sources.find(source => source.id === row.sourceId))}
     </article>
   ));
-  const courses = Object.hasOwn(learning, name) ? learning[name] : [];
+  const liveCourses = courseResult?.occupation === courseName ? courseResult : null;
+  const courses = localCourses || (liveCourses?.status === "ready" && Array.isArray(liveCourses.courses) ? liveCourses.courses : []);
+  const courseStatus = liveCourses?.status;
+  const showCourseContent = courses.length ? null : courseStatus === "no_evidence"
+    ? <p>这次没有找到能核实的高校培养方案和对应课程。可换一个更具体的职业名称再试。</p>
+    : courseStatus === "rate_limited" ? <p>课程查询较多，请稍后再试。</p>
+    : courseStatus === "invalid_input" ? <p>请换一个更具体的职业名称。</p>
+    : courseStatus === "unavailable" ? <div role="status"><p>高校官网检索暂不可用。</p>
+        <button type="button" onClick={() => retryCourses(n => n + 1)}>重试课程查询</button></div>
+    : <p role="status">正在查找并核实高校官网的专业和课程…</p>;
+  const reviewedPath = courseName === "外贸" ? tradePath : null;
+  const courseCards = <>
+    {courses.map(row => <article className={styles.card} key={row.major}>
+      <strong>{row.direction && row.direction + " · "}{row.major}</strong><p>{row.topics}</p>
+      <a href={row.url} target="_blank" rel="noopener noreferrer">{row.school} · 官方资料 ↗</a>
+    </article>)}
+    <small>这些是可以了解的学习方向，不是从业必读专业。</small>
+  </>;
   const directions = report?.status === "ready" ? [...new Set(report.work.map(row => row.direction))] : [];
   const fallback = {
     invalid_input: "请检查职业名称",
@@ -71,38 +119,31 @@ export default function CareerBriefDialog({ name, close }) {
         <div><small>职业小报 · 知业解惑</small><h2 id={id}>{name}的资料报告</h2></div>
         <button type="button" aria-label="关闭职业小报" autoFocus onClick={close}>×</button>
       </header>
-      <div className={styles.body} aria-busy={!report}>
+      <div className={styles.body}>
+        <nav className={styles.tabs} role="tablist" aria-label="职业小报章节">
+          {labels.map((label, index) => (
+            <button type="button" role="tab" key={label} id={id + "-tab-" + index}
+              aria-controls={id + "-panel-" + index} aria-selected={index === tab}
+              tabIndex={index === tab ? 0 : -1} ref={node => { tabRefs.current[index] = node; }}
+              onClick={() => setTab(index)} onKeyDown={event => handleTabKey(event, index)}>{label}</button>
+          ))}
+        </nav>
+        <section role="tabpanel" id={id + "-panel-0"} aria-labelledby={id + "-tab-0"} hidden={tab !== 0} tabIndex={0} aria-busy={!report}>
         {!report ? <p role="status">正在查找知乎经验…</p> : report.status === "ready" ? (
-          <>
-            <nav className={styles.tabs} role="tablist" aria-label="职业小报章节">
-              {labels.map((label, index) => (
-                <button type="button" role="tab" key={label} id={id + "-tab-" + index}
-                  aria-controls={id + "-panel-" + index} aria-selected={index === tab}
-                  tabIndex={index === tab ? 0 : -1} ref={node => { tabRefs.current[index] = node; }}
-                  onClick={() => setTab(index)} onKeyDown={event => handleTabKey(event, index)}>{label}</button>
-              ))}
-            </nav>
-            <section role="tabpanel" id={id + "-panel-0"} aria-labelledby={id + "-tab-0"} hidden={tab !== 0} tabIndex={0}>
+          <div>
               <h3>案例涉及的职业方向</h3>
               <ul className={styles.badges}>{directions.map(direction => <li key={direction}>{direction}</li>)}</ul>
               <h3>从业者怎么工作</h3>{facts(report.work)}
               <h3>案例中的发展路径</h3>
-              {report.outlook.length ? facts(report.outlook) : <p>暂缺可核实的发展路径。</p>}
+              {report.outlook.length ? facts(report.outlook) : reviewedPath ? (
+                <article className={styles.card}>
+                  <strong>已核实的企业访谈 · {reviewedPath.person}</strong>
+                  <p>{reviewedPath.text}</p>
+                  <a href={reviewedPath.url} target="_blank" rel="noopener noreferrer">伊莱特 · 原始访谈 ↗</a>
+                </article>
+              ) : <p>这次还没有核实到从业者实际入行、转岗或晋升的经历。上面的工作案例仍可作为参考。</p>}
               <small>这些是从业个案，不能据此预测行业收入或就业率。</small>
-            </section>
-            <section role="tabpanel" id={id + "-panel-1"} aria-labelledby={id + "-tab-1"} hidden={tab !== 1} tabIndex={0}>
-              <h3>要学的知识与对应专业</h3>
-              {courses.length ? courses.map(row => <article className={styles.card} key={row.major}>
-                <strong>{row.direction} · {row.major}</strong><p>{row.topics}</p>
-                <a href={row.url} target="_blank" rel="noopener noreferrer">{row.school} · 官方资料 ↗</a>
-              </article>) : <p>暂未核实相关专业与课程。</p>}
-              {courses.length > 0 && <small>这些是可以了解的学习方向，不是从业必读专业。</small>}
-              {name === "画家" && <article className={styles.card}>
-                <strong>探索练习 · 可以亲自试试</strong>
-                <p>用同一主题画两张草图：一张自由表达，一张按社团招新海报的需求来画。比较哪种创作过程让你更投入。</p>
-              </article>}
-            </section>
-          </>
+          </div>
         ) : report.status === "insufficient_evidence" ? (
           <section className={styles.evidenceNote} role="status">
             <h3>这次还没找到足够的一手资料</h3>
@@ -118,6 +159,15 @@ export default function CareerBriefDialog({ name, close }) {
             {report.status === "upstream_unavailable" && <button type="button" onClick={() => retry(n => n + 1)}>重新查找</button>}
           </div>
         )}
+        </section>
+        <section role="tabpanel" id={id + "-panel-1"} aria-labelledby={id + "-tab-1"} hidden={tab !== 1} tabIndex={0}>
+          <h3>要学的知识与对应专业</h3>
+          {courses.length ? courseCards : showCourseContent}
+          {name === "画家" && <article className={styles.card}>
+            <strong>探索练习 · 可以亲自试试</strong>
+            <p>用同一主题画两张草图：一张自由表达，一张按社团招新海报的需求来画。比较哪种创作过程让你更投入。</p>
+          </article>}
+        </section>
       </div>
       <footer className={styles.footer}><button type="button" onClick={close}>返回罗盘</button></footer>
     </dialog>

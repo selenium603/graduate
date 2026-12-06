@@ -14,7 +14,7 @@ export function createBriefHandler({ generate = generateBrief, now = Date.now,
     const input = await request.json().catch(() => null);
     const name = occupationName(input?.occupation);
     if (!name || vagueOccupation(name)) return reply({ status: "invalid_input" }, 400);
-    const key = JSON.stringify([3, model(), name]);
+    const key = JSON.stringify([4, model(), name]);
     const time = now(), cached = cache.get(key);
     if (cached?.until > time) return reply(cached.data);
     if (cached) cache.delete(key);

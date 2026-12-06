@@ -113,6 +113,7 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
       : ["工作日常 我的一天", "从业者 专访 工作怎么做", "亲身经历 实际工作 经验分享"].map(s => occupation + " " + s);
   const batches = [];
   // Keep it sequential: a throttled batch must not launch more requests.
+  if (occupation === "外贸") queries[2] = "外贸业务员 工作日常 我的一天";
   for (const query of queries.slice(0, 2)) batches.push(await search(query, occupation === "画家" ? 6 : 10));
   const interleaved = Array.from({ length: 10 }, (_, i) => batches.flatMap(batch => batch[i] ? [batch[i]] : [])).flat();
   const eligible = (items) => sourcesFrom(items).filter(s => !excludeTitle.test(s.title));
@@ -121,11 +122,12 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
   const workRows = rows => rows.filter(r => r.section === "work");
   const independent = rows => new Set(rows.map(r => identity(r.person))).size >= 2 && new Set(rows.map(r => r.id)).size >= 2;
 
-  async function extract(pool, batchId, auditHints = false) {
+  async function extract(pool, batchId, auditHints = false, onlyOutlook = false) {
     if (!pool.length) return [];
     const rows = await ask(
-      '只选目标职业具名从业者的自述或直接采访；排除培训招生、广告、转述、邻近岗。只要材料能证明一项具体日常，就先保留该案例，不要求材料覆盖整个职业。歌手可包含独立唱作或驻唱，但只写材料能证明的唱作、排练、录音或演出工作。画家不等于商业插画师，除非材料明确也从事绘画创作且事实是这方面的。优先选不同人的日常，最多6条。person必须是来源author（self）或明确署名的受访者（interview，姓名在专访标题或连续quote中）。quote必须逐字复制摘要中的连续15至350字，包含证明当前方向及单个事实的必要上下文。前景只写已发生的路径。返回 {"items":[{"id":"来源编号","kind":"self或interview","person":"姓名或笔名","direction":"方向","section":"work或outlook","claim":"一句单一事实","quote":"连续原文"}]}。证据不足返回空列表。',
-      { occupation, sources: pool.map(({ url, ...source }) => source) }, 2300, "model_extract");
+      '只选目标职业具名从业者的自述或直接采访；排除培训招生、广告、转述、邻近岗。只要材料能证明一项具体日常，就先保留该案例，不要求材料覆盖整个职业。歌手可包含独立唱作或驻唱，但只写材料能证明的唱作、排练、录音或演出工作。画家不等于商业插画师，除非材料明确也从事绘画创作且事实是这方面的。优先选不同人的日常，最多6条。person必须是来源author（self）或明确署名的受访者（interview，姓名在专访标题或连续quote中）。quote必须逐字复制摘要中的连续15至350字，包含证明当前方向及单个事实的必要上下文。前景只写已发生的路径。返回 {"items":[{"id":"来源编号","kind":"self或interview","person":"姓名或笔名","direction":"方向","section":"work或outlook","claim":"一句单一事实","quote":"连续原文"}]}。证据不足返回空列表。' + (onlyOutlook
+        ? "本次只找已发生的发展路径（section必须为outlook），最多3条。原文须证明从业者本人实际入行、转岗、晋升、独立经营或职责变化，不要泛泛列出可能的发展选项。不把提问者的经历归给回答者。没有可核实的经历就返回空列表。" : ""),
+      { occupation, sources: pool.map(({ url, ...source }) => source) }, onlyOutlook ? 1200 : 2300, "model_extract");
     const hints = auditHints && occupation === "画家" ? painterHints.flatMap(hint => {
       const source = pool.find(s => new URL(s.url).pathname.replace(/\/$/, "") === hint.path &&
         s.title.includes(hint.person) && s.excerpt.includes(hint.quote));
@@ -135,7 +137,7 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
     return optionsForAudit.flatMap((r, index) => {
       const source = pool.find(s => s.id === r?.id);
       const quote = typeof r?.quote === "string" ? r.quote.replace(/\s+/gu, " ").trim() : "";
-      if (!source || !["self", "interview"].includes(r.kind) || !["work", "outlook"].includes(r.section) ||
+      if (!source || (onlyOutlook && r.section !== "outlook") || !["self", "interview"].includes(r.kind) || !["work", "outlook"].includes(r.section) ||
           !text(r.person, 40) || unusablePerson.test(r.person) || !identity(r.person) ||
           !text(r.direction, 45) || !text(r.claim, 240) || !text(quote, 350) ||
           quote.length < 15 || !source.excerpt.includes(quote)) return [];
@@ -165,23 +167,52 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
   }
   candidates = [...diverse, ...overflow].slice(0, 8);
   const references = rows => sources.filter(s => rows.some(r => r.id === s.id)).map(({ id, title, url }) => ({ id, title, url }));
-  let verdicts;
-  try {
+  async function verify(rows, pool, onlyOutlook = false) {
     const judgments = await ask(
-      '每条独立判断claim是否全部由同条quote明确支持。另核对这是不是person在目标职业中的亲身工作：可用来源标题和署名确认采访关系，不能把转述、评论、邻近职业当作从业者本人的经验。业内笔名可以，不因昵称与职业名称不同而拒绝；证据不足就判unsupported。只判断，不扩写、不用常识、不能借别条补证。授权意向不等于成交；做过角色设计不等于辞职或出版。一条里若有任何无依据的事实，整条判unsupported。返回 {"items":[{"claimId":"原编号","verdict":"supported或unsupported"}]}，每条一次。',
-      candidates.map(({ claimId, claim, quote, person, kind, direction, id }) => {
-        const source = sources.find(s => s.id === id);
+      '每条独立判断claim是否全部由同条quote明确支持。另核对这是不是person在目标职业中的亲身工作：可用来源标题和署名确认采访关系，不能把转述、评论、邻近职业当作从业者本人的经验。业内笔名可以，不因昵称与职业名称不同而拒绝；证据不足就判unsupported。只判断，不扩写、不用常识、不能借别条补证。授权意向不等于成交；做过角色设计不等于辞职或出版。一条里若有任何无依据的事实，整条判unsupported。返回 {"items":[{"claimId":"原编号","verdict":"supported或unsupported"}]}，每条一次。' + (onlyOutlook
+        ? "本次只核实已发生的发展路径：原文须清楚表明是该从业者本人的经历，且能证明这项入行、晋升、转岗或职责变化。规划、建议、答主转述和提问标题都不能证明发生过。" : ""),
+      rows.map(({ claimId, claim, quote, person, kind, direction, id }) => {
+        const source = pool.find(s => s.id === id);
         return { claimId, claim, quote, occupation, person, kind, direction, title: source.title, author: source.author };
       }), 450, "model_verify");
-    verdicts = new Map(judgments.map(row => [row?.claimId, row?.verdict]));
-    if (judgments.length !== candidates.length || verdicts.size !== candidates.length ||
-        !candidates.every(c => ["supported", "unsupported"].includes(verdicts.get(c.claimId)))) throw unavailable("model_verify");
+    const verdicts = new Map(judgments.map(row => [row?.claimId, row?.verdict]));
+    if (judgments.length !== rows.length || verdicts.size !== rows.length ||
+        !rows.every(c => ["supported", "unsupported"].includes(verdicts.get(c.claimId)))) throw unavailable("model_verify");
+    return rows.filter(c => verdicts.get(c.claimId) === "supported");
+  }
+
+  let accepted;
+  try {
+    accepted = await verify(candidates, sources);
   } catch {
     return { occupation, status: "sources_only", sources: references(candidates) };
   }
-  const accepted = candidates.filter(c => verdicts.get(c.claimId) === "supported");
   const work = workRows(accepted);
   if (!independent(work)) return insufficient;
+
+  // This optional pass must never discard an already verified brief.
+  if (!accepted.some(r => r.section === "outlook") && !signal.aborted && timeoutMs - (Date.now() - startedAt) > 6500) {
+    try {
+      const pathQuery = ["外贸", "外贸业务员"].includes(occupation)
+        ? "外贸业务员 入行 转岗 晋升 外贸经理 亲历"
+        : occupation + " 入行 转岗 晋升 从业经历";
+      const pathName = (s) => canonicalPath(new URL(s.url).pathname);
+      const pathPool = eligible(await search(pathQuery)).slice(0, 8).map((s, index) => {
+        const previous = sources.find(p => pathName(p) === pathName(s));
+        return { ...s, id: previous?.id ?? ("P" + (index + 1)) };
+      });
+      const paths = (await extract(pathPool, "P", false, true)).slice(0, 3);
+      if (paths.length) {
+        const confirmed = await verify(paths, pathPool, true);
+        if (confirmed.length) {
+          sources = [...sources, ...pathPool.filter(s => !sources.some(p => p.id === s.id))];
+          accepted = [...accepted, ...confirmed];
+        }
+      }
+    } catch {
+      // A timeout, provider error or rate limit here must not hide the work cases.
+    }
+  }
   const unique = (rows) => rows.filter((row, index) => rows.findIndex(other => identity(other.person) === identity(row.person)
     && (row.section === "work" || identity(other.claim) === identity(row.claim))) === index);
   const present = rows => unique(rows).map(({ person, direction, claim, id }) => ({ person, direction, text: claim, sourceId: id }));

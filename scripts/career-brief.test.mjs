@@ -28,7 +28,8 @@ function fixture({ rows = modelRows.slice(0, 2), items = hits, judge, fail = "" 
       }
       const pass = calls.filter(x => x.host === host).length;
       const input = JSON.parse(JSON.parse(options.body).messages[1].content);
-      const result = pass === 1 ? rows : input.map(row => ({ claimId: row.claimId, verdict: judge?.(row) ?? "supported" }));
+      const result = pass === 1 ? rows : Array.isArray(input)
+        ? input.map(row => ({ claimId: row.claimId, verdict: judge?.(row) ?? "supported" })) : [];
       return Response.json({ choices: [{ finish_reason: "stop", message: {
         content: (pass === 2 && fail === "audit") || (pass === 1 && fail === "extract") ? "bad" : JSON.stringify({ items: result }),
       }}] });
@@ -119,7 +120,7 @@ test("reviewed painter samples still require live exact text and independent app
 });
 
 test("a third targeted search runs only when two batches lack independent cases", async () => {
-  const baseline = fixture();
+  const baseline = fixture({ rows: [modelRows[0], modelRows[1], { ...modelRows[2], section: "outlook" }] });
   await baseline.run();
   assert.equal(baseline.calls.filter(x => x.host === "developer.zhihu.com").length, 2);
 
@@ -130,7 +131,7 @@ test("a third targeted search runs only when two batches lack independent cases"
       const u = new URL(url);
       if (u.hostname === "developer.zhihu.com") {
         searches.push(u.searchParams);
-        return Response.json({ Code: 0, Data: { Items: searches.length < 3 ? hits.slice(0, 1) : hits.slice(1, 2) } });
+        return Response.json({ Code: 0, Data: { Items: searches.length < 3 ? hits.slice(0, 1) : searches.length === 3 ? hits.slice(1, 2) : [] } });
       }
       const data = JSON.parse(JSON.parse(options.body).messages[1].content);
       models.push(data);
@@ -140,10 +141,53 @@ test("a third targeted search runs only when two batches lack independent cases"
       return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ items }) } }] });
     },
   });
-  assert.equal(searches.length, 3);
-  assert.equal(new Set(searches.map(x => x.get("Query"))).size, 3);
+  assert.equal(searches.length, 4);
+  assert.equal(new Set(searches.map(x => x.get("Query"))).size, 4);
+  assert.match(searches[3].get("Query"), /转岗 晋升/);
   assert.ok(searches.every(x => x.get("Count") === "10"));
   assert.equal(response.status, "ready");
   assert.equal(response.evidenceCount, 2);
   assert.deepEqual(models[0].sources.map(s => s.id), ["Z1", "Z2"]);
+});
+
+test("outlook supplement is separately sourced and never replaces verified work", async () => {
+  const pathQuote = "我做了四年外贸业务员，去年升为外贸主管，开始带新来的业务员。";
+  const pathHit = { Title: "我的外贸工作经历", AuthorName: "王外贸", ContentText: pathQuote,
+    Url: "https://www.zhihu.com/question/123/answer/441" };
+  for (const scenario of ["verified", "unsupported", "forged", "wrong_section", "throttled", "no_time"]) {
+    let extra = 0, extraAudit = 0;
+    const report = await generateBrief("外贸", {
+      env: { ZHIHU_ACCESS_SECRET: "fixture", OPENROUTER_API_KEY: "fixture" },
+      timeoutMs: scenario === "no_time" ? 6000 : 28000,
+      fetchImpl: async (url, options) => {
+        const u = new URL(url);
+        if (u.hostname === "developer.zhihu.com") {
+          const targeted = u.searchParams.get("Query").includes("转岗 晋升");
+          if (targeted) {
+            extra++;
+            assert.equal(u.searchParams.get("Query").startsWith("外贸业务员 "), true);
+            if (scenario === "throttled") return Response.json({ Code: 30001 });
+          }
+          return Response.json({ Code: 0, Data: { Items: targeted ? [pathHit] : hits } });
+        }
+        const input = JSON.parse(JSON.parse(options.body).messages[1].content);
+        const items = Array.isArray(input) ? input.map(({ claimId }) => {
+          if (claimId.startsWith("P")) extraAudit++;
+          return { claimId, verdict: claimId.startsWith("P") && scenario === "unsupported" ? "unsupported" : "supported" };
+        }) : input.sources[0].id === "P1" ? [{
+          id: "P1", section: scenario === "wrong_section" ? "work" : "outlook", kind: "self",
+          claim: "从外贸业务员升为外贸主管。", direction: "外贸团队管理", person: pathHit.AuthorName,
+          quote: scenario === "forged" ? pathQuote + "没有出现的额外引文。" : pathQuote,
+        }] : modelRows.slice(0, 2);
+        return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ items }) } }] });
+      },
+    });
+    assert.equal(extra, scenario === "no_time" ? 0 : 1, scenario);
+    assert.equal(extraAudit, ["verified", "unsupported"].includes(scenario) ? 1 : 0, scenario);
+    assert.equal(report.status, "ready", scenario);
+    assert.equal(report.evidenceCount, 2, scenario);
+    assert.deepEqual(report.work.map(row => row.sourceId), ["Z1", "Z2"], scenario);
+    assert.equal(report.outlook.length, scenario === "verified" ? 1 : 0, scenario);
+    assert.equal(report.sources.some(source => source.url === pathHit.Url), scenario === "verified", scenario);
+  }
 });

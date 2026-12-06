@@ -16,5 +16,63 @@
       "url": "https://zb.caa.edu.cn/info/1029/1474.htm",
       "verifiedAt": "2026-12-05"
     }
+  ],
+  "外贸": [
+    {
+      "direction": "国际贸易实务",
+      "major": "国际经济与贸易",
+      "topics": "可了解国际贸易实务、国际市场营销和数字贸易。",
+      "school": "济南大学",
+      "url": "https://sxy.ujn.edu.cn/info/1177/26990.htm",
+      "verifiedAt": "2026-12-06"
+    },
+    {
+      "direction": "跨文化商务沟通",
+      "major": "商务英语",
+      "topics": "可了解高级商务英语、国际贸易实务和跨境电商实务。",
+      "school": "仲恺农业工程学院",
+      "url": "https://wgyxy.zhku.edu.cn/info/1016/9800.htm",
+      "verifiedAt": "2026-12-06"
+    }
+  ],
+  "摄影师": [
+    {
+      "direction": "摄影创作",
+      "major": "摄影",
+      "topics": "可了解摄影构图、摄影用光、纪实摄影和商业摄影。",
+      "school": "辽宁传媒学院",
+      "url": "https://www.lncu.edu.cn/yssjxy/22703.html",
+      "verifiedAt": "2026-12-06"
+    }
+  ],
+  "歌手": [
+    {
+      "direction": "声乐方向",
+      "major": "音乐表演",
+      "topics": "可参考音乐表演专业的声乐方向及其学习安排。",
+      "school": "中国人民大学",
+      "url": "https://art.ruc.edu.cn/jxpy/bkspy/pyfa.htm",
+      "verifiedAt": "2026-12-06"
+    }
+  ],
+  "平面设计师": [
+    {
+      "direction": "平面与品牌视觉",
+      "major": "视觉传达设计",
+      "topics": "可了解平面构成、图形创意、包装设计和标志与VI设计。",
+      "school": "长江大学文理学院",
+      "url": "https://wlxy.yangtzeu.edu.cn/sjx/info/1109/4492.htm",
+      "verifiedAt": "2026-12-06"
+    }
+  ],
+  "会计": [
+    {
+      "direction": "会计实务",
+      "major": "会计学",
+      "topics": "可了解高级财务会计、审计学、会计制度设计和财务报表分析。",
+      "school": "国家开放大学",
+      "url": "https://www.ouchn.edu.cn/jgjzn/jxkybm/jjgljxbjg/bkjjgljxb/de2f12b697ef4b37b785dd01e0647caf.htm",
+      "verifiedAt": "2026-12-06"
+    }
   ]
 }
