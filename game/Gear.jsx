@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import CareerBriefDialog from "./CareerBriefDialog";
+import { occupationName, vagueOccupation } from "./brief-name.mjs";
 import { industryStatusLabels } from "./industries";
 import { matchIndustries } from "./interest-match";
 import { SCOPE_STOPS } from "./telescope";
@@ -89,71 +91,85 @@ function Atlas({ industries, sail }) {
   );
 }
 
-const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "半导体产业"];
+const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "新能源产业"];
 
-function Compass({ industries, sail, close, loading }) {
+function Compass({ industries, sail, close }) {
+  const [brief,setBrief]=useState("");
+  const briefTrigger=useRef(null);
   const queryId = useId();
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const available = openIndustries(industries ?? []);
   const [destination] = matchIndustries(term, industries ?? [], { preferSpecific: true });
   const match = destination?.status === "open" ? destination : null;
+  const occupation = destination ? "" : occupationName(query);
+  const canBrief = Boolean(occupation && !vagueOccupation(occupation));
   const angle = match
     ? match.angle
     : term
       ? ((term.length * 47) % 160) - 80
       : 0;
   return (
-    <Dialog title="罗盘" titleIcon={<img className="compass-title-icon" src="/航海道具/罗盘.png" alt="" />}
+    <Dialog title="罗盘" titleIcon={<img className="compass-title-icon" src="/航海道具/罗盘.webp" alt="" />}
       close={close} className="compass-sheet">
-      {industries ? (
-        <>
-          <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
-            <img src="/航海道具/罗盘表盘.png" alt="" width="96" height="96" />
-            <img
-              src="/航海道具/罗盘指针.png"
-              alt=""
-              width="96"
-              height="96"
-              className="absolute inset-0 transition-transform duration-500 motion-reduce:transition-none"
-              style={{ transformOrigin: "50.52% 60.94%", transform: `rotate(${angle}deg)` }}
-            />
-          </div>
-          <label className="compass-label" htmlFor={queryId}>输入行业关键词，指针将自动锁定风向</label>
-          <input
-            id={queryId}
-            className="compass-query"
-            placeholder="输入行业关键词，如 AI、芯片、养老…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <h3>当前风向参考</h3>
-          <div className="compass-references">
-            {COMPASS_REFERENCES.map((name) => (
-              <button key={name} type="button" aria-pressed={term === name} onClick={() => setQuery(name)}>
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="compass-status" role="status">
-            {match ? "指针已锁定：" + match.name
-              : destination ? destination.name + " · 暂未开放"
-              : term ? "暂未找到对应海域"
-              : ""}
-          </p>
-          {match ? (
-            <button className="px-btn px-btn-grass" onClick={() => sail(match.id)}>扬帆起航 →</button>
-          ) : term && (
-            <div className="compass-destinations">
-              {available.map((industry) => (
-                <button className="px-btn" key={industry.id} onClick={() => sail(industry.id)}>
-                  {industry.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </>
-      ) : loading}
+      <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
+        <img src="/航海道具/罗盘表盘.webp" alt="" width="96" height="96" />
+        <img
+          src="/航海道具/罗盘指针.webp"
+          alt=""
+          width="96"
+          height="96"
+          className="absolute inset-0 transition-transform duration-500 motion-reduce:transition-none"
+          style={{ transformOrigin: "50.52% 60.94%", transform: `rotate(${angle}deg)` }}
+        />
+      </div>
+      <label className="compass-label" htmlFor={queryId}>输入行业关键词，指针将自动锁定风向</label>
+      <input
+        id={queryId}
+        className="compass-query"
+        placeholder="输入行业关键词，如 AI、芯片、养老…"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {canBrief && (
+        <section className="compass-brief-card" aria-label="职业资料报告">
+          <h3 role="status">{occupation}暂时没有专属岛屿</h3>
+          <p>看看从业者怎么工作、有哪些发展方向，以及要学什么。</p>
+          <button ref={briefTrigger} className="compass-brief-button" type="button"
+            aria-haspopup="dialog" onClick={() => setBrief(occupation)}>
+            查看{occupation}的资料报告
+          </button>
+        </section>
+      )}
+      <h3>当前风向参考</h3>
+      <div className="compass-references">
+        {COMPASS_REFERENCES.map((name) => (
+          <button key={name} type="button" aria-pressed={term === name} onClick={() => setQuery(name)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {!canBrief && (
+        <p className="compass-status" role="status">
+          {match ? "指针已锁定：" + match.name
+            : destination ? destination.name + " · 暂未开放"
+            : vagueOccupation(occupation) ? "请写具体职业，例如平面设计师。"
+            : term ? "暂未找到对应海域"
+            : ""}
+        </p>
+      )}
+      {brief && <CareerBriefDialog name={brief} close={()=>{setBrief("");requestAnimationFrame(()=>briefTrigger.current?.focus());}} />}
+      {match ? (
+        <button className="px-btn px-btn-grass" onClick={() => sail(match.id)}>扬帆起航 →</button>
+      ) : term && !canBrief && (
+        <div className="compass-destinations">
+          {available.map((industry) => (
+            <button className="px-btn" key={industry.id} onClick={() => sail(industry.id)}>
+              {industry.name}
+            </button>
+          ))}
+        </div>
+      )}
     </Dialog>
   );
 }
@@ -231,48 +247,19 @@ function Telescope({ industries, sail }) {
 
 export default function Gear({ name, close }) {
   const router = useRouter();
-  const [catalog, setCatalog] = useState({ industries: null, error: false });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/industries", { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw Error("Industry catalog unavailable");
-        return response.json();
-      })
-      .then(({ industries }) => {
-        if (!controller.signal.aborted) setCatalog({ industries, error: false });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCatalog({ industries: null, error: true });
-      });
-    return () => controller.abort();
-  }, [attempt]);
+  const { publicIndustries: industries } = useVoyage();
 
   function sail(id, careerId) {
     close();
     router.push("/sea/" + id + (careerId ? "/" + careerId : ""));
   }
 
-  function retry() {
-    setCatalog({ industries: null, error: false });
-    setAttempt((value) => value + 1);
-  }
-
-  const { industries, error } = catalog;
-  const loading = !industries && (
-    <p role="status">
-      {error ? <>暂时无法加载海域。 <button className="px-btn" onClick={retry}>重试</button></> : "正在加载海域…"}
-    </p>
-  );
-  if (name === "罗盘") return <Compass industries={industries} sail={sail} close={close} loading={loading} />;
+  if (name === "罗盘") return <Compass industries={industries} sail={sail} close={close} />;
 
   return (
     <Dialog title={name} close={close} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : ""}>
-      {loading}
-      {industries && name === "地图" && <Atlas industries={industries} sail={sail} />}
-      {industries && name === "望远镜" && <Telescope industries={industries} sail={sail} />}
+      {name === "地图" && <Atlas industries={industries} sail={sail} />}
+      {name === "望远镜" && <Telescope industries={industries} sail={sail} />}
     </Dialog>
   );
 }

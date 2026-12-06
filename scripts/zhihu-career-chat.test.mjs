@@ -3,6 +3,7 @@ import test from "node:test";
 import { answerCareerQuestion, documentName } from "../game/zhihu-career-chat.mjs";
 
 const good = "数字电路组会用仿真波形检查按键长按是否重复计数。";
+const polished = "可以看看仿真波形，检查按键长按时有没有被多算一次。";
 const foreign = "另一本资料里包含一段不得用于职业对话的文字。";
 const base = { KnowledgeBaseID: "123", IsDefault: true };
 const file = { Title: documentName, RecallContentID: "target", ContentType: "file" };
@@ -19,7 +20,7 @@ function fixture({ hits = [chunk], quotes = [good], files = [file], fail = false
     if (path.endsWith("/items")) return itemResult(files);
     if (path.endsWith("/search")) return fail ? new Response(null, { status: 429 }) : itemResult(hits);
     if (path === "/v1/chat/completions") return Response.json({
-      choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ quotes }) } }],
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ answer: polished, quotes }) } }],
     });
     throw new Error("Unexpected API path");
   };
@@ -27,10 +28,10 @@ function fixture({ hits = [chunk], quotes = [good], files = [file], fail = false
 }
 const sample = { careerName: "数字 IC 设计工程师", question: "怎样检查长按？" };
 
-test("only the selected file reaches Zhihu Direct Answer; verbatim quotes are shown", async () => {
+test("only the selected file reaches Zhihu Direct Answer; the supported paraphrase is shown", async () => {
   const { calls, fetchImpl } = fixture({ hits: [wrongFile, { ...chunk, KnowledgeBaseID: "456", Content: [foreign] }, chunk] });
   assert.deepEqual(await answerCareerQuestion(sample, { secret: "test-1", fetchImpl }),
-    { status: "answered", answer: good, cite: documentName });
+    { status: "answered", answer: polished, cite: documentName });
   assert.deepEqual(calls[2].body.KnowledgeBaseIDs, ["123"]);
   assert.equal("RecallScopes" in calls[2].body, false);
   assert.ok(calls[3].body.messages[0].content.includes(good));
@@ -70,7 +71,7 @@ test("a search miss can send checked-in, same-role excerpts to Direct Answer", a
       return [good];
     },
   });
-  assert.deepEqual(result, { status: "answered", answer: good, cite: documentName });
+  assert.deepEqual(result, { status: "answered", answer: polished, cite: documentName });
   assert.equal(calls.filter(({ path }) => path.endsWith("/search")).length, 1);
   assert.ok(calls.at(-1).body.messages[0].content.includes(good));
 });
@@ -172,7 +173,7 @@ test("an unavailable primary starts fresh discovery and retrieval with the backu
       assert.deepEqual(JSON.parse(options.body).KnowledgeBaseIDs, ["987"]);
       return itemResult([chunk, backupChunk]);
     }
-    return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ quotes: [good] }) } }] });
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ answer: polished, quotes: [good] }) } }] });
   };
   assert.equal((await answerCareerQuestion(sample, { secret: primary, backupSecret: backup, fetchImpl })).status, "answered");
   assert.deepEqual(seen, [

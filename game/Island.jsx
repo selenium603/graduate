@@ -4,13 +4,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useVoyage } from "./Voyage";
+import VoyageNavActions from "./VoyageNavActions";
 
 const Report = dynamic(() => import("./Report"));
+const Gear = dynamic(() => import("./Gear"));
 
 export default function CareerIsland({ sea, occ, initialReport }) {
   const router = useRouter();
   const frame = useRef(null);
   const [reportOpen, setReportOpen] = useState(initialReport);
+  const [gear, setGear] = useState(null);
   const [sceneCompletedCount, setSceneCompletedCount] = useState();
   const { recordIslandCompletion } = useVoyage();
   useEffect(() => {
@@ -37,15 +40,19 @@ export default function CareerIsland({ sea, occ, initialReport }) {
   return (
     <main className="island-page career-ui" style={{ paddingBottom: 0, display: "flex", flexDirection: "column", height: "100dvh" }}>
       <link rel="stylesheet" href="/career-island-ui.css" precedence="island-theme" />
-      <header className="island-bar"><div className="island-row" style={{ maxWidth: "none", justifyContent: "flex-start", flexWrap: "wrap" }}>
-        <Link className="px-btn" href={"/sea/" + sea.id}>← 返回海域</Link>
-        <strong>{sea.name}　›　{occ.name}岛</strong>
-        {sea.id === "cs" && occ.id === "llm-algo" && (
-          <Link className="px-btn" style={{ marginLeft: "auto" }} href="/sea/cs/llm-algo/report">查看探索报告 →</Link>
-        )}
-      </div></header>
+      <header className="island-bar">
+        <div className="island-row">
+          <strong>{sea.name}　›　{occ.name}岛</strong>
+          <VoyageNavActions label="岛上航行工具" openTool={setGear} backHref={"/sea/" + sea.id} backLabel="退出登岛">
+            {sea.id === "cs" && occ.id === "llm-algo" && (
+              <Link className="px-btn" href="/sea/cs/llm-algo/report">查看探索报告 →</Link>
+            )}
+          </VoyageNavActions>
+        </div>
+      </header>
       <iframe ref={frame} title={occ.name + "岛探索场景"} src={"/llm-island-scene.html?career=" + occ.id}
         style={{ display: "block", width: "min(100%, max(94vw, 640px))", flex: "1 1 0", minHeight: 0, margin: "0 auto", border: 0 }} />
+      {gear && <Gear key={gear} name={gear} close={() => setGear(null)} />}
       {reportOpen && <Report occ={occ} sea={sea} close={closeReport} sceneCompletedCount={sceneCompletedCount} />}
     </main>
   );

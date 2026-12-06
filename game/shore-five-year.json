@@ -1,0 +1,326 @@
+{
+  "llm-algo": {
+    "看好": [
+      {
+        "title": "未来五年，推理优化机会或增",
+        "observation": "已有岗位要求用同样的显卡服务更多用户",
+        "url": "https://zhuanlan.zhihu.com/p/2111865244733776341?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "低延迟能力更受重视",
+        "observation": "在线产品既要回答得快，也要控制每次调用成本",
+        "url": "https://zhuanlan.zhihu.com/p/2111865244733776341?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "性能测试更有价值",
+        "observation": "同一模型换卡部署，速度瓶颈可能随之改变",
+        "url": "https://zhuanlan.zhihu.com/p/2108229349300237383?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "只会调模型可能受限",
+        "observation": "推理岗位已要求定位算子和系统瓶颈",
+        "url": "https://zhuanlan.zhihu.com/p/2111865244733776341?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "硬件适配门槛可能提高",
+        "observation": "显存装得下模型，带宽仍可能拖慢输出",
+        "url": "https://zhuanlan.zhihu.com/p/2108229349300237383?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "大规模部署更难调优",
+        "observation": "多卡服务还要处理卡与卡之间的通信",
+        "url": "https://zhuanlan.zhihu.com/p/2111865244733776341?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  },
+  "ai-product-manager": {
+    "看好": [
+      {
+        "title": "未来五年，产品评测或成核心工作",
+        "observation": "模型回答会波动，团队需要一套可重复的考题",
+        "url": "https://zhuanlan.zhihu.com/p/2051156359568160349?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "上线后仍有迭代空间",
+        "observation": "比较各版本的错误样例，能判断改动是否有效",
+        "url": "https://zhuanlan.zhihu.com/p/2051156359568160349?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "懂业务成本更有优势",
+        "observation": "试点时要把节省的工时换算成实际收益",
+        "url": "https://zhuanlan.zhihu.com/p/2112196957263368782?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "只做演示更难推动上线",
+        "observation": "人工校对与返工可能抵消节省的时间",
+        "url": "https://zhuanlan.zhihu.com/p/2112196957263368782?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "逐条补错可能跟不上",
+        "observation": "只修用户反馈的问题，很难看清整体质量",
+        "url": "https://zhuanlan.zhihu.com/p/2051156359568160349?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "高风险场景落地更慢",
+        "observation": "答错会造成损失的流程，需要明确由谁复核",
+        "url": "https://zhuanlan.zhihu.com/p/2112196957263368782?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  },
+  "fullstack": {
+    "看好": [
+      {
+        "title": "未来五年，交互决策可能更值钱",
+        "observation": "企业软件开始把助手嵌进具体任务",
+        "url": "https://www.sohu.com/a/1097725583_121737117"
+      },
+      {
+        "title": "工作流设计空间扩大",
+        "observation": "同一助手可放在侧栏，也可在操作时出现",
+        "url": "https://www.sohu.com/a/1097725583_121737117"
+      },
+      {
+        "title": "跨载体创意更有机会",
+        "observation": "品牌设计还要把画面用到包装和实际产品上",
+        "url": "https://zhuanlan.zhihu.com/p/2108256039477028472?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "基础出图优势可能缩小",
+        "observation": "生成工具已能承接部分重复视觉工作",
+        "url": "https://www.sohu.com/a/1097725583_121737117"
+      },
+      {
+        "title": "单张效果图更难交付",
+        "observation": "产品打样还要考虑结构、材料和工艺",
+        "url": "https://zhuanlan.zhihu.com/p/2108256039477028472?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "套用聊天框容易失手",
+        "observation": "不同业务有不同入口，弹窗可能打断操作",
+        "url": "https://www.sohu.com/a/1097725583_121737117"
+      }
+    ]
+  },
+  "digital-ic": {
+    "看好": [
+      {
+        "title": "未来五年，规则设计可能更重要",
+        "observation": "已有团队按寄存器定义和握手规则生成代码",
+        "url": "https://www.zhihu.com/question/2100006206576379197/answer/2100737984068837990?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "多芯粒协作空间扩大",
+        "observation": "高性能芯片开始把多个芯粒放进同一封装",
+        "url": "https://zhuanlan.zhihu.com/p/2111052125694341858?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "系统取舍更有价值",
+        "observation": "单块芯片的性能要和整套系统一起评估",
+        "url": "https://zhuanlan.zhihu.com/p/2111052125694341858?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "例行编码任务可能减少",
+        "observation": "标准接口和寄存器代码已能部分自动生成",
+        "url": "https://www.zhihu.com/question/2100006206576379197/answer/2100737984068837990?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "只懂局部模块可能受限",
+        "observation": "跨芯粒的接口和封装会限制局部优化",
+        "url": "https://zhuanlan.zhihu.com/p/2111052125694341858?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "工具结果仍需判断",
+        "observation": "设计工具能搜索方案，工程师仍要确认设计意图",
+        "url": "https://zhuanlan.zhihu.com/p/2111052125694341858?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  },
+  "ic-verify": {
+    "看好": [
+      {
+        "title": "未来五年，测试设计或更受重视",
+        "observation": "工具已能生成用例，工程师要决定哪些场景值得测",
+        "url": "https://www.zhihu.com/question/2010688166399607771/answer/2101779750649971768?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "跨工具验证机会增加",
+        "observation": "仿真和形式验证开始进入同一套自动化流程",
+        "url": "https://www.zhihu.com/question/2010688166399607771/answer/2101779750649971768?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "覆盖缺口分析更有价值",
+        "observation": "未命中的电路需要对应到具体功能和测试计划",
+        "url": "https://www.zhihu.com/question/1979147555481875975/answer/2068461603276723807?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "重复脚本工作可能减少",
+        "observation": "工具已能生成测试代码、分析错误日志",
+        "url": "https://www.zhihu.com/question/2010688166399607771/answer/2101779750649971768?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "覆盖率可能给出错觉",
+        "observation": "漏开统计选项，报告就可能漏掉问题",
+        "url": "https://www.zhihu.com/question/1979147555481875975/answer/2068461603276723807?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "自动结论仍难独立交付",
+        "observation": "缺少规格或回归记录时，无法确认用例是否真跑过",
+        "url": "https://www.zhihu.com/question/1979147555481875975/answer/2068461603276723807?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  },
+  "pie": {
+    "看好": [
+      {
+        "title": "未来五年，新材料转产带来机会",
+        "observation": "已有碳化硅岗位把工艺开发和技术转移列在一起",
+        "url": "https://career.nankai.edu.cn/correcruit/content/id/107755.html"
+      },
+      {
+        "title": "跨工序协调更重要",
+        "observation": "新流程要同时满足器件性能和封装要求",
+        "url": "https://career.nankai.edu.cn/correcruit/content/id/107755.html"
+      },
+      {
+        "title": "良率攻关有进阶空间",
+        "observation": "量产团队需要从晶圆测试找出异常环节",
+        "url": "https://www.zhipin.com/job_detail/d82b06f306ed2d510nBz09y_E1tV.html"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "只熟悉单道工序可能受限",
+        "observation": "复杂异常往往要几个工序共同排查",
+        "url": "https://www.zhipin.com/job_detail/d82b06f306ed2d510nBz09y_E1tV.html"
+      },
+      {
+        "title": "试片成功仍难保证量产",
+        "observation": "新工艺要验证稳定性，再确定可用的参数范围",
+        "url": "https://career.nankai.edu.cn/correcruit/content/id/107755.html"
+      },
+      {
+        "title": "经验不一定直接通用",
+        "observation": "存储、逻辑和功率器件对应不同工艺路线",
+        "url": "https://www.zhipin.com/job_detail/d82b06f306ed2d510nBz09y_E1tV.html"
+      }
+    ]
+  },
+  "battery-cell-process": {
+    "看好": [
+      {
+        "title": "未来五年，中试转量产或添机会",
+        "observation": "已有固态电池企业按验证结果分批引入设备",
+        "url": "https://www.ccedia.com/finance_detail/1570541711858761728.html"
+      },
+      {
+        "title": "设备调试能力更有用",
+        "observation": "新型号试产要把实验参数迁移到新设备",
+        "url": "https://www.zhipin.com/job_detail/0bda5dad7b3781aa1X183ty6FlRT.html"
+      },
+      {
+        "title": "改善批次一致性更关键",
+        "observation": "量产岗位要设计工艺试验，持续跟踪良率",
+        "url": "https://www.zhipin.com/job_detail/0bda5dad7b3781aa1X183ty6FlRT.html"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "扩产机会取决于进度",
+        "observation": "设备订单仍随验证结果和项目节奏落地",
+        "url": "https://www.ccedia.com/finance_detail/1570541711858761728.html"
+      },
+      {
+        "title": "实验参数难直接照搬",
+        "observation": "中试线的合格率需要在新产线上重新验证",
+        "url": "https://www.ccedia.com/finance_detail/1570541711858761728.html"
+      },
+      {
+        "title": "只会操作单台设备可能受限",
+        "observation": "新材料导入还要求分析数据、定位废品原因",
+        "url": "https://www.zhipin.com/job_detail/0bda5dad7b3781aa1X183ty6FlRT.html"
+      }
+    ]
+  },
+  "bms-algorithm": {
+    "看好": [
+      {
+        "title": "未来五年，电池健康估算值得关注",
+        "observation": "储能和车载设备都需要判断电池还剩多少可用寿命",
+        "url": "https://est.sdust.edu.cn/info/1088/2159.htm"
+      },
+      {
+        "title": "跨电池验证可能更重要",
+        "observation": "研究团队已用模型没见过的电池检验估算误差",
+        "url": "https://est.sdust.edu.cn/info/1088/2159.htm"
+      },
+      {
+        "title": "轻量算法有应用空间",
+        "observation": "已有研究在无显卡的低算力设备上测试部署",
+        "url": "https://est.sdust.edu.cn/info/1088/2159.htm"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "实验精度难代表实车表现",
+        "observation": "电池和使用工况变化，会影响模型泛化能力",
+        "url": "https://est.sdust.edu.cn/info/1088/2159.htm"
+      },
+      {
+        "title": "频繁浅充浅放更难估准",
+        "observation": "储能设备常在短时间内反复充放电",
+        "url": "https://www.zhihu.com/question/1942985371802666167/answer/2068296512027751698?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      },
+      {
+        "title": "精度提升受算力约束",
+        "observation": "更复杂的估算方法也可能消耗更多计算资源",
+        "url": "https://www.zhihu.com/question/1942985371802666167/answer/2068296512027751698?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  },
+  "power-electronics": {
+    "看好": [
+      {
+        "title": "未来五年，高频变换器有发展空间",
+        "observation": "碳化硅器件已用于车载和储能电源",
+        "url": "https://www.21ic.com/a/1012095.html"
+      },
+      {
+        "title": "整机调试能力更重要",
+        "observation": "更快的开关能缩小设备，也需要处理瞬时尖峰",
+        "url": "https://www.21ic.com/a/1012095.html"
+      },
+      {
+        "title": "可靠性验证有进阶机会",
+        "observation": "汽车和工业设备分别考核长期可靠性与抗干扰",
+        "url": "https://zhuanlan.zhihu.com/p/2001756518031320317?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ],
+    "担忧": [
+      {
+        "title": "沿用旧设计可能遇阻",
+        "observation": "更快的开关会放大电磁干扰问题",
+        "url": "https://www.21ic.com/a/1012095.html"
+      },
+      {
+        "title": "器件优势不等于整机优势",
+        "observation": "驱动和电路布局都会影响实际损耗",
+        "url": "https://www.21ic.com/a/1012095.html"
+      },
+      {
+        "title": "跨场景方案难直接复用",
+        "observation": "模块要考虑散热与短路耐受，汽车还要满足车规要求",
+        "url": "https://zhuanlan.zhihu.com/p/2001756518031320317?utm_medium=openapi_platform&utm_source=b38f6831b176"
+      }
+    ]
+  }
+}

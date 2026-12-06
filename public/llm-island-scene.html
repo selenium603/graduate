@@ -3,7 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>大模型算法工程师岛 · 知海航图</title>
+<title>大模型算法工程师岛 · 知业解惑</title>
+<script>
+  // The scene is the iframe body; direct links should open the full island shell.
+  // Keep embedded previews and file-only copies working as before.
+  if (window.self === window.top && /^https?:$/.test(location.protocol)) {
+    const careerId = new URLSearchParams(location.search).get("career") || "llm-algo";
+    fetch("/api/industries")
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        const sea = data?.industries?.find(({ careers }) =>
+          careers.some(career => career.careerId === careerId && career.experienceAvailable)
+        );
+        if (sea) location.replace("/sea/" + encodeURIComponent(sea.id) + "/" + encodeURIComponent(careerId));
+      })
+      .catch(() => { /* keep the standalone scene usable if the catalog is unavailable */ });
+  }
+</script>
 <style>
   /* =========================================================================
      1. 治愈系阳光像素色板 (Cozy Sunlit Pixel Art Palette)
@@ -889,7 +905,31 @@
     pointer-events: auto;
     cursor: pointer;
   }
+  /* The overlay is outside the clipped artwork so compact screens have a little headroom. */
+  @media (max-width: 650px) {
+    html body.career-ui #npc-callout-layer { inset-block: 0 -24px; }
+  }
   html body.career-ui #npc-callout-layer > .npc-fx-particle.show { animation: none; }
+  html body.career-ui #npc-callout-layer > :is(.npc-ambient-msg, .npc-fx-particle) {
+    max-width: min(48%, 192px);
+  }
+  html body.career-ui #npc-callout-layer > .npc-ambient-msg[data-compact] {
+    padding: 4px 6px;
+    font-size: 10px;
+    line-height: 1.25;
+    border-radius: 11px;
+  }
+  html body.career-ui #npc-callout-layer > :is(.npc-ambient-msg, .npc-fx-particle)::after {
+    left: var(--npc-tail-x);
+    top: var(--npc-tail-y);
+    right: auto;
+    bottom: auto;
+    width: 10px;
+    height: 9px;
+    transform: translate(-50%, -1px) rotate(var(--npc-tail-angle));
+    transform-origin: 50% 1px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
   .island-footer-stack {
     min-width: 0;
     display: grid;
@@ -1316,6 +1356,16 @@
   </style>
   <link rel="stylesheet" href="/career-island-ui.css">
   <link rel="stylesheet" href="/dialog-frames/frames.css"><link rel="stylesheet" href="/voyage-theme.css">
+<style>
+.poster-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.club-poster {display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:300px;padding:16px;margin:8px 0;color:#fff4d8;background:#184957;border:2px solid #273c39}
+.club-poster strong {font:900 clamp(20px,5vw,32px)/1.05 sans-serif;color:inherit}
+.club-poster small,.club-poster span {font-size:12px;line-height:1.4}
+.club-poster.notice {background:#fff3d7;color:#293d36}
+.club-poster .poster-entry {padding:4px 8px;background:#ffe599;color:#25342f;font-weight:750}
+.poster-pair .concert .poster-entry {padding:0;background:transparent;color:inherit;font-weight:400}
+.club-poster button.poster-entry {min-height:38px;cursor:pointer}
+</style>
 </head>
 <body class="career-ui">
   <section id="page-island" class="page active" data-time="morning">
@@ -1364,7 +1414,6 @@
 
         <!-- 岛上 NPC 容器 -->
         <div id="npc-layer"></div>
-        <div id="npc-callout-layer"></div>
         <div class="modal-mask" id="modal-welcome" role="dialog" aria-labelledby="welcome-title">
           <div class="modal-card px-panel">
             <header class="wecom-header"><strong id="welcome-title">岛上领路人</strong></header>
@@ -1427,11 +1476,11 @@
       <!-- 快捷问题 + 自由输入框 -->
       <div class="wecom-footer">
         <div style="display:flex; flex-wrap:wrap; gap:5px;">
-          <button class="px-btn" style="padding:3px 8px;" data-workload-preset onclick="sendRagQuestion(quickQuestion('这行平时加班狠吗？'))">加班</button>
-          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('入行门槛和学历要求高吗？'))">门槛</button>
-          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('应届生薪资待遇怎么样？'))">薪资</button>
-          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('平时日常都在做什么？'))">日常</button>
-          <button class="px-btn" style="padding:3px 8px;" onclick="sendRagQuestion(quickQuestion('明天天气怎么样？'))">测防幻觉</button>
+          <button class="px-btn" style="padding:3px 8px;" data-workload-preset data-question="这行平时加班狠吗？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">加班</button>
+          <button class="px-btn" style="padding:3px 8px;" data-question="入行门槛和学历要求高吗？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">门槛</button>
+          <button class="px-btn" style="padding:3px 8px;" data-question="应届生薪资待遇怎么样？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">薪资</button>
+          <button class="px-btn" style="padding:3px 8px;" data-question="平时日常都在做什么？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">日常</button>
+          <button class="px-btn" style="padding:3px 8px;" data-question="明天天气怎么样？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">测防幻觉</button>
         </div>
         <form onsubmit="handleRagSubmit(event)" style="display:flex; gap:6px;">
           <input id="rag-input" type="text" maxlength="400" placeholder="向 TA 提问，仅查询指定职业资料…" style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:16px;" />
@@ -1464,6 +1513,7 @@
   </div>
 
       </div>
+      <div id="npc-callout-layer"></div>
       </div>
     </div>
 
@@ -1485,12 +1535,36 @@
 
 <script src="/career-island-config.js"></script>
 <script src="/chip-island-lab.js"></script>
+<script src="/ai-island-tasks.js"></script>
+<script src="/energy-island-lab.js"></script>
 <script>
   const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
   const careerConfig = careerIslandConfigs[careerParam];
   const careerQuickQuestions = {"ai-product-manager":{"这行平时加班狠吗？":"AI 产品经理的工作压力主要来自哪些跨团队协调？"},"power-electronics":{"这行平时加班狠吗？":"资料里做储能设备或逆变器调试的人，平时出差和项目忙时的工作节奏怎样？","入行门槛和学历要求高吗？":"电力电子工程师入门要会看哪些图、会用哪些测试仪器？","应届生薪资待遇怎么样？":"资料里的电力电子方向有哪几个具体的校招薪资案例？只说案例，不推成行业平均。","平时日常都在做什么？":"电力电子工程师做储能设备和逆变器时，日常有哪些调试和现场工作？"}};
   function quickQuestion(question) {
     return careerQuickQuestions[careerParam]?.[question] || question;
+  }
+  let presetAnswersRequest;
+  function presetQuestionKey(question) {
+    const normalize = text => text.normalize("NFKC").trim().replace(/[?。]+$/u, "").trim();
+    const query = normalize(question);
+    for (const button of document.querySelectorAll("#modal-rag [data-question]")) {
+      const key = button.dataset.question;
+      if (normalize(quickQuestion(key)) === query || normalize(key) === query) return key;
+    }
+  }
+
+  async function presetReply(key) {
+    presetAnswersRequest ??= fetch("/npc-preset-answers.json").then(response => {
+      if (!response.ok) throw new Error("Preset answers unavailable");
+      return response.json();
+    }).catch(error => {
+      presetAnswersRequest = undefined;
+      throw error;
+    });
+    const entries = (await presetAnswersRequest)[key];
+    const answer = entries?.[careerParam] ?? entries?.default;
+    return answer ? { status: "answered", answer } : { status: "no_evidence" };
   }
   const npcSpritePrefix = {
     "pie": "gyzh",
@@ -1584,7 +1658,7 @@
     { key: "dusk",    icon: "🌇", time: "17:45 傍晚", weather: "晚霞 · 橘粉余晖" },
     { key: "night",   icon: "🌙", time: "21:00 夜晚", weather: "星夜 · 海风轻拂" }
   ];
-  document.title = island.name + " · 知海航图";
+  document.title = island.name + " · 知业解惑";
   const progressKey = (careerConfig?.island.id ?? (careerParam === "llm-algo" ? "llm" : careerParam)) +
     (["digital-ic", "ic-verify", "pie"].includes(careerParam) ? "-island-workday-v2" : "-island-workday-v1");
   const bestProgressKey = progressKey + "-best";
@@ -1605,12 +1679,24 @@
     pm: ["pm.svg", "看山，欢迎上岛！做产品经理，每天都要弄清用户卡在哪儿，再和设计、研发商量先解决哪件事。", "今天你来试试：早会上排需求，中午动手精简页面，傍晚决定这个版本能不能上线。"],
     creative: ["shej2.svg", "看山，欢迎来工作室！我们做创意体验设计，要把想法变成看得懂、用得顺手的界面，再根据反馈一点点打磨。", "来跟大家过一天吧：上午选强调色，中午调清楚像素边缘，傍晚一起看看客户的反馈该怎么改。"],
   }[island.id];
+  const careerGuideCopy = {
+    "llm-algo": ["王工：我平时看模型答错的记录，查它用了哪段资料，改完再拿原问题复测。","今天先查查食堂助手为什么把菜名答串了。"],
+    "ai-product-manager": ["老陈：我平时听用户说哪里卡住，和研发定 AI 该先解决哪件事，上线前再试答。","今天就拿二手书客服练手。"],
+    "fullstack": ["阿满：我平时先弄清谁要看、要看懂什么，再用 AI 出几版草稿，按反馈改。","今天一起把社团招新海报做得一眼能看懂。"],
+    "digital-ic": ["阿宁：我平时把需求写成电路规则，再用仿真检查电路有没有按预期工作。","今天做个投票计数器，看看按住不放会不会多算一票。"],
+    "ic-verify": ["小禾：我平时设计测试、看仿真波形，遇到问题就记下怎么重现，让设计同事能接着查。","今天试试晚到一拍的回应和没传完整的数据。"],
+    "pie": ["林工：我平时看各批晶圆的量测数据，发现偏差就找设备和工序同事一起排查。","今天跟着膜厚异常的第七批往前查。"],
+    "battery-cell-process": ["我平时看产线交接和质检记录，发现极片涂得不均匀，就到现场复测、做对照。","今天先看看哪一卷的边缘变厚了。"],
+    "bms-algorithm": ["我平时看电池和路测记录，核对剩余电量估得准不准，改完算法再复测。","今天先找找，为什么冷车一起步，电量表就掉了一截。"],
+    "power-electronics": ["我平时在台架上测充电设备的电压、发热和干扰，遇到报警就看波形、做对照。","今天先看看，为什么一加负载就报警。"],
+  };
   let introduced = completedSlots.size > 0;
   try { introduced ||= localStorage.getItem(progressKey + "-intro") === "1"; } catch {}
   function meetGuide() {
     walkPlayerTo(39, 65, () => {
-      document.getElementById("welcome-role").textContent = welcome[1];
-      document.getElementById("welcome-day").textContent = welcome[2];
+      const [role, day] = Object.hasOwn(careerGuideCopy, careerParam) ? careerGuideCopy[careerParam] : welcome.slice(1);
+      document.getElementById("welcome-role").textContent = role;
+      document.getElementById("welcome-day").textContent = day;
       openModal("modal-welcome");
       document.querySelector("#modal-welcome button").focus();
     });
@@ -1763,45 +1849,55 @@
     bubble.style.visibility = "hidden";
     if (bubble.parentNode === npcCalloutFallback) npcCalloutLayer.append(bubble);
   }
-  function placeIslandCallout(anchor, size, stage, occupied, sideFirst) {
-    const gap = 10, edge = 5;
-    const width = size.width, height = size.height;
-    if (width > stage.width - 2 * edge || height > stage.height - 2 * edge) return null;
+  function placeIslandCallout(anchor, size, stage, occupied, speech) {
+    const gap = 8, edge = 7;
+    const { width, height } = size;
+    if (!width || !height || width > stage.width - 2 * edge || height > stage.height - 2 * edge) return null;
     const cx = (anchor.left + anchor.right) / 2;
-    const above = [cx - width / 2, anchor.top - gap - height];
-    const right = [anchor.right + gap, anchor.top - height / 2];
-    const left = [anchor.left - gap - width, anchor.top - height / 2];
-    const below = [cx - width / 2, anchor.bottom + gap];
-    const candidates = sideFirst ? [right, left, above, below] : [above, right, left, below];
-    candidates.push([right[0], anchor.bottom - height], [left[0], anchor.bottom - height]);
-    const clamp = (value, max) => Math.max(edge, Math.min(value, max - edge));
-    function test([x, y]) {
-      const l = clamp(x, stage.width - width), t = clamp(y, stage.height - height);
-      return occupied.some(rect => l < rect.right + 5 && l + width > rect.left - 5 &&
-        t < rect.bottom + 5 && t + height > rect.top - 5) ? null : { left: l, top: t, right: l + width, bottom: t + height };
-    }
-    for (const candidate of candidates) {
-      const clear = test(candidate);
-      if (clear) return clear;
-    }
-    // A tight scene can fit a callout only between obstacle edges.
-    const xs = [edge, stage.width - width - edge, ...candidates.map(p => p[0])];
-    const ys = [edge, stage.height - height - edge, ...candidates.map(p => p[1])];
+    const hy = anchor.top + Math.min(12, (anchor.bottom - anchor.top) * .2);
+    const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+    const xs = [cx - width / 2, anchor.left - gap - width, anchor.right + gap,
+      cx - 12, cx - width + 12, edge, stage.width - width - edge];
+    const ys = [anchor.top - gap - height, hy - height / 2, anchor.top + 3,
+      anchor.bottom + gap, edge, stage.height - height - edge];
+    // These coordinates cover the free pockets immediately beside other badges and figures.
     for (const rect of occupied) {
-      xs.push(rect.left - width - 6, rect.right + 6);
-      ys.push(rect.top - height - 6, rect.bottom + 6);
+      xs.push(rect.left - width - gap, rect.right + gap);
+      ys.push(rect.top - height - gap, rect.bottom + gap);
     }
-    let nearest = null, distance = Infinity;
-    for (const x of xs) for (const y of ys) {
-      const clear = test([x, y]);
-      if (!clear) continue;
-      const d = Math.hypot(clear.left + width / 2 - cx, clear.top + height / 2 - anchor.top);
-      if (d < distance) {
-        nearest = clear;
-        distance = d;
+    let best = null;
+    const insetX = Math.min(12, width / 2), insetY = Math.min(9, height / 2);
+    const intersects = (box, rect, clearance) =>
+      box.left < rect.right + clearance && box.right > rect.left - clearance &&
+      box.top < rect.bottom + clearance && box.bottom > rect.top - clearance;
+    const lefts = new Set(xs.map(x => clamp(x, edge, stage.width - width - edge)));
+    const tops = new Set(ys.map(y => clamp(y, edge, stage.height - height - edge)));
+    for (const left of lefts) for (const top of tops) {
+      const right = left + width, bottom = top + height;
+      const box = { left, top, right, bottom };
+      if (occupied.some(rect => intersects(box, rect, 6))) continue;
+      // Use the nearest straight section of the bubble edge, not its center.
+      const tx = clamp(cx, left + insetX, right - insetX);
+      const ty = clamp(hy, top + insetY, bottom - insetY);
+      const tips = [[tx, bottom], [left, ty], [right, ty], [tx, top]];
+      for (const [x, y] of tips) {
+        // The tail must start on the edge facing the speaker.
+        if (x === left ? cx >= left : x === right ? cx <= right : y === bottom ? hy <= bottom : hy >= top) continue;
+        const dx = cx - x, dy = hy - y;
+        const distance = Math.hypot(dx, dy);
+        if (speech && distance > 55) continue;
+        const score = distance + (speech ? 0 : y === bottom && bottom <= anchor.top ? 0 : 14);
+        if (best && score >= best.score) continue;
+        if (speech) {
+          const endX = x + dx * 8 / distance, endY = y + dy * 8 / distance;
+          const tail = { left: Math.min(x, endX) - 2, right: Math.max(x, endX) + 2,
+            top: Math.min(y, endY) - 2, bottom: Math.max(y, endY) + 2 };
+          if (occupied.some(rect => rect !== anchor && intersects(tail, rect, 0))) continue;
+        }
+        best = { ...box, x: x - left, y: y - top, angle: Math.atan2(dy, dx) * 180 / Math.PI - 90, score };
       }
     }
-    return nearest;
+    return best;
   }
 
   function layoutNpcCallouts() {
@@ -1813,10 +1909,12 @@
     const sprites = [...document.querySelectorAll("#npc-layer .npc-sprite-inner")];
     const anchors = new Map(sprites.map(sprite => [sprite.closest(".npc-node").id, toSceneRect(sprite)]));
     const occupied = [...anchors.values()];
-    for (const node of document.querySelectorAll("#player-node .player-tag, #player-sprite-box, .stardew-clock, .dock-lantern-node.lit .dock-lantern-badge")) {
+    for (const node of document.querySelectorAll("#player-node .player-tag, #player-sprite-box, .stardew-clock, #bottom-progress, .dock-lantern-node.lit .dock-lantern-badge")) {
       if (node.getClientRects().length) occupied.push(toSceneRect(node));
     }
     // DOM order puts persistent task badges first, then the single transient message.
+    // Reconsider badges previously moved out of the stage when the viewport grows.
+    for (const badge of [...npcCalloutFallback.children]) npcCalloutLayer.prepend(badge);
     for (const bubble of [...npcCalloutLayer.children]) {
       const anchor = anchors.get(bubble.dataset.actor);
       const temporary = !bubble.classList.contains("npc-bubble");
@@ -1824,15 +1922,41 @@
         bubble.style.visibility = "hidden";
         continue;
       }
-      const pos = placeIslandCallout(anchor, bubble.getBoundingClientRect(), stage, occupied, temporary);
-      bubble.style.visibility = "visible";
+      let pos;
+      if (temporary) {
+        // Wrap long lines before letting a speech bubble drift away from its speaker.
+        let bestWidth = "";
+        const compactWidth = width => width !== "" && Number.parseFloat(width) < 90;
+        for (const limit of ["", "120px", "94px", "74px", "56px", "46px"]) {
+          if (pos && compactWidth(limit)) break;
+          bubble.toggleAttribute("data-compact", compactWidth(limit));
+          bubble.style.maxWidth = limit;
+          const candidate = placeIslandCallout(anchor, bubble.getBoundingClientRect(), stage, occupied, true);
+          if (candidate && (!pos || candidate.score + (limit ? 3 : 0) < pos.score + (bestWidth ? 3 : 0))) {
+            pos = candidate;
+            bestWidth = limit;
+          }
+          if (pos && pos.score < 28) break;
+        }
+        bubble.toggleAttribute("data-compact", compactWidth(bestWidth));
+        bubble.style.maxWidth = bestWidth;
+      } else {
+        pos = placeIslandCallout(anchor, bubble.getBoundingClientRect(), stage, occupied, false);
+      }
       if (!pos) {
-        // Do not cover a sprite or drop the text when the stage has no free space.
-        npcCalloutFallback.append(bubble);
+        // Keep essential task badges reachable. Optional chatter must not relocate to the footer.
+        bubble.style.visibility = temporary ? "hidden" : "visible";
+        if (!temporary) npcCalloutFallback.append(bubble);
         continue;
       }
+      bubble.style.visibility = "visible";
       bubble.style.left = pos.left + "px";
       bubble.style.top = pos.top + "px";
+      if (temporary) {
+        bubble.style.setProperty("--npc-tail-x", pos.x + "px");
+        bubble.style.setProperty("--npc-tail-y", pos.y + "px");
+        bubble.style.setProperty("--npc-tail-angle", pos.angle + "deg");
+      }
       occupied.push(pos);
     }
   }
@@ -2087,7 +2211,11 @@
     const box = document.createElement("div");
     box.className = "micro-theater";
 
-    if (type === "evidence_pair") {
+    if (type === "capacity_trial") {
+      renderCapacityTrial(box, config, unlockWecomChoices);
+    } else if (type === "poster_compare" || type === "poster_edit") {
+      renderPosterTask(box, type, unlockWecomChoices);
+    } else if (type === "evidence_pair") {
       const heading = document.createElement("strong");
       heading.textContent = "翻看两份记录，再决定下一步";
       box.append(heading);
@@ -2103,6 +2231,8 @@
         };
         box.append(button);
       });
+    } else if (type === "energy_lab") {
+      renderEnergyLab(box, config, unlockWecomChoices);
     } else if (type === "chip_lab") {
       renderChipLab(box, config, unlockWecomChoices);
     } else if (type === "progress_run") {
@@ -2118,7 +2248,7 @@
       box.innerHTML = `
         <strong>📌 动手微剧场 · ${cfg.prompt || "选出最关键的优先项"}</strong>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${items.map((it, idx) => `<button class="px-btn ${it.correct ? "primary" : ""}" onclick="pickGenericPriority(${idx})">${it.label}</button>`).join("")}
+          ${items.map((it, idx) => `<button class="px-btn" onclick="pickGenericPriority(${idx})">${it.label}</button>`).join("")}
         </div>`;
     } else if (type === "slider_tune") {
       const cfg = config || {};
@@ -2292,6 +2422,9 @@ function removeWfBtn(btn) {
   function chooseWecomOption(idx) {
     const npc = activeWecomNpc;
     const chosen = npc.wecom.choices[idx];
+    if (chosen.posterStyle) {
+      try { localStorage.setItem("fullstack-poster-style", chosen.posterStyle); } catch {}
+    }
     appendWecomMsg("我（体验中）", chosen.reply, true);
     document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">同事正在回复…</div>`;
     wecomTimers.push(setTimeout(() => {
@@ -2404,12 +2537,17 @@ function removeWfBtn(btn) {
 
     let reply;
     try {
-      const res = await fetch("/api/npc-chat", {
+      const key = presetQuestionKey(q);
+      if (key) {
+        reply = await presetReply(key);
+      } else {
+        const res = await fetch("/api/npc-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion })
       });
-      if (res.ok || res.status === 429) reply = await res.json();
+        if (res.ok || res.status === 429) reply = await res.json();
+      }
     } catch {
       // No local fallback: don't invent an answer during a service outage.
     } finally {
@@ -2430,7 +2568,7 @@ function removeWfBtn(btn) {
 
   const stage = document.querySelector(".island-canvas-frame");
   stage.addEventListener("click", event => {
-    if (event.target.closest(".npc-node, .top-hud, .modal-mask")) return;
+    if (event.target.closest(".npc-node, .npc-bubble, .top-hud, .modal-mask")) return;
     const rect = stage.getBoundingClientRect();
     const left = (event.clientX - rect.left - stage.clientLeft) / stage.clientWidth * 100;
     const top = (event.clientY - rect.top - stage.clientTop) / stage.clientHeight * 100;
@@ -2445,7 +2583,7 @@ function removeWfBtn(btn) {
     }
     if (data.careerName) {
       island.name = data.careerName;
-      document.title = island.name + " · 知海航图";
+      document.title = island.name + " · 知业解惑";
     }
     if (Array.isArray(data.telescopeWhispers)) island.telescopeWhispers = data.telescopeWhispers;
     island.npcs = island.npcs.map((baseNpc, idx) => {

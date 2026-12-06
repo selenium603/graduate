@@ -76,7 +76,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
   }
   async function copy() {
     const summary = [
-      "【知海航图 · 一页纸探索报告】",
+      "【知业解惑 · 一页纸探索报告】",
       "海域：" + sea.name + " | 职业：" + occ.name + "（" + r.code + "）",
       "5年趋势：" + r.outlookShort,
       "推荐专业：" + r.majors.join(" / "),

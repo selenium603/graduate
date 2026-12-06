@@ -24,7 +24,7 @@ function write(key, value) {
   }
 }
 export const useVoyage = () => useContext(Context);
-export function VoyageProvider({ children, openSeaIds, openCareerIds }) {
+export function VoyageProvider({ children, openSeaIds, openCareerIds, publicIndustries }) {
   const [log, setLog] = useState({ seas: [], islands: [], note: "", completedIslands: [] });
   const reflectionKey = "reflection-v1:" + voyageCatalogKey(openCareerIds);
   const [reflection, setReflection] = useState(null);
@@ -104,6 +104,7 @@ export function VoyageProvider({ children, openSeaIds, openCareerIds }) {
   return (
     <Context.Provider
       value={{
+        publicIndustries,
         log,
         save,
         record,

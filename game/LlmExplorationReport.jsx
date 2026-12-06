@@ -177,7 +177,7 @@ export default function LlmExplorationReport({ sea, occ }) {
     <main className={styles.page}>
       <header className={styles.bar}>
         <div className={styles.barInner}>
-          <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知海航图</Link>
+          <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知业解惑</Link>
           <span className={styles.barPath}>{sea.name} / 探索报告</span>
           <Link href={journey} className="px-btn">← 返回岛上</Link>
         </div>

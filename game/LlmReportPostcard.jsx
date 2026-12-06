@@ -188,7 +188,7 @@ export async function renderReportPostcard({ name, majors, wish, useLlmArtwork, 
     label(letter, x, y, 11, { align: "center", weight: 800 });
   }
   fill(153, 76, 1, 45, "#618977");
-  label("知海航图", 170, 110, 34, { family: serif, weight: 900, outline: .9 });
+  label("知业解惑", 170, 110, 34, { family: serif, weight: 900, outline: .9 });
   ctx.save();
   ctx.letterSpacing = "3px";
   label("CAREER POSTCARD", 720, 103, 17, { align: "right", family: "Georgia, serif", weight: 700 });
