@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateBrief, sourcesFrom } from "../game/server/career-brief.mjs";
 import { createBriefHandler } from "../game/server/career-brief-handler.mjs";
+import { readBriefResponse } from "../game/brief-response.mjs";
 import { occupationName } from "../game/brief-name.mjs";
 
 const excerpts = [
@@ -156,9 +157,11 @@ test("outlook supplement is separately sourced and never replaces verified work"
     Url: "https://www.zhihu.com/question/123/answer/441" };
   for (const scenario of ["verified", "unsupported", "forged", "wrong_section", "throttled", "no_time"]) {
     let extra = 0, extraAudit = 0;
+    const early = [];
     const report = await generateBrief("外贸", {
       env: { ZHIHU_ACCESS_SECRET: "fixture", OPENROUTER_API_KEY: "fixture" },
       timeoutMs: scenario === "no_time" ? 6000 : 28000,
+      onWorkReady(work) { assert.equal(extra, 0); early.push(work); },
       fetchImpl: async (url, options) => {
         const u = new URL(url);
         if (u.hostname === "developer.zhihu.com") {
@@ -183,6 +186,8 @@ test("outlook supplement is separately sourced and never replaces verified work"
       },
     });
     assert.equal(extra, scenario === "no_time" ? 0 : 1, scenario);
+    assert.equal(early.length, extra, scenario);
+    if (early.length) assert.deepEqual(early[0].work, report.work, scenario);
     assert.equal(extraAudit, ["verified", "unsupported"].includes(scenario) ? 1 : 0, scenario);
     assert.equal(report.status, "ready", scenario);
     assert.equal(report.evidenceCount, 2, scenario);
@@ -190,4 +195,62 @@ test("outlook supplement is separately sourced and never replaces verified work"
     assert.equal(report.outlook.length, scenario === "verified" ? 1 : 0, scenario);
     assert.equal(report.sources.some(source => source.url === pathHit.Url), scenario === "verified", scenario);
   }
+});
+
+
+test("verified work reaches streaming readers before the path follow-up; cached and JSON callers get the identical final report", async () => {
+  let start, complete, send, runs = 0;
+  const started = new Promise(resolve => { start = resolve; });
+  const gate = new Promise(resolve => { complete = resolve; });
+  const work = { status: "ready", work: [{ text: "工作案例" }], outlook: [] };
+  const final = { ...work, outlook: [{ text: "发展路径" }] };
+  const handle = createBriefHandler({ generate: async (_name, { onWorkReady }) => {
+    runs++; send = onWorkReady; start(); await gate; return final;
+  } });
+  const streamReq = () => {
+    const request = req("光学工程师"); request.headers.set("Accept", "application/x-ndjson"); return request;
+  };
+  const response = await handle(streamReq());
+  await started;
+  let first;
+  const seen = new Promise(resolve => { first = resolve; });
+  const streamed = readBriefResponse(response, first);
+  send(work);
+  assert.deepEqual(await seen, work);
+  let later;
+  const laterWork = new Promise(resolve => { later = resolve; });
+  const late = readBriefResponse(await handle(streamReq()), later);
+  assert.deepEqual(await laterWork, work);
+  const plain = handle(req("光学工程师"));
+  complete();
+  assert.deepEqual(await streamed, final);
+  assert.deepEqual(await late, final);
+  assert.deepEqual(await (await plain).json(), final);
+  assert.deepEqual(await (await handle(streamReq())).json(), final);
+  assert.equal(runs, 1);
+});
+
+test("stream decoder accepts split UTF-8, and preserves verified work when the stream ends before enrichment", async () => {
+  const data = { status: "ready", work: [{ text: "核验" }], outlook: [] };
+  const bytes = new TextEncoder().encode(JSON.stringify({ phase: "work", data }) + "\n");
+  const response = new Response(new ReadableStream({ start(c) {
+    for (const value of bytes) c.enqueue(Uint8Array.of(value));
+    c.close();
+  } }), { headers: { "Content-Type": "application/x-ndjson" } });
+  const emitted = [];
+  assert.deepEqual(await readBriefResponse(response, item => emitted.push(item)), data);
+  assert.deepEqual(emitted, [data]);
+});
+
+test("a canceled viewer does not interrupt a coalesced subscriber or create an extra Zhihu request", async () => {
+  let finish, publish;
+  const gate = new Promise(resolve => { finish = resolve; });
+  const handle = createBriefHandler({ generate: async (_name, { onWorkReady }) => { publish = onWorkReady; return gate; } });
+  const request = req("外贸"); request.headers.set("Accept", "application/x-ndjson");
+  const response = await handle(request);
+  await response.body.cancel();
+  const other = handle(req("外贸"));
+  const result = { status: "ready", work: [], outlook: [] };
+  publish(result); finish(result);
+  assert.deepEqual(await (await other).json(), result);
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>大模型算法工程师岛 · 知海航图</title>
+<title>大模型算法工程师岛 · 知业解惑</title>
 <script>
   // The scene is the iframe body; direct links should open the full island shell.
   // Keep embedded previews and file-only copies working as before.
@@ -1660,7 +1660,7 @@
     { key: "dusk",    icon: "🌇", time: "17:45 傍晚", weather: "晚霞 · 橘粉余晖" },
     { key: "night",   icon: "🌙", time: "21:00 夜晚", weather: "星夜 · 海风轻拂" }
   ];
-  document.title = island.name + " · 知海航图";
+  document.title = island.name + " · 知业解惑";
   const progressKey = (careerConfig?.island.id ?? (careerParam === "llm-algo" ? "llm" : careerParam)) +
     (["digital-ic", "ic-verify", "pie"].includes(careerParam) ? "-island-workday-v2" : "-island-workday-v1");
   const bestProgressKey = progressKey + "-best";
@@ -1681,12 +1681,24 @@
     pm: ["pm.svg", "看山，欢迎上岛！做产品经理，每天都要弄清用户卡在哪儿，再和设计、研发商量先解决哪件事。", "今天你来试试：早会上排需求，中午动手精简页面，傍晚决定这个版本能不能上线。"],
     creative: ["shej2.svg", "看山，欢迎来工作室！我们做创意体验设计，要把想法变成看得懂、用得顺手的界面，再根据反馈一点点打磨。", "来跟大家过一天吧：上午选强调色，中午调清楚像素边缘，傍晚一起看看客户的反馈该怎么改。"],
   }[island.id];
+  const careerGuideCopy = {
+    "llm-algo": ["王工：我平时看模型答错的记录，查它用了哪段资料，改完再拿原问题复测。","今天先查查食堂助手为什么把菜名答串了。"],
+    "ai-product-manager": ["老陈：我平时听用户说哪里卡住，和研发定 AI 该先解决哪件事，上线前再试答。","今天就拿二手书客服练手。"],
+    "fullstack": ["阿满：我平时先弄清谁要看、要看懂什么，再用 AI 出几版草稿，按反馈改。","今天一起把社团招新海报做得一眼能看懂。"],
+    "digital-ic": ["阿宁：我平时把需求写成电路规则，再用仿真检查电路有没有按预期工作。","今天做个投票计数器，看看按住不放会不会多算一票。"],
+    "ic-verify": ["小禾：我平时设计测试、看仿真波形，遇到问题就记下怎么重现，让设计同事能接着查。","今天试试晚到一拍的回应和没传完整的数据。"],
+    "pie": ["林工：我平时看各批晶圆的量测数据，发现偏差就找设备和工序同事一起排查。","今天跟着膜厚异常的第七批往前查。"],
+    "battery-cell-process": ["我平时看产线交接和质检记录，发现极片涂得不均匀，就到现场复测、做对照。","今天先看看哪一卷的边缘变厚了。"],
+    "bms-algorithm": ["我平时看电池和路测记录，核对剩余电量估得准不准，改完算法再复测。","今天先找找，为什么冷车一起步，电量表就掉了一截。"],
+    "power-electronics": ["我平时在台架上测充电设备的电压、发热和干扰，遇到报警就看波形、做对照。","今天先看看，为什么一加负载就报警。"],
+  };
   let introduced = completedSlots.size > 0;
   try { introduced ||= localStorage.getItem(progressKey + "-intro") === "1"; } catch {}
   function meetGuide() {
     walkPlayerTo(39, 65, () => {
-      document.getElementById("welcome-role").textContent = welcome[1];
-      document.getElementById("welcome-day").textContent = welcome[2];
+      const [role, day] = Object.hasOwn(careerGuideCopy, careerParam) ? careerGuideCopy[careerParam] : welcome.slice(1);
+      document.getElementById("welcome-role").textContent = role;
+      document.getElementById("welcome-day").textContent = day;
       openModal("modal-welcome");
       document.querySelector("#modal-welcome button").focus();
     });
@@ -2592,7 +2604,7 @@ function removeWfBtn(btn) {
     }
     if (data.careerName) {
       island.name = data.careerName;
-      document.title = island.name + " · 知海航图";
+      document.title = island.name + " · 知业解惑";
     }
     if (Array.isArray(data.telescopeWhispers)) island.telescopeWhispers = data.telescopeWhispers;
     island.npcs = island.npcs.map((baseNpc, idx) => {

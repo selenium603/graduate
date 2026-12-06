@@ -85,7 +85,7 @@ export default function Home() {
                 setGear(name);
               }}
             >
-              <img src={"/航海道具/" + name + ".png"} alt="" />
+              <img src={"/航海道具/" + name + ".webp"} alt="" />
             </button>
             <div className="kit-tip" role="tooltip" id={"tip-" + i}>
               <strong>{name}</strong>

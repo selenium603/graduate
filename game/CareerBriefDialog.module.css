@@ -19,6 +19,7 @@
 .sheet :focus-visible { outline: 2px solid #365846; outline-offset: 3px; }
 .tabs, .badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabs button[aria-selected="true"] { background: #365846; color: white; }
+.tabs:has(+ [role="tabpanel"]:not([hidden]) > .evidenceNote) { column-gap: 12px; margin-block-end: 14px; }
 .badges li { padding: 3px 9px; font-size: .875rem; border-radius: 1rem; background: #efe3c6; }
 .footer { text-align: right; }
 @media (max-width: 420px) {
@@ -29,3 +30,14 @@
 .evidenceNote { margin: 0; padding: 14px 16px; border: 1px solid #e6d7b4; border-radius: 12px; background: #fffcf4; }
 .evidenceNote h3 { margin: 0 0 7px; font-size: 1.04rem; }
 .evidenceNote p:last-child { margin-bottom: 0; color: #655746; }
+
+.prospect { margin-top: 18px; padding: 16px; border-radius: 12px; }
+.prospect h3 { margin: 0 0 9px; color: #365846; }
+.prospect article + article { margin-top: 15px; padding-top: 15px; border-top: 1px solid #e6d7b4; }
+.prospect article > strong { display: block; font-size: .9rem; color: #52684e; overflow-wrap: anywhere; }
+.prospect article p:last-of-type { font-size: .9rem; color: #625d4d; }
+.prospect details { margin-top: 10px; font-size: .9rem; }
+.prospect summary { color: #365846; cursor: pointer; }
+.prospect blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #d3be8b; line-height: 1.6; overflow-wrap: anywhere; }
+.prospect li + li { margin-top: 8px; }
+.prospect button { margin-top: 6px; }

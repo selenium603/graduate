@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./CareerBriefDialog.module.css";
+import { readBriefResponse } from "./brief-response.mjs";
 import learning from "./data/career-brief-learning.json";
+import CareerProspect from "./CareerProspect";
 import { learningCareerKey } from "./brief-learning.mjs";
 
 const labels = ["工作与前景", "知识与专业"];
@@ -59,10 +61,12 @@ export default function CareerBriefDialog({ name, close }) {
     setReport(null);
     setTab(0);
     fetch("/api/career-brief", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
       body: JSON.stringify({ occupation: name }), signal: controller.signal,
     })
-      .then(async response => ({ ...await response.json(), wait: response.headers.get("Retry-After") }))
+      .then(response => readBriefResponse(response, data => {
+        if (sequence.current === requestId) setReport({ ...data, outlookPending: true });
+      }))
       .catch(() => ({ status: "upstream_unavailable" }))
       .then(data => { if (sequence.current === requestId) setReport(data); })
       .finally(() => clearTimeout(timer));
@@ -115,7 +119,7 @@ export default function CareerBriefDialog({ name, close }) {
     <dialog ref={modal} className={styles.sheet} aria-labelledby={id}
       onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }}>
       <header className={styles.header}>
-        <img width="38" height="38" src="/航海道具/罗盘.png" alt="" />
+        <img width="38" height="38" src="/航海道具/罗盘.webp" alt="" />
         <div><small>职业小报 · 知业解惑</small><h2 id={id}>{name}的资料报告</h2></div>
         <button type="button" aria-label="关闭职业小报" autoFocus onClick={close}>×</button>
       </header>
@@ -134,15 +138,18 @@ export default function CareerBriefDialog({ name, close }) {
               <h3>案例涉及的职业方向</h3>
               <ul className={styles.badges}>{directions.map(direction => <li key={direction}>{direction}</li>)}</ul>
               <h3>从业者怎么工作</h3>{facts(report.work)}
-              <h3>案例中的发展路径</h3>
-              {report.outlook.length ? facts(report.outlook) : reviewedPath ? (
+              <h3>从业者走过的路</h3>
+              {report.outlook.length ? facts(report.outlook) : report.outlookPending ? (
+                <p role="status">工作案例已核实，正在补查发展路径…</p>
+              ) : reviewedPath ? (
                 <article className={styles.card}>
                   <strong>已核实的企业访谈 · {reviewedPath.person}</strong>
                   <p>{reviewedPath.text}</p>
                   <a href={reviewedPath.url} target="_blank" rel="noopener noreferrer">伊莱特 · 原始访谈 ↗</a>
                 </article>
               ) : <p>这次还没有核实到从业者实际入行、转岗或晋升的经历。上面的工作案例仍可作为参考。</p>}
-              <small>这些是从业个案，不能据此预测行业收入或就业率。</small>
+              {(report.outlook.length > 0 || reviewedPath) && <small>这些是从业个案，不能据此预测行业收入或就业率。</small>}
+              <CareerProspect key={name} name={name} />
           </div>
         ) : report.status === "insufficient_evidence" ? (
           <section className={styles.evidenceNote} role="status">

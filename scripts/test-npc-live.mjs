@@ -8,7 +8,7 @@ if(log){try{for(const line of (await readFile(log,'utf8')).split(/\r?\n/u)){if(!
 
 const html=await readFile('public/llm-island-scene.html','utf8');
 const overrides = JSON.parse(html.match(/const careerQuickQuestions = (\{[^\n]+\});/u)?.[1] ?? "{}");
-const presets=[...html.matchAll(/sendRagQuestion\(quickQuestion\('([^']+)'\)\)">([^<]+)<\/button>/gu)].map(([,question,label])=>({question,label}));
+const presets=[...html.matchAll(/data-question="([^"]+)"[^>]*>([^<]+)<\/button>/gu)].map(([,question,label])=>({question,label}));
 if(presets.length!==5) throw new Error("Could not read all five scene presets");
 const {industries} = await (await fetch(root+'/api/industries')).json();
 const configMap={'ai-product-manager':['pm_1','pm_2','pm_3'],fullstack:['cr_1','cr_2','cr_3']};

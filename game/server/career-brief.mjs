@@ -57,7 +57,7 @@ const painterHints = [
 const unusablePerson = /匿名|佚名|未知|某人|某位|受访者|网友|用户|答主|从业者|^无$/;
 const excludeTitle = /招生简章|培训广告|加盟代理|签约保底|免费领课/;
 const unavailable = (stage) => Object.assign(new Error("Career brief provider unavailable"), { stage });
-export async function generateBrief(occupation, { env = process.env, fetchImpl = fetch, timeoutMs = 28000 } = {}) {
+export async function generateBrief(occupation, { env = process.env, fetchImpl = fetch, timeoutMs = 28000, onWorkReady } = {}) {
   const signal = AbortSignal.timeout(timeoutMs);
   const options = { signal, redirect: "error", cache: "no-store" };
   const keys = [...new Set([env.ZHIHU_ACCESS_SECRET, env.ZHIHU_ACCESS_SECRET_BACKUP].map(value => value?.trim()).filter(Boolean))];
@@ -190,8 +190,15 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
   const work = workRows(accepted);
   if (!independent(work)) return insufficient;
 
+  const unique = (rows) => rows.filter((row, index) => rows.findIndex(other => identity(other.person) === identity(row.person)
+    && (row.section === "work" || identity(other.claim) === identity(row.claim))) === index);
+  const present = rows => unique(rows).map(({ person, direction, claim, id }) => ({ person, direction, text: claim, sourceId: id }));
+  const report = () => ({ occupation, status: "ready", work: present(work), outlook: present(accepted.filter(c => c.section === "outlook")),
+    evidenceCount: new Set(work.map(r => identity(r.person))).size, sources: references(accepted), generatedAt: new Date().toISOString() });
+
   // This optional pass must never discard an already verified brief.
   if (!accepted.some(r => r.section === "outlook") && !signal.aborted && timeoutMs - (Date.now() - startedAt) > 6500) {
+    onWorkReady?.(report());
     try {
       const pathQuery = ["外贸", "外贸业务员"].includes(occupation)
         ? "外贸业务员 入行 转岗 晋升 外贸经理 亲历"
@@ -213,9 +220,5 @@ export async function generateBrief(occupation, { env = process.env, fetchImpl =
       // A timeout, provider error or rate limit here must not hide the work cases.
     }
   }
-  const unique = (rows) => rows.filter((row, index) => rows.findIndex(other => identity(other.person) === identity(row.person)
-    && (row.section === "work" || identity(other.claim) === identity(row.claim))) === index);
-  const present = rows => unique(rows).map(({ person, direction, claim, id }) => ({ person, direction, text: claim, sourceId: id }));
-  return { occupation, status: "ready", work: present(work), outlook: present(accepted.filter(c => c.section === "outlook")),
-    evidenceCount: new Set(work.map(r => identity(r.person))).size, sources: references(accepted), generatedAt: new Date().toISOString() };
+  return report();
 }

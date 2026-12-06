@@ -35,10 +35,13 @@ function renderEnergyLab(box, config, complete) {
   const controls = add(lab, "div", "", "energy-lab-controls");
   const feedback = add(lab, "p", "", "energy-lab-feedback");
   feedback.setAttribute("role", "status");
+  let completed = false;
   function respond(ok, message) {
+    if (completed) return;
     feedback.textContent = message;
     feedback.dataset.result = ok ? "success" : "retry";
     if (ok) {
+      completed = true;
       controls.querySelectorAll("button, input, select").forEach(node => { node.disabled = true; });
       complete("观察记下了，可以决定下一步。");
     }
@@ -46,9 +49,16 @@ function renderEnergyLab(box, config, complete) {
 
   if (config.mode === "mark") {
     for (const [idx, [label, explanation]] of config.options.entries()) {
-      button(controls, label).onclick = () => respond(idx === config.answer, explanation);
+      const choice = button(controls, label);
+      choice.onclick = () => {
+        if (completed) return;
+        const ok = idx === config.answer;
+        if (!ok) choice.disabled = true;
+        respond(ok, explanation);
+      };
     }
   } else if (config.mode === "assign") {
+    const confirmed = new Set();
     const selects = config.fields.map(([label, ...items]) => {
       const field = add(controls, "label", "", "energy-lab-field");
       add(field, "span", label);
@@ -61,12 +71,23 @@ function renderEnergyLab(box, config, complete) {
       return select;
     });
     button(controls, "核对记录", true).onclick = () => {
-      if (selects.some(select => !select.value)) {
-        respond(false, "先填完两项，再一起核对。");
-        return;
-      }
-      const ok = selects.every((select, idx) => Number(select.value) === config.answer[idx]);
-      respond(ok, ok ? config.success : config.retry);
+      if (completed) return;
+      let checked = false;
+      let missed = false;
+      selects.forEach((select, idx) => {
+        if (confirmed.has(idx) || !select.value) return;
+        checked = true;
+        if (Number(select.value) === config.answer[idx]) {
+          confirmed.add(idx);
+          select.disabled = true;
+        } else {
+          missed = true;
+          select.value = "";
+        }
+      });
+      const ok = confirmed.size === selects.length;
+      const progress = `已确认 ${confirmed.size} / ${selects.length} 项。`;
+      respond(ok, ok ? config.success : progress + (missed ? config.retry : checked ? "正确项已保留，可以继续填剩下的。" : "先选一项，就可以核对。"));
     };
   } else if (config.mode === "scan") {
     const field = add(controls, "label", "", "energy-lab-field");
@@ -90,13 +111,15 @@ function renderEnergyLab(box, config, complete) {
       slider.setAttribute("aria-valuetext", time);
       steps.forEach((step, i) => step.setAttribute("aria-pressed", String(i === idx)));
       showRows(lines.map((line, i) => [i === 0 ? "记录一" : "记录二", line]));
-      feedback.textContent = "";
     }
     slider.oninput = update;
     update();
     button(controls, "标记当前时刻", true).onclick = () => {
-      const ok = Number(slider.value) === config.answer;
-      respond(ok, ok ? config.success : config.retry);
+      const idx = Number(slider.value);
+      const ok = idx === config.answer;
+      // Narrow the search only after an incorrect attempt; do not select for the player.
+      const direction = "试着从「" + config.frames[idx][0] + (idx < config.answer ? "」往后找。" : "」往前找。");
+      respond(ok, ok ? config.success : direction + config.retry);
     };
   }
 }
