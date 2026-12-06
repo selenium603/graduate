@@ -563,6 +563,7 @@
      7. PAGE 2: 日常任务页（星露谷时钟与各岛码头归航灯笼）
      ========================================================================= */
   #page-island { transition: background 1.2s ease; }
+  body[data-career-id="llm-algo"] #page-island { transition-duration: 1.8s; }
   #page-island[data-time="morning"] { background: linear-gradient(180deg, #8BAEC0 0%, #B8D4DF 58%, #6E97AF 58%, #5B849E 100%); }
   #page-island[data-time="noon"]    { background: linear-gradient(180deg, #78AAC7 0%, #C4E0EA 58%, #6899B5 58%, #5483A0 100%); }
   #page-island[data-time="dusk"]    { background: linear-gradient(180deg, #D98F6C 0%, #EFC38C 58%, #9A7A76 58%, #7C6362 100%); }
@@ -1063,6 +1064,8 @@
   }
   .npc-fx-particle.show { opacity: 1; animation: sparkFloat 0.9s steps(2, end) infinite; }
   @keyframes sparkFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  body[data-career-id="llm-algo"] .npc-ambient-msg,
+  body[data-career-id="llm-algo"] .npc-fx-particle { transition-duration: 0.45s; }
 
   .bottom-progress-bar {
     position: fixed;
@@ -1139,12 +1142,28 @@
     min-height: 200px;
     max-height: 52vh;
   }
+  .wecom-task-card {
+    flex: none;
+    padding: 12px 14px;
+    background: #E5E9DE;
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink);
+  }
+  .wecom-task-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wecom-task-copy { margin: 8px 0 10px; line-height: 1.55; }
+  .wecom-task-hint { margin: 0; color: var(--ink-soft); font-size: 13px; }
   .wecom-msg {
     display: flex;
     flex-direction: column;
     max-width: 88%;
     animation: msgPop 0.2s ease-out;
   }
+  body[data-career-id="llm-algo"] .wecom-msg { animation-duration: 0.42s; }
   @keyframes msgPop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   .wecom-msg.me { align-self: flex-end; align-items: flex-end; }
   .wecom-sender { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 3px; }
@@ -1160,8 +1179,25 @@
     font-size: 16px;
     line-height: 1.6;
   }
-  .wecom-msg.me .wecom-bubble { background: var(--grass-light); }
+  .wecom-msg.me .wecom-bubble {
+    background: #D3DDD4;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
   .wecom-typing { flex: none; font-size: 13px; font-weight: 700; color: var(--ink-soft); padding: 4px 12px; display: none; background: var(--parchment-deep); }
+  .rag-answer { white-space: pre-line; }
+  .rag-cite {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed #263238;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .rag-retry { margin-top: 7px; padding: 3px 8px !important; font-size: 12px !important; }
+  .rag-suggestions { display: flex; flex-wrap: wrap; gap: 5px; max-height: 76px; overflow-y: auto; }
+  .rag-suggestions .px-btn { max-width: 100%; overflow-wrap: anywhere; }
+  .rag-suggestions:empty { display: none; }
 
   .micro-theater {
     background: var(--parchment);
@@ -1241,6 +1277,16 @@
     perspective: 1000px;
     cursor: pointer;
     margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+  }
+  .flip-card-scene:focus-visible {
+    outline: 3px solid #263238;
+    outline-offset: 3px;
   }
   .flip-card-inner {
     display: grid;
@@ -1456,7 +1502,22 @@
           <button class="px-btn" style="padding:3px 8px;" onclick="closeModal('modal-wecom')">✕</button>
         </div>
       </div>
-      <div class="wecom-body" id="wecom-body"></div>
+      <section class="wecom-task-card" id="wecom-task-card" style="display:none;" aria-label="本轮任务卡">
+        <div class="wecom-task-heading">
+          <strong>本轮任务卡</strong>
+          <button class="px-btn" id="wecom-task-toggle" style="display:none;" aria-expanded="true" onclick="toggleWecomTaskDetails()">收起任务</button>
+        </div>
+        <div id="wecom-task-details">
+          <p class="wecom-task-copy" id="wecom-task-brief"></p>
+          <div id="wecom-career-overview-block">
+            <strong>这份工作平时做什么</strong>
+            <p class="wecom-task-copy" id="wecom-career-overview"></p>
+          </div>
+          <p class="wecom-task-hint">点击开始后，后续群聊和动画都会围绕这件事展开。</p>
+        </div>
+        <button class="px-btn primary" id="wecom-task-start" style="margin-top:10px;" onclick="beginWecomTask()">开始任务 →</button>
+      </section>
+      <div class="wecom-body" id="wecom-body" aria-live="polite"></div>
       <div class="wecom-typing" id="wecom-typing">对方正在输入...</div>
       <div class="wecom-footer" id="wecom-footer"></div>
     </div>
@@ -1474,16 +1535,10 @@
       <!-- 顶部固定：从业者手账名片（简介 + ☁️ 吐槽 + ✨ 微光） -->
       <div class="npc-profile-card" id="rag-profile-card"></div>
       <!-- 滚动聊天记录 -->
-      <div class="wecom-body" id="rag-chat-body"></div>
+      <div class="wecom-body" id="rag-chat-body" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <!-- 快捷问题 + 自由输入框 -->
       <div class="wecom-footer">
-        <div style="display:flex; flex-wrap:wrap; gap:5px;">
-          <button class="px-btn" style="padding:3px 8px;" data-workload-preset data-question="这行平时加班狠吗？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">加班</button>
-          <button class="px-btn" style="padding:3px 8px;" data-question="入行门槛和学历要求高吗？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">门槛</button>
-          <button class="px-btn" style="padding:3px 8px;" data-question="应届生薪资待遇怎么样？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">薪资</button>
-          <button class="px-btn" style="padding:3px 8px;" data-question="平时日常都在做什么？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">日常</button>
-          <button class="px-btn" style="padding:3px 8px;" data-question="明天天气怎么样？" onclick="sendRagQuestion(quickQuestion(this.dataset.question))">测防幻觉</button>
-        </div>
+        <div id="rag-suggestions" class="rag-suggestions" aria-label="根据职业资料推荐的问题"></div>
         <form onsubmit="handleRagSubmit(event)" style="display:flex; gap:6px;">
           <input id="rag-input" type="text" maxlength="400" placeholder="向 TA 提问，仅查询指定职业资料…" style="flex:1; padding:8px; border:2px solid var(--ink); background:var(--parchment); font-size:16px;" />
           <button type="submit" class="px-btn primary">发送</button>
@@ -1541,32 +1596,70 @@
 <script src="/energy-island-lab.js"></script>
 <script>
   const careerParam = new URLSearchParams(location.search).get("career") || "llm-algo";
+  document.body.setAttribute("data-career-id", careerParam);
   const careerConfig = careerIslandConfigs[careerParam];
-  const careerQuickQuestions = {"ai-product-manager":{"这行平时加班狠吗？":"AI 产品经理的工作压力主要来自哪些跨团队协调？"},"power-electronics":{"这行平时加班狠吗？":"资料里做储能设备或逆变器调试的人，平时出差和项目忙时的工作节奏怎样？","入行门槛和学历要求高吗？":"电力电子工程师入门要会看哪些图、会用哪些测试仪器？","应届生薪资待遇怎么样？":"资料里的电力电子方向有哪几个具体的校招薪资案例？只说案例，不推成行业平均。","平时日常都在做什么？":"电力电子工程师做储能设备和逆变器时，日常有哪些调试和现场工作？"}};
-  function quickQuestion(question) {
-    return careerQuickQuestions[careerParam]?.[question] || question;
+  const RAG_QUICK_DIMENSIONS = [
+    { label: "日常工作", question: "这个岗位日常都做什么？", match: /日常|每天|工作|职责|早晨|下午|流程|时间分配|工作时间/iu },
+    { label: "落地与交付", question: "项目如何验证并交付落地？", match: /上线|落地|生产|部署|交付|验收|量产|签核|回滚|发布|转化|客户/iu },
+    { label: "排查与验证", question: "遇到问题通常怎么排查与验证？", match: /排查|验证|评测|波形|测试|断言|复现|异常|对照|根因|管制图|覆盖率/iu },
+    { label: "协作与能力", question: "工作中需要哪些协作和能力？", match: /协作|跨部门|团队|技能|能力|基础|接口|业务/iu },
+  ];
+  function normalizeRagText(text) {
+    return String(text || "").normalize("NFKC").toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "");
   }
-  let presetAnswersRequest;
-  function presetQuestionKey(question) {
-    const normalize = text => text.normalize("NFKC").trim().replace(/[?。]+$/u, "").trim();
-    const query = normalize(question);
-    for (const button of document.querySelectorAll("#modal-rag [data-question]")) {
-      const key = button.dataset.question;
-      if (normalize(quickQuestion(key)) === query || normalize(key) === query) return key;
+  function findRagKnowledge(question, knowledge) {
+    const query = normalizeRagText(question);
+    if (!query || !Array.isArray(knowledge)) return null;
+    let best = null;
+    let bestScore = 0;
+    for (const entry of knowledge) {
+      let score = 0;
+      for (const key of Array.isArray(entry.keys) ? entry.keys : []) {
+        const normalizedKey = normalizeRagText(key);
+        if (normalizedKey.length > 1 && query.includes(normalizedKey)) score += Math.min(normalizedKey.length, 8);
+      }
+      if (score > bestScore) { best = entry; bestScore = score; }
     }
+    return best;
   }
-
-  async function presetReply(key) {
-    presetAnswersRequest ??= fetch("/npc-preset-answers.json").then(response => {
-      if (!response.ok) throw new Error("Preset answers unavailable");
-      return response.json();
-    }).catch(error => {
-      presetAnswersRequest = undefined;
-      throw error;
-    });
-    const entries = (await presetAnswersRequest)[key];
-    const answer = entries?.[careerParam] ?? entries?.default;
-    return answer ? { status: "answered", answer } : { status: "no_evidence" };
+  function buildRagSuggestions(npc) {
+    const knowledge = Array.isArray(npc.ragKnowledge) ? npc.ragKnowledge : [];
+    const used = new Set();
+    const suggestions = [];
+    for (const dimension of RAG_QUICK_DIMENSIONS) {
+      const entry = knowledge.find(item => !used.has(item) &&
+        Array.isArray(item.keys) && item.keys.some(key => dimension.match.test(key)));
+      if (!entry) continue;
+      used.add(entry);
+      suggestions.push({ ...dimension, entry });
+    }
+    for (const entry of knowledge) {
+      if (suggestions.length >= 5) break;
+      if (used.has(entry)) continue;
+      const key = entry.keys?.find(value => typeof value === "string" && value.trim());
+      if (!key) continue;
+      used.add(entry);
+      suggestions.push({ label: key, question: key, entry });
+    }
+    return suggestions.slice(0, 5);
+  }
+  function renderRagSuggestions(npc) {
+    const host = document.getElementById("rag-suggestions");
+    host.replaceChildren();
+    const suggestions = buildRagSuggestions(npc);
+    if (!suggestions.length) {
+      host.textContent = "暂无快捷问题，可直接输入职业相关问题。";
+      return;
+    }
+    for (const suggestion of suggestions) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "px-btn";
+      button.textContent = "问：" + suggestion.label;
+      button.title = suggestion.question;
+      button.onclick = () => sendRagQuestion(suggestion.question, suggestion.entry);
+      host.append(button);
+    }
   }
   const npcSpritePrefix = {
     "pie": "gyzh",
@@ -1738,8 +1831,12 @@
   let activeNpcBubble;
   let resumeNpcBubbles;
   let wecomTimers = [];
+  let wecomIntervals = [];
   let activeWecomNpc = null;
+  let activeWecomStream = [];
+  let wecomStarted = false;
   let theaterDone = false;
+  let wecomChoiceMade = false;
   let activeRagNpc = null;
   const ragHistories = {};
 
@@ -1751,10 +1848,38 @@
     el._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function openModal(id) {
+    if (id === "modal-wecom" || id === "modal-rag") stopNpcStateMachine();
+    document.getElementById(id).classList.add("open");
+  }
   function closeModal(id) {
     document.getElementById(id).classList.remove("open");
-    if (id === "modal-wecom") clearWecomTimers();
+    if (id === "modal-wecom") {
+      clearWecomTimers();
+      activeWecomNpc = null;
+      activeWecomStream = [];
+      wecomStarted = false;
+      theaterDone = false;
+      wecomChoiceMade = false;
+      document.getElementById("wecom-body").replaceChildren();
+      document.getElementById("wecom-footer").replaceChildren();
+      document.getElementById("wecom-typing").style.display = "none";
+      document.getElementById("wecom-task-card").style.display = "none";
+      document.getElementById("wecom-task-details").hidden = false;
+      document.getElementById("wecom-task-brief").textContent = "";
+      document.getElementById("wecom-career-overview").textContent = "";
+      document.getElementById("wecom-career-overview-block").hidden = true;
+      document.getElementById("wecom-task-toggle").style.display = "none";
+      document.getElementById("wecom-task-toggle").textContent = "收起任务";
+      document.getElementById("wecom-task-toggle").setAttribute("aria-expanded", "true");
+      document.getElementById("wecom-task-start").style.display = "inline-flex";
+      document.getElementById("btn-skip-chat").style.display = "none";
+    }
+    if (id === "modal-rag") clearRagConversationState();
+    if (id === "modal-wecom" || id === "modal-rag") {
+      cancelPlayerWalk();
+      if (introduced) startNpcStateMachine(island.npcs);
+    }
   }
   function isLanternLit() {
     return completedSlots.size >= 3 || TIME_META[currentTimeIdx]?.key === "night";
@@ -1818,6 +1943,10 @@
     layoutNpcCallouts();
   }
   function cycleTime() {
+    if (document.getElementById("modal-wecom").classList.contains("open")) closeModal("modal-wecom");
+    if (document.getElementById("modal-rag").classList.contains("open")) closeModal("modal-rag");
+    cancelPlayerWalk();
+    clearRagConversationState();
     applyTime(currentTimeIdx + 1);
     if (introduced) startNpcStateMachine(island.npcs);
   }
@@ -2001,6 +2130,9 @@
 
   function startNpcStateMachine(npcs) {
     stopNpcStateMachine();
+    const timing = careerParam === "llm-algo"
+      ? { initialDelay: 2600, chatterDuration: 3400, fxDuration: 2400, betweenTurns: 1000 }
+      : { initialDelay: 1800, chatterDuration: 2600, fxDuration: 1800, betweenTurns: 700 };
     const turns = npcs.map(npc => ({
       npc,
       lines: [...new Set(Array.isArray(npc.ambientChatter) ? npc.ambientChatter.filter(Boolean) : [])],
@@ -2016,10 +2148,10 @@
       const text = isChatter ? turn.lines[turn.lineIndex++] : getNpcFxLabel(turn.npc);
       if (!isChatter) turn.lineIndex = 0;
       const bubble = document.getElementById((isChatter ? "npc-amb-" : "npc-fx-") + turn.npc.id);
-      if (bubble) showIslandCallout(bubble, text, isChatter ? 2600 : 1800);
-      else npcBubbleTimer = setTimeout(resumeNpcBubbles, 700);
+      if (bubble) showIslandCallout(bubble, text, isChatter ? timing.chatterDuration : timing.fxDuration);
+      else npcBubbleTimer = setTimeout(resumeNpcBubbles, timing.betweenTurns);
     };
-    npcBubbleTimer = setTimeout(resumeNpcBubbles, 1800);
+    npcBubbleTimer = setTimeout(resumeNpcBubbles, timing.initialDelay);
   }
 
   // Normalized positions of the pedestal feet on each island's original artwork.
@@ -2138,7 +2270,19 @@
     inner.classList.add("walking");
     p.style.left = dLeft + "%"; p.style.top = dTop + "%";
     followPlayerCallouts();
-    p._wt = setTimeout(() => { inner.classList.remove("walking"); if (onArrive) onArrive(); }, 710);
+    p._wt = setTimeout(() => {
+      p._wt = null;
+      inner.classList.remove("walking");
+      if (onArrive) onArrive();
+    }, 710);
+  }
+
+  function cancelPlayerWalk() {
+    const player = document.getElementById("player-node");
+    const sprite = document.getElementById("player-sprite-inner");
+    if (player?._wt) clearTimeout(player._wt);
+    if (player) player._wt = null;
+    if (sprite) sprite.classList.remove("walking");
   }
 
   function handleNpcClick(npcId) {
@@ -2165,40 +2309,169 @@
   /* =========================================================================
      6. 双模日常任务（知海企微群聊 + 9 个专属动手微剧场）
      ========================================================================= */
-  function clearWecomTimers() { wecomTimers.forEach(t => clearTimeout(t)); wecomTimers = []; }
+  function clearWecomTimers() {
+    wecomTimers.forEach(timer => clearTimeout(timer));
+    wecomIntervals.forEach(timer => clearInterval(timer));
+    wecomTimers = [];
+    wecomIntervals = [];
+  }
+
+  function scheduleWecomTimeout(callback, delay) {
+    const timer = setTimeout(() => {
+      wecomTimers = wecomTimers.filter(activeTimer => activeTimer !== timer);
+      callback();
+    }, delay);
+    wecomTimers.push(timer);
+    return timer;
+  }
+
+  function cancelWecomTimeout(timer) {
+    clearTimeout(timer);
+    wecomTimers = wecomTimers.filter(activeTimer => activeTimer !== timer);
+  }
+
+  function buildWecomStream(npc) {
+    const messages = npc.wecom.messages.slice();
+    if (messages.length < 5) return messages;
+    const randomMessage = (variants) => variants[Math.floor(Math.random() * variants.length)];
+    const islandEvents = {
+      morning_check: {
+        firstAt: 2,
+        secondAt: 6,
+        first: [
+          { sender: "客服补充", text: "客服补了商品型号，和刚才重放的记录对上了。" },
+          { sender: "值班同学", text: "线上流量刚抬了一点，我把时段记下，先别和昨晚混着比。" }
+        ],
+        second: [
+          { sender: "运营补充", text: "运营补了新旧标签的生效时间，可以对照了。" },
+          { sender: "客服补充", text: "客服又发来一条相似问题，商品型号也补全了。" }
+        ]
+      },
+      data_check_lunch: {
+        firstAt: 2,
+        secondAt: 6,
+        first: [
+          { sender: "运营补充", text: "活动时间提前了，运营问能不能先放一小批。" },
+          { sender: "客服补充", text: "客服又补了几条记录，标签来源还没查清。" }
+        ],
+        second: [
+          { sender: "运营补充", text: "运营又催着扩大试用范围，想赶上活动时间。" },
+          { sender: "值班同学", text: "这批请求等待变长了，先看小范围的情况再决定。" }
+        ]
+      },
+      wang_xiao_man: {
+        firstAt: 2,
+        secondAt: 6,
+        first: [
+          { sender: "值班同学", text: "刚有一波小流量进来，排队又长了几条。" },
+          { sender: "用户反馈", text: "有用户补充说答案等得久，发来了请求时间。" }
+        ],
+        second: [
+          { sender: "项目同学", text: "大模型方案费用更新了，新增开销要放进对比。" },
+          { sender: "值班同学", text: "又来一条慢请求，记下发生时的流量和版本。" }
+        ]
+      }
+    }[npc.id];
+    const insertions = new Map();
+    const firstAt = Number.isInteger(islandEvents?.firstAt) ? islandEvents.firstAt : 2 + Math.floor(Math.random() * 2);
+    insertions.set(firstAt, [randomMessage(islandEvents?.first || [
+      { sender: "临时追问", text: "这一步要看哪条记录，才能确认没有把两件事混在一起？" },
+      { sender: "同事补问", text: "这个结论只适用于眼前这组情况，还是还需要更多对照？" }
+    ])]);
+    if (Math.random() < 0.45) {
+      const secondAt = Number.isInteger(islandEvents?.secondAt) ? islandEvents.secondAt : 5 + Math.floor(Math.random() * 2);
+      insertions.set(secondAt, [...insertions.get(secondAt) || [], randomMessage(islandEvents?.second || [
+        { sender: "群里提醒", text: "把已确认和仍待核对的部分分开记，交接时更清楚。" },
+        { sender: "同事插话", text: "如果条件变了，先复查再把这个结论推广出去。" }
+      ])]);
+    }
+    return messages.flatMap((message, index) => [message, ...(insertions.get(index) || [])]);
+  }
 
   function openWecomSimulation(npc) {
     clearWecomTimers();
     activeWecomNpc = npc;
+    activeWecomStream = buildWecomStream(npc);
+    wecomStarted = false;
     theaterDone = false;
+    wecomChoiceMade = false;
     const w = npc.wecom;
+    const hasTaskBrief = typeof w.taskBrief === "string" && w.taskBrief.trim().length > 0;
     document.getElementById("wecom-title").textContent = w.group;
     document.getElementById("wecom-slot-tag").textContent = npc.badgeText;
     document.getElementById("wecom-body").innerHTML = "";
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">正在接收群消息…</div>`;
-    document.getElementById("btn-skip-chat").style.display = "inline-flex";
+    document.getElementById("wecom-footer").textContent = "";
+    document.getElementById("wecom-typing").style.display = "none";
+    const taskCard = document.getElementById("wecom-task-card");
+    const taskDetails = document.getElementById("wecom-task-details");
+    const taskToggle = document.getElementById("wecom-task-toggle");
+    taskCard.style.display = hasTaskBrief ? "block" : "none";
+    document.getElementById("wecom-task-brief").textContent = hasTaskBrief ? w.taskBrief : "";
+    const careerOverview = typeof w.careerOverview === "string" ? w.careerOverview : "";
+    document.getElementById("wecom-career-overview").textContent = careerOverview;
+    document.getElementById("wecom-career-overview-block").hidden = !careerOverview;
+    taskDetails.hidden = false;
+    taskToggle.style.display = "none";
+    taskToggle.textContent = "收起任务";
+    taskToggle.setAttribute("aria-expanded", "true");
+    document.getElementById("wecom-task-start").style.display = hasTaskBrief ? "inline-flex" : "none";
+    document.getElementById("btn-skip-chat").style.display = "none";
     openModal("modal-wecom");
 
+    if (!hasTaskBrief) beginWecomTask();
+  }
+
+  function toggleWecomTaskDetails() {
+    const details = document.getElementById("wecom-task-details");
+    details.hidden = !details.hidden;
+    const toggle = document.getElementById("wecom-task-toggle");
+    toggle.textContent = details.hidden ? "查看任务" : "收起任务";
+    toggle.setAttribute("aria-expanded", String(!details.hidden));
+  }
+
+  function beginWecomTask() {
+    if (!activeWecomNpc || wecomStarted || !document.getElementById("modal-wecom").classList.contains("open")) return;
+    wecomStarted = true;
+    if (activeWecomNpc.wecom.taskBrief) {
+      document.getElementById("wecom-task-details").hidden = true;
+      const toggle = document.getElementById("wecom-task-toggle");
+      toggle.style.display = "inline-flex";
+      toggle.textContent = "查看任务";
+      toggle.setAttribute("aria-expanded", "false");
+      document.getElementById("wecom-task-start").style.display = "none";
+    }
+    document.getElementById("btn-skip-chat").style.display = "inline-flex";
+    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">正在接收群消息…</div>`;
     const typing = document.getElementById("wecom-typing");
-    let delay = 200;
-    w.messages.forEach((m, idx) => {
-      wecomTimers.push(setTimeout(() => { typing.style.display = "block"; scrollWecom(); }, delay));
-      delay += 550;
+    const npc = activeWecomNpc;
+    const w = npc.wecom;
+    const streamTiming = careerParam === "llm-algo"
+      ? { firstDelay: 350, typingDelay: 750, interMessageDelay: 300 }
+      : { firstDelay: 200, typingDelay: 550, interMessageDelay: 200 };
+    let delay = streamTiming.firstDelay;
+    activeWecomStream.forEach((m, idx) => {
       wecomTimers.push(setTimeout(() => {
+        if (activeWecomNpc !== npc || !wecomStarted || !document.getElementById("modal-wecom").classList.contains("open")) return;
+        typing.style.display = "block";
+        scrollWecom();
+      }, delay));
+      delay += streamTiming.typingDelay;
+      wecomTimers.push(setTimeout(() => {
+        if (activeWecomNpc !== npc || !wecomStarted || !document.getElementById("modal-wecom").classList.contains("open")) return;
         typing.style.display = "none";
         appendWecomMsg(m.sender, m.text, false);
-        if (idx === w.messages.length - 1) showMicroTheater(w.miniGameType || w.theaterType, w.miniGameConfig);
+        if (idx === activeWecomStream.length - 1) showMicroTheater(w.miniGameType || w.theaterType, w.miniGameConfig);
       }, delay));
-      delay += 200;
+      delay += streamTiming.interMessageDelay;
     });
   }
 
   function skipWecomStream() {
-    if (!activeWecomNpc) return;
+    if (!activeWecomNpc || !wecomStarted || !document.getElementById("modal-wecom").classList.contains("open")) return;
     clearWecomTimers();
     document.getElementById("wecom-typing").style.display = "none";
     document.getElementById("wecom-body").innerHTML = "";
-    activeWecomNpc.wecom.messages.forEach(m => appendWecomMsg(m.sender, m.text, false));
+    activeWecomStream.forEach(m => appendWecomMsg(m.sender, m.text, false));
     const w = activeWecomNpc.wecom;
     showMicroTheater(w.miniGameType || w.theaterType, w.miniGameConfig);
   }
@@ -2206,8 +2479,14 @@
   function appendWecomMsg(sender, text, isMe) {
     const body = document.getElementById("wecom-body");
     const d = document.createElement("div");
-    d.className = "wecom-msg" + (isMe ? " me" : "");
-    d.innerHTML = `<div class="wecom-sender">${sender}</div><div class="wecom-bubble">${text}</div>`;
+    d.className = "wecom-msg" + (isMe || sender === "看山" ? " me" : "");
+    const senderNode = document.createElement("div");
+    senderNode.className = "wecom-sender";
+    senderNode.textContent = sender;
+    const bubble = document.createElement("div");
+    bubble.className = "wecom-bubble";
+    bubble.textContent = text;
+    d.append(senderNode, bubble);
     body.appendChild(d);
     scrollWecom();
   }
@@ -2242,7 +2521,7 @@
     } else if (type === "energy_lab") {
       renderEnergyLab(box, config, unlockWecomChoices);
     } else if (type === "chip_lab") {
-      renderChipLab(box, config, unlockWecomChoices);
+      renderChipLab(box, config, unlockWecomChoices, scheduleWecomTimeout, cancelWecomTimeout);
     } else if (type === "progress_run") {
       const cfg = config || {};
       box.innerHTML = `
@@ -2349,8 +2628,13 @@
       p += 25;
       if (bar) bar.style.width = p + "%";
       if (log) log.textContent = p < 100 ? `Running eval... ${p}%` : `⚠️ Done! 命中 14% 幻觉（PDF 表格切片异常）`;
-      if (p >= 100) { clearInterval(iv); unlockWecomChoices("🧪 评测日志已定位故障根因！"); }
+      if (p >= 100) {
+        clearInterval(iv);
+        wecomIntervals = wecomIntervals.filter(timer => timer !== iv);
+        unlockWecomChoices("🧪 评测日志已定位故障根因！");
+      }
     }, 350);
+    wecomIntervals.push(iv);
   }
   function updateGpuSlider(v) {
     document.getElementById("gpu-val").textContent = v;
@@ -2387,9 +2671,11 @@ function removeWfBtn(btn) {
       if (log) log.textContent = p < 100 ? (cfg.runningLabel || `执行中… ${p}%`) : (cfg.successText || "已完成定位！");
       if (p >= 100) {
         clearInterval(iv);
+        wecomIntervals = wecomIntervals.filter(timer => timer !== iv);
         unlockWecomChoices(cfg.successText || "🧪 执行完成，已定位关键问题！");
       }
     }, 320);
+    wecomIntervals.push(iv);
   }
   function pickGenericPriority(idx) {
     const items = activeWecomNpc?.wecom?.miniGameConfig?.items || [];
@@ -2416,39 +2702,62 @@ function removeWfBtn(btn) {
   }
 
   function unlockWecomChoices(toastMsg) {
-    if (theaterDone) return;
+    if (theaterDone || !activeWecomNpc || !document.getElementById("modal-wecom").classList.contains("open")) return;
     theaterDone = true;
     showToast(toastMsg);
     const w = activeWecomNpc.wecom;
-    document.getElementById("wecom-footer").innerHTML = `
-      <div style="font-size:14px; font-weight:800; color:var(--forest-dark);">⚡ 现在轮到你拍板了：</div>
-      ${w.choices.map((c, i) => `<button class="px-btn" style="justify-content:flex-start; text-align:left;" onclick="chooseWecomOption(${i})">▸ ${c.label}</button>`).join("")}
-    `;
+    const footer = document.getElementById("wecom-footer");
+    footer.replaceChildren();
+    const heading = document.createElement("div");
+    heading.textContent = "⚡ 现在轮到你拍板了：";
+    heading.style.cssText = "font-size:14px;font-weight:800;color:var(--forest-dark);";
+    footer.append(heading);
+    w.choices.forEach((choice, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "px-btn";
+      button.style.cssText = "justify-content:flex-start;text-align:left;";
+      button.textContent = "▸ " + choice.label;
+      button.onclick = () => chooseWecomOption(index);
+      footer.append(button);
+    });
     scrollWecom();
   }
 
   function chooseWecomOption(idx) {
     const npc = activeWecomNpc;
-    const chosen = npc.wecom.choices[idx];
+    const chosen = npc?.wecom?.choices?.[idx];
+    if (!chosen || !theaterDone || wecomChoiceMade || !document.getElementById("modal-wecom").classList.contains("open")) return;
+    wecomChoiceMade = true;
     if (chosen.posterStyle) {
       try { localStorage.setItem("fullstack-poster-style", chosen.posterStyle); } catch {}
     }
-    appendWecomMsg("我（体验中）", chosen.reply, true);
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">同事正在回复…</div>`;
-    wecomTimers.push(setTimeout(() => {
-      appendWecomMsg(chosen.reaction.sender, chosen.reaction.text, false);
+    appendWecomMsg("看山", chosen.reply, true);
+    const footer = document.getElementById("wecom-footer");
+    footer.textContent = "同事正在回复…";
+    const timer = setTimeout(() => {
+      if (activeWecomNpc !== npc || !document.getElementById("modal-wecom").classList.contains("open")) return;
+      if (chosen.reaction) appendWecomMsg(chosen.reaction.sender, chosen.reaction.text, false);
       const card = document.createElement("div");
       card.className = "wecom-truth-card";
-      card.innerHTML = `<strong style="color:var(--forest-dark);">📖 职业真相手账卡</strong><div style="margin-top:4px;">${npc.wecom.truth}</div>`;
+      const title = document.createElement("strong");
+      title.textContent = "📖 职业真相手账卡";
+      title.style.color = "var(--forest-dark)";
+      const truth = document.createElement("div");
+      truth.style.marginTop = "4px";
+      truth.textContent = npc.wecom.truth;
+      card.append(title, truth);
       document.getElementById("wecom-body").appendChild(card);
       scrollWecom();
       document.getElementById("wecom-footer").innerHTML = `
         <button class="px-btn primary" style="padding:10px;" onclick="finishWecomTask()">${npc.slotIdx === island.npcs.length - 1 ? "完成今天的体验" : "完成这段体验，推进时间 →"}</button>
       `;
-    }, 420));
+    }, 420);
+    wecomTimers.push(timer);
   }
 
   function finishWecomTask() {
+    clearRagConversationState();
     completedSlots.add(activeWecomNpc.slotIdx);
     try {
       localStorage.setItem(progressKey, String(completedSlots.size));
@@ -2469,57 +2778,115 @@ function removeWfBtn(btn) {
   /* =========================================================================
      7. 自由输入知乎 RAG Agent 对话（顶部常驻「从业者手账名片 + 3D 翻转吐槽/微光卡」）
      ========================================================================= */
+  function makeFlipFace(faceClass, titleText, hintText, contentText) {
+    const face = document.createElement("div");
+    face.className = "flip-card-face " + faceClass;
+    const head = document.createElement("div");
+    head.className = "flip-face-head";
+    const title = document.createElement("strong");
+    title.textContent = titleText;
+    const hint = document.createElement("span");
+    hint.className = "flip-hint";
+    hint.textContent = hintText;
+    const content = document.createElement("div");
+    content.textContent = contentText || "暂无手账内容。";
+    head.append(title, hint);
+    face.append(head, content);
+    return face;
+  }
+  function toggleFlipCard(card) {
+    const flipped = card.classList.toggle("flipped");
+    card.setAttribute("aria-pressed", String(flipped));
+    card.setAttribute("aria-label", flipped ? "职业微光，点击翻回工作吐槽" : "工作吐槽，点击查看职业微光");
+  }
   function openRagModal(npc) {
-    const workload = document.querySelector("#modal-rag [data-workload-preset]");
-    if (workload) workload.textContent = careerParam === "ai-product-manager" ? "压力" : careerParam === "power-electronics" ? "节奏" : "加班";
+    if (lastRagNpcId && lastRagNpcId !== npc.id) clearRagConversationState();
     activeRagNpc = npc;
-    document.getElementById("rag-profile-card").innerHTML = `
-      <div class="npc-profile-top">
-        <div class="npc-profile-avatar">${renderAssetHtml(npc.assetKey, npc.name)}</div>
-        <div>
-          <div style="font-weight:900; font-size:17px;">${npc.name}</div>
-          <div style="font-size:14px; color:var(--ink-soft); font-weight:700;">${npc.bio}</div>
-        </div>
-      </div>
-      <div class="flip-card-scene" onclick="this.classList.toggle('flipped')" title="点击翻转查看职业微光">
-        <div class="flip-card-inner">
-          <div class="flip-card-face flip-front">
-            <div class="flip-face-head">
-              <strong style="color:var(--ink);">☁️ 工作吐槽</strong>
-              <span class="flip-hint">↻ 点击翻转看微光</span>
-            </div>
-            <div>${npc.rant}</div>
-          </div>
-          <div class="flip-card-face flip-back">
-            <div class="flip-face-head">
-              <strong style="color:var(--accent);">✨ 职业微光</strong>
-              <span class="flip-hint">↻ 点击翻回看吐槽</span>
-            </div>
-            <div>${npc.joy}</div>
-          </div>
-        </div>
-      </div>
-    `;
+    lastRagNpcId = npc.id;
+    const profile = document.getElementById("rag-profile-card");
+    profile.replaceChildren();
+    const top = document.createElement("div");
+    top.className = "npc-profile-top";
+    const avatar = document.createElement("div");
+    avatar.className = "npc-profile-avatar";
+    avatar.innerHTML = renderAssetHtml(npc.assetKey, npc.name);
+    const identity = document.createElement("div");
+    const name = document.createElement("div");
+    name.style.cssText = "font-weight:900;font-size:17px;";
+    name.textContent = npc.name;
+    const bio = document.createElement("div");
+    bio.style.cssText = "font-size:14px;color:var(--ink-soft);font-weight:700;";
+    bio.textContent = npc.bio;
+    identity.append(name, bio);
+    top.append(avatar, identity);
+    const flipCard = npc.flipCard || { complaint: npc.rant, glimmer: npc.joy };
+    const flip = document.createElement("button");
+    flip.type = "button";
+    flip.className = "flip-card-scene";
+    flip.title = "点击翻转查看职业微光";
+    flip.setAttribute("aria-label", "工作吐槽，点击查看职业微光");
+    flip.setAttribute("aria-pressed", "false");
+    flip.onclick = () => toggleFlipCard(flip);
+    const inner = document.createElement("div");
+    inner.className = "flip-card-inner";
+    inner.append(
+      makeFlipFace("flip-front", "☁️ 工作吐槽", "↻ 点击翻转看微光", flipCard.complaint || npc.rant),
+      makeFlipFace("flip-back", "✨ 职业微光", "↻ 点击翻回看吐槽", flipCard.glimmer || npc.joy)
+    );
+    flip.append(inner);
+    profile.append(top, flip);
+    document.getElementById("rag-input").value = "";
     if (!ragHistories[npc.id]) {
-      ragHistories[npc.id] = [{ role: "npc", text: `嗨！刚才的工作体验还顺利吗？关于这份职业的加班、门槛、薪资或真实日常，你可以直接在下面自由提问~` }];
+      ragHistories[npc.id] = [{ role: "npc", text: "可以点选下方职业主题问题，也可以自由提问；回答只依据可用的职业资料。" }];
     }
-    renderRagBody();
+    renderRagSuggestions(npc);
+    renderRagBody(npc);
     openModal("modal-rag");
-    setTimeout(() => document.getElementById("rag-input").focus(), 100);
+    updateRagControls(npc);
+    clearTimeout(ragFocusTimer);
+    ragFocusTimer = setTimeout(() => {
+      ragFocusTimer = null;
+      if (activeRagNpc?.id === npc.id && document.getElementById("modal-rag").classList.contains("open")) {
+        document.getElementById("rag-input").focus();
+      }
+    }, 100);
   }
 
-  function renderRagBody() {
-    const hist = ragHistories[activeRagNpc.id] || [];
+  function renderRagBody(npc = activeRagNpc) {
+    if (!npc || activeRagNpc?.id !== npc.id) return;
+    const hist = ragHistories[npc.id] || [];
     const body = document.getElementById("rag-chat-body");
-    body.innerHTML = hist.map(m => `
-      <div class="wecom-msg ${m.role === "user" ? "me" : ""}">
-        <div class="wecom-sender">${m.role === "user" ? "我" : activeRagNpc.name}</div>
-        <div class="wecom-bubble">
-          <div class="message-text"></div>
-        </div>
-      </div>
-    `).join("");
-    body.querySelectorAll(".message-text").forEach((el, i) => { el.textContent = hist[i].text; });
+    const messages = document.createDocumentFragment();
+    for (const message of hist) {
+      const row = document.createElement("div");
+      row.className = "wecom-msg" + (message.role === "user" ? " me" : "");
+      const sender = document.createElement("div");
+      sender.className = "wecom-sender";
+      sender.textContent = message.role === "user" ? "看山" : npc.name;
+      const bubble = document.createElement("div");
+      bubble.className = "wecom-bubble";
+      const text = document.createElement("div");
+      text.className = "rag-answer";
+      text.textContent = message.text;
+      bubble.append(text);
+      if (message.cite) {
+        const cite = document.createElement("div");
+        cite.className = "rag-cite";
+        cite.textContent = "来源说明：" + message.cite;
+        bubble.append(cite);
+      }
+      if (message.retryQuestion) {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "px-btn rag-retry";
+        retry.textContent = "重试";
+        retry.onclick = () => sendRagQuestion(message.retryQuestion, null, message);
+        bubble.append(retry);
+      }
+      row.append(sender, bubble);
+      messages.append(row);
+    }
+    body.replaceChildren(messages);
     body.scrollTop = body.scrollHeight;
   }
 
@@ -2533,12 +2900,46 @@ function removeWfBtn(btn) {
   }
 
   const ragPending = new Set();
-  async function sendRagQuestion(q) {
+  const ragRequests = new Map();
+  let lastRagNpcId = null;
+  let ragFocusTimer = null;
+  function clearRagConversationState() {
+    clearTimeout(ragFocusTimer);
+    ragFocusTimer = null;
+    for (const controller of ragRequests.values()) controller.abort();
+    ragRequests.clear();
+    ragPending.clear();
+    for (const npcId of Object.keys(ragHistories)) delete ragHistories[npcId];
+    activeRagNpc = null;
+    lastRagNpcId = null;
+    document.getElementById("rag-profile-card").replaceChildren();
+    document.getElementById("rag-chat-body").replaceChildren();
+    document.getElementById("rag-suggestions").replaceChildren();
+    document.getElementById("rag-input").value = "";
+    document.getElementById("rag-input").disabled = false;
+    document.querySelector('#modal-rag form button[type="submit"]').disabled = false;
+    document.querySelector("#modal-rag form").setAttribute("aria-busy", "false");
+  }
+  function updateRagControls(npc = activeRagNpc) {
+    if (!npc || activeRagNpc?.id !== npc.id) return;
+    const pending = ragPending.has(npc.id);
+    const form = document.querySelector("#modal-rag form");
+    form?.setAttribute("aria-busy", String(pending));
+    const input = document.getElementById("rag-input");
+    const submit = form?.querySelector('button[type="submit"]');
+    if (input) input.disabled = pending;
+    if (submit) submit.disabled = pending;
+    document.querySelectorAll("#rag-suggestions button").forEach(button => { button.disabled = pending; });
+  }
+  async function sendRagQuestion(q, suggestedEntry = null, retryMessage = null) {
     const npc = activeRagNpc;
-    if (!npc || ragPending.has(npc.id)) return;
+    if (!npc || typeof q !== "string" || !q.trim() || q.length > 400 || ragPending.has(npc.id)) return;
     const hist = ragHistories[npc.id];
     const previousQuestion = hist.findLast(m => m.role === "user")?.text;
-    const waiting = { role: "npc", text: "正在查找职业资料…" };
+    const waiting = retryMessage || { role: "npc", text: "正在查找职业资料…" };
+    waiting.text = "正在查找职业资料…";
+    waiting.cite = "";
+    delete waiting.retryQuestion;
     const controller = new AbortController();
     let timedOut = false;
     let requestFailed = false;
@@ -2547,44 +2948,62 @@ function removeWfBtn(btn) {
       controller.abort();
     }, 20_000);
     ragPending.add(npc.id);
-    hist.push({ role: "user", text: q }, waiting);
-    renderRagBody();
+    ragRequests.set(npc.id, controller);
+    if (!retryMessage) hist.push({ role: "user", text: q }, waiting);
+    renderRagBody(npc);
+    updateRagControls(npc);
 
     let reply;
     try {
-      const key = presetQuestionKey(q);
-      if (key) {
-        reply = await presetReply(key);
+      const entry = suggestedEntry || findRagKnowledge(q, npc.ragKnowledge);
+      if (entry && typeof entry.answer === "string") {
+        reply = { status: "answered", answer: entry.answer, cite: entry.cite };
       } else {
         const res = await fetch("/api/npc-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion }),
-        signal: controller.signal
-      });
-        if (res.ok || res.status === 429) reply = await res.json();
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ careerId: careerParam, npcId: npc.id, question: q, previousQuestion }),
+          signal: controller.signal
+        });
+        const payload = await res.json();
+        if (!res.ok && res.status !== 429 && !["unavailable", "no_evidence"].includes(payload?.status)) {
+          throw new Error("Career knowledge request failed");
+        }
+        reply = payload;
       }
     } catch {
       requestFailed = true;
     } finally {
       clearTimeout(timeoutId);
-      ragPending.delete(npc.id);
+      if (ragRequests.get(npc.id) === controller) {
+        ragRequests.delete(npc.id);
+        ragPending.delete(npc.id);
+        updateRagControls(npc);
+      }
     }
 
     if (reply?.status === "answered" && typeof reply.answer === "string") {
       waiting.text = reply.answer;
+      waiting.cite = typeof reply.cite === "string" ? reply.cite : "";
     } else if (reply?.status === "no_evidence") {
-      waiting.text = "这份职业资料里没有找到足够依据，我暂时不能回答。";
+      waiting.text = "现有职业资料里没有找到足够依据，暂时不能下结论。可以换个岗位相关问法，或选择上方快捷问题。";
     } else if (reply?.status === "rate_limited") {
-      waiting.text = "知乎直答请求太频繁，请稍等一会儿再试。";
+      waiting.text = "资料查询较忙，请稍后重试。";
+      waiting.retryQuestion = q;
+    } else if (reply?.status === "unavailable") {
+      waiting.text = "职业资料服务暂时不可用，请检查网络或稍后重试。";
+      waiting.retryQuestion = q;
     } else if (timedOut) {
-      waiting.text = "查询超时，请稍后重新发送问题。";
+      waiting.text = "查询超时，请稍后重试。";
+      waiting.retryQuestion = q;
     } else if (requestFailed) {
-      waiting.text = "网络请求失败，请检查连接后重新发送问题。";
+      waiting.text = "网络请求失败，请检查连接后重试。";
+      waiting.retryQuestion = q;
     } else {
-      waiting.text = "知乎资料暂时无法查询，请稍后再试。";
+      waiting.text = "暂时无法读取职业资料，请稍后重试。";
+      waiting.retryQuestion = q;
     }
-    if (activeRagNpc?.id === npc.id) renderRagBody();
+    renderRagBody(npc);
   }
 
   const stage = document.querySelector(".island-canvas-frame");
@@ -2610,6 +3029,7 @@ function removeWfBtn(btn) {
     island.npcs = island.npcs.map((baseNpc, idx) => {
       const inc = data.npcs.find(n => n.slotIdx === baseNpc.slotIdx) || data.npcs[idx];
       if (!inc) return baseNpc;
+      const theater = inc.workTheater || inc.wecom || baseNpc.wecom;
       return {
         ...baseNpc,
         id: inc.id || baseNpc.id,
@@ -2618,9 +3038,15 @@ function removeWfBtn(btn) {
         badgeText: inc.badge || inc.badgeText || baseNpc.badgeText,
         animPreset: inc.animPreset || baseNpc.animPreset,
         ambientChatter: Array.isArray(inc.ambientChatter) ? inc.ambientChatter : baseNpc.ambientChatter,
+        flipCard: inc.flipCard || baseNpc.flipCard,
         rant: inc.flipCard?.complaint || inc.rant || baseNpc.rant,
         joy: inc.flipCard?.glimmer || inc.joy || baseNpc.joy,
-        wecom: inc.workTheater || inc.wecom || baseNpc.wecom,
+        wecom: {
+          ...theater,
+          careerOverview: typeof theater.careerOverview === "string"
+            ? theater.careerOverview
+            : data.careerOverview
+        },
         ragKnowledge: Array.isArray(inc.ragKnowledge) ? inc.ragKnowledge : baseNpc.ragKnowledge
       };
     });
