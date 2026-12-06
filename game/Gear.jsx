@@ -55,7 +55,7 @@ function Atlas({ industries, sail }) {
         <MatchDescription query={query} matches={matches} />
       </div>
       <div className="atlas-chart">
-        <img src="/像素海域地图.webp" alt="职业群岛海图" />
+        <img src="/pixel-seas-map.webp" alt="职业群岛海图" />
         {industries.map((industry) => {
           const label = industry.name;
           const locked = industry.status !== "open";
@@ -110,12 +110,12 @@ function Compass({ industries, sail, close }) {
       ? ((term.length * 47) % 160) - 80
       : 0;
   return (
-    <Dialog title="罗盘" titleIcon={<img className="compass-title-icon" src="/航海道具/罗盘.webp" alt="" />}
+    <Dialog title="罗盘" titleIcon={<img className="compass-title-icon" src="/navigation-gear/compass.webp" alt="" />}
       close={close} className="compass-sheet">
       <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
-        <img src="/航海道具/罗盘表盘.webp" alt="" width="96" height="96" />
+        <img src="/navigation-gear/compass-dial.webp" alt="" width="96" height="96" />
         <img
-          src="/航海道具/罗盘指针.webp"
+          src="/navigation-gear/compass-needle.webp"
           alt=""
           width="96"
           height="96"

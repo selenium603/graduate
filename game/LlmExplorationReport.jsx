@@ -213,7 +213,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
           <div className={styles.heroCopy}>
             <span className="px-badge">{sea.name} · {occ.funTitle}</span>
             <div className={styles.heroTitle}>
-              <img src="/AI研发岛初稿/看山-挥手.png" alt="" />
+              <img src="/ai-research/kanshan-waving.png" alt="" />
               <div><h1 id="llm-report-title">{occ.name}</h1><span>{details.englishName}</span></div>
             </div>
             <p>{details.overview ?? occ.shortIntro}</p>
@@ -272,7 +272,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
 
           <aside className={styles.side + " " + styles.leftRail}>
             <Section id="abilities" eyebrow="YOUR COMPASS" title="核心能力要求" className={styles.abilityCard}>
-              <img className={styles.compass} src="/航海道具/罗盘.png" width={28} height={28} alt="" />
+              <img className={styles.compass} src="/navigation-gear/compass.png" width={28} height={28} alt="" />
               <p className={styles.hint}>点开能力，看看它在工作中的样子。</p>
               <ul className={styles.abilityList}>
                 {report.abilities.map(({ title, stars, description }) => (

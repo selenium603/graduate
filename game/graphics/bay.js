@@ -22,7 +22,7 @@ export function createBayRenderer(layer, boat) {
     }
     if (!bayArt) {
       bayArt = new Image();
-      bayArt.src = "/清晨海湾-纯背景.webp";
+      bayArt.src = "/morning-bay.webp";
     }
     if (!bayArt.complete || !bayArt.naturalWidth) return;
     const sailing = boat.parentElement;

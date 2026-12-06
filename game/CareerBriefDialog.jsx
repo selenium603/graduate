@@ -119,7 +119,7 @@ export default function CareerBriefDialog({ name, close }) {
     <dialog ref={modal} className={styles.sheet} aria-labelledby={id}
       onCancel={event => { event.preventDefault(); event.stopPropagation(); close(); }}>
       <header className={styles.header}>
-        <img width="38" height="38" src="/航海道具/罗盘.webp" alt="" />
+        <img width="38" height="38" src="/navigation-gear/compass.webp" alt="" />
         <div><small>职业小报 · 知业解惑</small><h2 id={id}>{name}的资料报告</h2></div>
         <button type="button" aria-label="关闭职业小报" autoFocus onClick={close}>×</button>
       </header>

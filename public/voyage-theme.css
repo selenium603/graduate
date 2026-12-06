@@ -194,7 +194,7 @@ html body .atlas-wide > header { border: 0; padding-bottom: 0; }
 html body .atlas-wide > header h2::before {
   content: ""; display: inline-block; inline-size: 1.35em; block-size: 1.35em;
   margin-inline-end: .35em; vertical-align: -.31em;
-  background: url("/航海道具/地图.png") center / contain no-repeat; image-rendering: pixelated;
+  background: url("/navigation-gear/map.png") center / contain no-repeat; image-rendering: pixelated;
 }
 html body .atlas-chart > img { border-radius: 12px; }
 html body .atlas-log {
