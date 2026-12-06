@@ -1,4 +1,4 @@
-function renderChipLab(box, config, unlock) {
+function renderChipLab(box, config, unlock, scheduleTimeout, cancelTimeout) {
   const prompt = document.createElement("strong");
   prompt.textContent = config.prompt;
   const controls = document.createElement("div");
@@ -33,7 +33,7 @@ function renderChipLab(box, config, unlock) {
     case "hold":
     case "vote": {
       const original = config.activity === "hold";
-      let count = 0, timer, pressed = false;
+      let count = 0, timer = null, pressed = false;
       const b = button("按住投票（也可按空格）", () => {});
       b.style.touchAction = "none";
       result.textContent = "票数 0";
@@ -52,14 +52,15 @@ function renderChipLab(box, config, unlock) {
           count++;
           result.textContent = "●".repeat(count) + "○".repeat(3-count) + "　票数 " + count;
           if (count === 3) complete("●●●　手没松，原型却数了 3 票。");
-          else timer = setTimeout(sample, 350);
+          else timer = scheduleTimeout(sample, 350);
         }
         sample();
       }
       function up() {
         if (!pressed) return;
         pressed = false;
-        clearTimeout(timer);
+        if (timer !== null) cancelTimeout(timer);
+        timer = null;
         if (!original) result.textContent = "松开 · 票数 " + count;
       }
       b.onpointerdown = e => { b.setPointerCapture(e.pointerId); down(); };
