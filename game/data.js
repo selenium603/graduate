@@ -853,17 +853,17 @@ export const SEAS = INDUSTRIES.filter((industry) => industry.status === "open")
   .map((industry) => ({ ...industry, occupations: careerGroups.find((group) => group.id === industry.id).occupations }));
 
 export const archipelagos = {
-  cs:{art:'islands-pixel-500.png',ports:[
+  cs:{art:'islands-pixel-500.webp',ports:[
   { area:[2,25,36,30], dock:[.20,.59] },
   { area:[27,48,51,34], dock:[.50,.87] },
   { area:[58,24,40,18], dock:[.86,.46] }
   ]},
-  semi:{art:'semi-sea-500.png',ports:[
+  semi:{art:'semi-sea-500.webp',ports:[
     {area:[3,26,32,27],dock:[.23,.57]},
     {area:[26,45,53,39],dock:[.49,.87]},
     {area:[57,26,38,18],dock:[.79,.47]}
   ]},
-  energy:{art:'energy-sea-500.png',ports:[
+  energy:{art:'energy-sea-500.webp',ports:[
     {area:[2,24,37,31],dock:[.25,.59]},
     {area:[27,45,53,36],dock:[.60,.85]},
     {area:[57,24,38,18],dock:[.85,.46]}

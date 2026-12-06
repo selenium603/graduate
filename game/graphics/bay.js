@@ -1,15 +1,28 @@
 export function createBayRenderer(layer, boat) {
-  const bayArt = new Image();
-  bayArt.src = "/清晨海湾-纯背景.webp";
+  let bayArt;
+  let canvasHasWater = false;
   const waterMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let lastSeaFrame = -Infinity;
   return function paintBayWater(now) {
     if (now - lastSeaFrame < 60) return;
     lastSeaFrame = now;
 
-    if (waterMotion.matches) {
+    if (document.hidden) {
       boat.style.transform = "";
       return;
+    }
+    if (waterMotion.matches) {
+      if (canvasHasWater) {
+        const ctx = layer.getContext("2d");
+        ctx.clearRect(0, 0, layer.width, layer.height);
+        canvasHasWater = false;
+      }
+      boat.style.transform = "";
+      return;
+    }
+    if (!bayArt) {
+      bayArt = new Image();
+      bayArt.src = "/清晨海湾-纯背景.webp";
     }
     if (!bayArt.complete || !bayArt.naturalWidth) return;
     const sailing = boat.parentElement;
@@ -100,6 +113,7 @@ export function createBayRenderer(layer, boat) {
       }
     }
     ctx.restore();
+    canvasHasWater = true;
     const waterline =
       top +
       (sailing.offsetTop + sailing.offsetHeight * 0.25) /

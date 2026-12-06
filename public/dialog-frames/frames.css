@@ -1,7 +1,7 @@
 /* Keep the original nine-slice scroll only on the embarkation card. */
 html body .ports-page .shore-letter.px-panel {
   border: 22px solid transparent;
-  border-image: url("/dialog-frames/vertical.png") 64 / 1 repeat;
+  border-image: url("/dialog-frames/vertical.webp") 64 / 1 repeat;
   border-radius: 0;
   background-clip: padding-box;
   box-shadow: none;
