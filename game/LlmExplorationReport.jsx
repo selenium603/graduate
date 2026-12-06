@@ -259,7 +259,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
                 <dl className={styles.courseGrid}>
                   {base.map(([name, why]) => <div key={name}><dt>{name}</dt><dd>{why}</dd></div>)}
                 </dl>
-                {major && <><h3>{major} · 专业特色课</h3><dl className={styles.courseGrid}>
+                {major && <><h3>{major} · 专业特色课</h3><dl className={styles.courseGrid + " " + styles.specialtyCourses}>
                   {specialty.map(name => <div key={name}><dt>{name}</dt>{courseDescriptions[name] && <dd>{courseDescriptions[name]}</dd>}</div>)}
                 </dl></>}
               </div>

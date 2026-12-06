@@ -422,12 +422,13 @@
   box-shadow: var(--ui-button-shadow);
   color: var(--ui-ink);
 }
-.jump a:hover, .majors button[aria-pressed=true] { background: #ffe0a0; }
+.jump a:hover, .page .majors button[aria-pressed="true"] { background: #ffe0a0; }
 .sketch, .route, .courseGrid > div, .stamps li, .details {
   background: var(--ui-soft);
   border-color: var(--ui-rule);
   border-radius: 13px;
 }
+.courseGrid.specialtyCourses > div { background: #fcf6ed; }
 .sketch summary:hover, .sketch[open] summary, .route summary:hover, .route[open] summary { background: #f3e3c6; }
 .sketch summary > i { background: #f6dfb1; border-color: var(--ui-edge); border-radius: 50%; }
 .profile div, .sketch > .expanded { border-color: var(--ui-edge); }
