@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useId } from "react";
-export const boatArt = "/看山坐帆船-透明前景.webp";
+export const boatArt = "/kanshan-sailboat.webp";
 export function Wind({ port = false }) {
   return (
     <div className={(port ? "port-air " : "") + "sea-air"} aria-hidden="true">

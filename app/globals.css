@@ -140,7 +140,7 @@ canvas.pixel-canvas {
 .gear-sheet.npc-sheet[open]{display:flex;flex-direction:column;margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);gap:8px}
 .npc-sheet form,.npc-sheet header{flex:none}
 .npc-sheet [role="log"]{min-height:80px}
-.bay-home{position:relative;height:100svh;min-height:390px;overflow:hidden;background:#80a9bf url("/清晨海湾-纯背景.webp") center/cover}
+.bay-home{position:relative;height:100svh;min-height:390px;overflow:hidden;background:#80a9bf url("/morning-bay.webp") center/cover}
 .bay-heading{
   position:absolute;top:clamp(22px,6svh,58px);inset-inline:4%;
   text-align:center;color:#09243a;

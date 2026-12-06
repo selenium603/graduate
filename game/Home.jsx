@@ -7,9 +7,9 @@ import { useVoyage } from "./Voyage";
 import endingStyles from "./VoyageEnding.module.css";
 const Gear = dynamic(() => import("./Gear"));
 const tools = [
-  ["罗盘", "用关键词寻找海域"],
-  ["地图", "选海域，查看足迹"],
-  ["望远镜", "看看岛上的工作日常"],
+  ["罗盘", "用关键词寻找海域", "compass"],
+  ["地图", "选海域，查看足迹", "map"],
+  ["望远镜", "看看岛上的工作日常", "telescope"],
 ];
 export default function Home() {
   const { voyageComplete, reviewVoyage } = useVoyage();
@@ -58,7 +58,7 @@ export default function Home() {
         className="bay-kit"
         onPointerLeave={() => setTip(null)}
       >
-        {tools.map(([name, desc], i) => (
+        {tools.map(([name, desc, icon], i) => (
           <div
             key={name}
             className="kit-slot"
@@ -85,7 +85,7 @@ export default function Home() {
                 setGear(name);
               }}
             >
-              <img src={"/航海道具/" + name + ".webp"} alt="" />
+              <img src={"/navigation-gear/" + icon + ".webp"} alt="" />
             </button>
             <div className="kit-tip" role="tooltip" id={"tip-" + i}>
               <strong>{name}</strong>

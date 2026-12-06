@@ -1,6 +1,6 @@
 export function createBayRenderer(layer, boat) {
   const bayArt = new Image();
-  bayArt.src = "/清晨海湾-纯背景.webp";
+  bayArt.src = "/morning-bay.webp";
   const waterMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let lastSeaFrame = -Infinity;
   return function paintBayWater(now) {

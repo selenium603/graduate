@@ -103,7 +103,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
               <div className={styles.heroCopy}>
                 {occ.funTitle && <span className="px-badge">{sea.name} · {occ.funTitle}</span>}
                 <div className={styles.heroTitle}>
-                  <img src="/AI研发岛初稿/看山-挥手.png" alt="挥手的看山" />
+                  <img src="/ai-research/kanshan-waving.png" alt="挥手的看山" />
                   <div>
                     <h1 id="career-report-title">{occ.name}</h1>
                     {design && <span>{design.englishName}</span>}

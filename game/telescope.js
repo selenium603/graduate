@@ -1,21 +1,21 @@
 // Latest scene artwork, plus one-line game dialogue adapted from linked Zhihu sources.
 export const SCOPE_STOPS = {
   "llm-algo": {
-    art: "海上梦幻科技研究岛.png",
+    art: "ai-research-island.png",
     lines: [
       {"text":"☁️ 又在洗杂乱 PDF 语料，感觉自己是人类语料清洗机…"},
       {"text":"✨ 把检索延迟压到 0.5 秒那天，一线客服发来语音道谢！"},
     ],
   },
   "ai-product-manager": {
-    art: "像素艺术产品经理办公岛屿.png",
+    art: "product-manager-island.png",
     lines: [
       {"text":"☁️ 今天说了第 18 次“这个需求咱们下期排期再做”…"},
       {"text":"✨ 删掉 3 个多余弹窗后，用户留言说打开软件心情都变好了！"},
     ],
   },
   "fullstack": {
-    art: "像素艺术海岛创意工作室.png",
+    art: "creative-studio-island.png",
     lines: [
       {"text":"☁️ 甲方说想要“五彩斑斓的莫兰迪”，我先深呼吸三秒…"},
       {"text":"✨ 把纯黑描边换成深炭灰后，整个画面瞬间晒满阳光！"},
