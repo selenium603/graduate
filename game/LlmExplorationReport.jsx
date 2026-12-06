@@ -75,11 +75,11 @@ function LetterWall({ notes, saved, onSave, onRemove }) {
         <button className="link" id="favorites" type="button" onClick={() => show(saved.length ? "favorites" : notes[0].id, "closeLetter")}>已收藏 <b id="savedNoteCount">{saved.length}</b></button>
       </div>
       <div className={"letter-wall" + (view === null ? "" : " reading")}>
-        <img src="/report-cork.svg" alt="像素软木板" />
+        <img src="/report-cork.svg" alt="像素软木板" loading="lazy" />
         {notes.map(({ id, title, label }, i) => (
           <button key={id} id={"letter-" + id} type="button" className={"letter letter-" + "abc"[i] + (saved.includes(id) ? " is-saved" : "")}
             data-letter={i} aria-label={"打开" + title + "的便签"} inert={view !== null} onClick={() => show(id, "closeLetter")}>
-            <img src="/report-paper.svg" alt="" /><i /><span>{title}</span><small>{label}</small><em>点开读一读</em>
+            <img src="/report-paper.svg" alt="" loading="lazy" /><i /><span>{title}</span><small>{label}</small><em>点开读一读</em>
           </button>
         ))}
         <div className="letter-reading" id="letterReading" inert={view === null}>

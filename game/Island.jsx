@@ -47,7 +47,7 @@ export default function CareerIsland({ sea, occ, initialReport }) {
           <strong>{sea.name}　›　{occ.name}岛</strong>
           <VoyageNavActions label="岛上航行工具" openTool={setGear} backHref={"/sea/" + sea.id} backLabel="退出登岛">
             {sea.id === "cs" && occ.id === "llm-algo" && (
-              <Link className="px-btn" href="/sea/cs/llm-algo/report">查看探索报告 →</Link>
+              <Link className="px-btn" href="/sea/cs/llm-algo/report" prefetch={false}>查看探索报告 →</Link>
             )}
           </VoyageNavActions>
         </div>
