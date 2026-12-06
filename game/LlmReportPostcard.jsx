@@ -22,7 +22,7 @@ function loadArt(src) {
 }
 
 const llmPostcard = {
-  src: "/llm-career-postcard.png",
+  src: "/llm-career-postcard.webp",
   width: 1024,
   height: 1536,
   wish: "愿你在一次次小实验里，慢慢找到自己最想追问的问题。",

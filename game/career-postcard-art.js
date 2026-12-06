@@ -97,7 +97,7 @@ export function getPostcardMajors(majors = []) {
 }
 
 export function loadPostcardFrame() {
-  return loadArt("/career-postcard-frame.png");
+  return loadArt("/career-postcard-frame.webp");
 }
 
 function majorLines(ctx, name) {
