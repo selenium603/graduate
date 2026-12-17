@@ -145,6 +145,18 @@ function balanceWish(wish) {
   return wish.slice(0, split) + "\n" + wish.slice(split);
 }
 
+// Both 1024 × 1536 templates have the old masthead printed on the same paper.
+export function printPostcardBrand(ctx, template) {
+  ctx.drawImage(template, 460, 76, 160, 70, 232, 76, 224, 70);
+  printLabel(ctx, "知业解惑", 246, 132, { size: 49, maxWidth: 200, weight: 900 });
+}
+
+export function postcardPng(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed")), "image/png");
+  });
+}
+
 export async function renderCareerPostcard({ name, majors, wish, design }) {
 
   const [art, frame] = await Promise.all([
@@ -154,6 +166,7 @@ export async function renderCareerPostcard({ name, majors, wish, design }) {
   const { canvas, ctx } = renderCanvas();
   drawCover(ctx, art, { x: 194, y: 546, width: 749, height: 476 });
   ctx.drawImage(frame, 0, 0);
+  printPostcardBrand(ctx, frame);
 
   printLabel(ctx, name, 89, 319, { size: 130, maxWidth: 850, weight: 900 });
   printLabel(ctx, design.englishName, 93, 378, {
@@ -174,5 +187,5 @@ export async function renderCareerPostcard({ name, majors, wish, design }) {
   ctx.restore();
   drawWish(ctx, balanceWish(wish), postcardSerif, wish.length <= 46 ? 2 : Infinity);
 
-  return canvas.toDataURL("image/png");
+  return postcardPng(canvas);
 }

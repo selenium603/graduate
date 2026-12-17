@@ -1,9 +1,14 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import forecasts from "./shore-five-year.json";
 import shoreEvidence from "./shore-evidence.json";
 import { Source } from "./shared";
+
+function LandingLabel() {
+  const { pending } = useLinkStatus();
+  return <span role="status">{pending ? "正在登岛…" : "登岛，体验这一天 →"}</span>;
+}
 
 function LinkedPoint({ title }) {
   const chars = Array.from(title.trimEnd());
@@ -11,7 +16,7 @@ function LinkedPoint({ title }) {
   return <>{chars.join("")}<span className="letter-link-tail">{last}<span className="letter-link-arrow">↗</span></span></>;
 }
 
-export default function ShoreLetter({ sea, occ, close }) {
+export default function ShoreLetter({ sea, occ, close, side }) {
   const [source, setSource] = useState(false);
   const candidates = [...(occ.sources ?? []), occ.source, ...(occ.report?.sources ?? []), ...(occ.quests ?? []).map(q => q.source)];
   const references = [...new Map(candidates.filter(s => s?.url && /^https:\/\/(?:www\.|zhuanlan\.)?zhihu\.com\//.test(s.url)).map(s => [s.url, s])).values()];
@@ -32,10 +37,17 @@ export default function ShoreLetter({ sea, occ, close }) {
   }[occ.id];
   const detailed = isBms || Boolean(samples);
   return (
-    <aside className={"shore-letter px-panel animate-pop" + (detailed ? " bms-letter" : "")} aria-label={occ.name + "职业速览"}>
+    <aside className={"shore-letter px-panel animate-pop" + (detailed ? " bms-letter" : "")}
+      data-side={side} aria-label={occ.name + "职业速览"}
+      onKeyDown={event => {
+        if (event.key === "Escape" && !source) {
+          event.preventDefault();
+          close();
+        }
+      }}>
       <header className="shore-letter-header">
         <h2>职业速览 <span className="letter-career">{occ.name}</span></h2>
-        <button type="button" className="letter-close" aria-label="收起职业速览" onClick={close}>×</button>
+        <button autoFocus type="button" className="letter-close" aria-label="收起职业速览" onClick={close}>×</button>
       </header>
       <article className="letter-body" tabIndex={0} aria-label="职业速览内容">
         <p>{isBms ? "根据电压、电流和温度，估算剩余电量与电池老化程度。" : occ.shortIntro}</p>
@@ -66,7 +78,7 @@ export default function ShoreLetter({ sea, occ, close }) {
       <footer>
         {occ.report ? (
           <Link className="px-btn px-btn-grass block text-center" href={"/sea/" + sea.id + "/" + occ.id}>
-            登岛，体验这一天 →
+            <LandingLabel />
           </Link>
         ) : <p>职业体验准备中</p>}
       </footer>

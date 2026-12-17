@@ -348,3 +348,49 @@ html body.career-ui .bottom-progress-bar .px-btn:not(.replay-trigger) {
 html body.career-ui .top-hud .clock-switch { margin-inline-start: 4px; }
 html body.career-ui .wecom-header .px-btn[onclick^="closeModal"] { border-radius: 999px; }
 html body .gear-sheet.island-report article > div .border-2 { border: 1px solid var(--ui-rule); border-radius: 14px; }
+
+/* Keep the stage dimensions fixed while the work conversation has focus. */
+body.career-ui:has(#modal-wecom.open) :is(.island-footer-stack,#npc-callout-layer) { visibility: hidden; }
+html body.career-ui #modal-wecom .wecom-header button { min-height: 34px; font-size: 14px; }
+html body.career-ui #modal-wecom .wecom-header button[aria-label] { width: 34px; padding: 0 !important; font-size: 21px; }
+html body.career-ui #modal-wecom .micro-theater {
+  flex: none;
+  border-left: 4px solid #368076;
+  background: #fffdf6;
+  gap: 9px;
+}
+html body.career-ui #modal-wecom .micro-theater .px-btn {
+  border: 1px solid #c99a58;
+  border-radius: 12px;
+  box-shadow: var(--ui-button-shadow);
+  font-family: inherit;
+}
+html body.career-ui #modal-wecom .micro-theater output:not(:empty) {
+  color: #315a57;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#modal-wecom .task-step { font-size: 14px; font-weight: 700; color: #375c5a; }
+#modal-wecom #wecom-footer { max-height: 44%; overflow-y: auto; gap: 6px; }
+html body.career-ui #wecom-footer .task-choice {
+  flex: none; justify-content: flex-start; gap: 10px; text-align: left;
+  padding: 7px 12px; line-height: 1.45; white-space: normal; border-radius: 12px;
+}
+.task-choice span { color: #34655e; font-weight: 800; }
+#modal-wecom .film-trend {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+}
+.film-trend svg {
+  display: block; grid-column: 1 / -1; width: 100%; border-radius: 9px; margin-bottom: 6px;
+  background: linear-gradient(#f9efe4 33.333%,#eef5ed 33.333%);
+}
+.film-trend circle { cursor: pointer; fill: #fffdf4; stroke: #24645e; stroke-width: 3; }
+.film-trend circle:is(:hover,.selected) { fill: #ffcd65; stroke: #925327; }
+html body.career-ui #modal-wecom .film-trend button.px-btn {
+  min-width: 0; margin: 0 3px; padding: 7px 0; font-size: 13px; white-space: nowrap;
+  font-variant-numeric: tabular-nums; background: #fff9ec;
+}
+html body.career-ui #modal-wecom .film-trend button.px-btn:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  color: #422c0c; background: #ffdc89; border-color: #996524;
+}

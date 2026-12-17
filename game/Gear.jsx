@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import CareerBriefDialog from "./CareerBriefDialog";
 import { occupationName, vagueOccupation } from "./brief-name.mjs";
 import { industryStatusLabels } from "./industries";
@@ -55,7 +55,7 @@ function Atlas({ industries, sail }) {
         <MatchDescription query={query} matches={matches} />
       </div>
       <div className="atlas-chart">
-        <img src="/pixel-seas-map.webp" alt="职业群岛海图" />
+        <img src="/pixel-seas-map.webp" width="1200" height="800" alt="职业群岛海图" />
         {industries.map((industry) => {
           const label = industry.name;
           const locked = industry.status !== "open";
@@ -93,7 +93,7 @@ function Atlas({ industries, sail }) {
 
 const COMPASS_REFERENCES = ["人工智能产业", "硬科技产业", "新能源产业"];
 
-function Compass({ industries, sail, close }) {
+function Compass({ industries, sail, close, pending }) {
   const [brief,setBrief]=useState("");
   const briefTrigger=useRef(null);
   const queryId = useId();
@@ -111,7 +111,7 @@ function Compass({ industries, sail, close }) {
       : 0;
   return (
     <Dialog title="罗盘" titleIcon={<img className="compass-title-icon" src="/navigation-gear/compass.webp" alt="" />}
-      close={close} className="compass-sheet">
+      close={close} pending={pending} className="compass-sheet">
       <div className="relative mx-auto w-32 h-32 [&>img]:w-full [&>img]:h-full [image-rendering:pixelated]" aria-hidden="true">
         <img src="/navigation-gear/compass-dial.webp" alt="" width="96" height="96" />
         <img
@@ -246,17 +246,21 @@ function Telescope({ industries }) {
 
 export default function Gear({ name, close }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
   const { publicIndustries: industries } = useVoyage();
 
   function sail(id, careerId) {
-    close();
-    router.push("/sea/" + id + (careerId ? "/" + careerId : ""));
+    if (pending) return;
+    const href = "/sea/" + id + (careerId ? "/" + careerId : "");
+    if (pathname === href) return close();
+    startTransition(() => router.push(href));
   }
 
-  if (name === "罗盘") return <Compass industries={industries} sail={sail} close={close} />;
+  if (name === "罗盘") return <Compass industries={industries} sail={sail} close={close} pending={pending} />;
 
   return (
-    <Dialog title={name} close={close} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : ""}>
+    <Dialog title={name} close={close} pending={pending} className={name === "地图" ? "atlas-wide" : name === "望远镜" ? "scope-sheet" : ""}>
       {name === "地图" && <Atlas industries={industries} sail={sail} />}
       {name === "望远镜" && <Telescope industries={industries} />}
     </Dialog>

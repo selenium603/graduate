@@ -172,6 +172,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
   const [checked, setChecked] = useState([]);
   const [major, setMajor] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   useEffect(() => {
     function read(e) {
       if (e?.key && e.key !== progressKey && e.key !== bestProgressKey && e.key !== actionKey) return;
@@ -182,6 +183,7 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
       } catch {}
     }
     read();
+    setPreviewReady(true);
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
   }, [actionKey, bestProgressKey, occ.id, progressKey, report.actions.length]);
@@ -202,6 +204,10 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
           <Link href="/" className={styles.brand}><span aria-hidden="true">✦</span> 知业解惑</Link>
           <span className={styles.barPath}>{sea.name} / 探索报告</span>
           <Link href={journey} className="px-btn">← 返回岛上</Link>
+          <div className={styles.reportDock}>
+            <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
+              disabled={!previewReady} aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
+          </div>
         </div>
       </header>
       <div className={styles.shell}>
@@ -354,10 +360,6 @@ export default function LlmExplorationReport({ sea, occ, details = llmDetails })
               </ul>
             </Section>
           </aside>
-        </div>
-        <div className={styles.reportDock}>
-          <button className={styles.reportButton + " px-btn px-btn-brass"} type="button"
-            aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>
         </div>
         {previewOpen && <LlmReportPostcard useLlmArtwork={!postcardDesign} design={postcardDesign} name={occ.name}
           majors={report.majors} wish={wish} onDismiss={() => setPreviewOpen(false)} />}

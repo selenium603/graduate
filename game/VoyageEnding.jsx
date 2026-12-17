@@ -16,7 +16,7 @@ export default function VoyageEnding({ guide, onChoice, onClose, onReview }) {
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <div className={styles.inside}>
         <button type="button" className={styles.close} aria-label="关闭这趟航行的回顾" onClick={onClose}>×</button>
-        <p className={styles.kicker}><span aria-hidden="true">🧭 </span>航行回顾</p>
+        <p className={styles.kicker}>航行回顾</p>
         <h2 id="voyage-ending-title" ref={heading} tabIndex={-1}>
           {guide ? "下一站，不一定在海图上" : "这趟航行，有哪座岛让你想再了解一点？"}
         </h2>

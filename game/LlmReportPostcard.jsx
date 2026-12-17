@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./LlmReportPostcard.module.css";
-import { drawPostcardMajors, getPostcardMajors, loadPostcardFrame, renderCareerPostcard } from "./career-postcard-art";
+import { postcardPng, printPostcardBrand, drawPostcardMajors, getPostcardMajors, loadPostcardFrame, renderCareerPostcard } from "./career-postcard-art";
 
 const W = 800;
 const H = 1216;
@@ -51,6 +51,7 @@ async function renderLlmArtwork(wish, majors) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Canvas unavailable");
   ctx.drawImage(art, 0, 0);
+  printPostcardBrand(ctx, art);
   drawPostcardMajors(ctx, majors, frame);
 
   if (wish !== llmPostcard.wish) {
@@ -77,7 +78,7 @@ async function renderLlmArtwork(wish, majors) {
     rows.forEach((row, i) => ctx.fillText(row, 512, startY + i * leading));
   }
 
-  return canvas.toDataURL("image/png");
+  return postcardPng(canvas);
 }
 
 export async function renderReportPostcard({ name, majors: reportMajors, wish, useLlmArtwork, design }) {
@@ -317,7 +318,7 @@ export async function renderReportPostcard({ name, majors: reportMajors, wish, u
   fill(572, H - 83, 135, 1, "#739889");
   rose(256, H - 83, 9);
   label("每一种未来，都值得探索", 400, H - 76, 18, { align:"center", family:serif, weight:750 });
-  return canvas.toDataURL("image/png");
+  return postcardPng(canvas);
 }
 
 const zhihuHome = "https://www.zhihu.com/";
@@ -334,11 +335,21 @@ export default function LlmReportPostcard({ name, majors, wish, useLlmArtwork, d
     const el = dialog.current;
     if (el && !el.open) el.showModal();
     let active = true;
+    let imageUrl;
+    setFailed(false);
+    setImageData("");
     renderReportPostcard({ name, majors, wish, useLlmArtwork, design }).then(
-      url => { if (active) setImageData(url); },
+      blob => {
+        if (!active) return;
+        imageUrl = URL.createObjectURL(blob);
+        setImageData(imageUrl);
+      },
       () => { if (active) setFailed(true); },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+    };
   }, [name, majors, wish, useLlmArtwork, design]);
 
   function close() {

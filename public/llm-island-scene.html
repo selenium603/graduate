@@ -1490,7 +1490,7 @@
             </svg>
           </div>
         </div>
-  <div class="modal-mask" id="modal-wecom">
+  <div class="modal-mask" id="modal-wecom" role="dialog" aria-modal="true" aria-labelledby="wecom-title">
     <div class="modal-card px-panel">
       <div class="wecom-header">
         <div style="display:flex; align-items:center; gap:8px;">
@@ -1498,8 +1498,8 @@
           <span class="px-tag" id="wecom-slot-tag" style="background:var(--accent); color:var(--parchment);">🌅 上午工作</span>
         </div>
         <div style="display:flex; gap:6px;">
-          <button class="px-btn" id="btn-skip-chat" style="padding:3px 8px;" onclick="skipWecomStream()">跳过动画 ⏭</button>
-          <button class="px-btn" style="padding:3px 8px;" onclick="closeModal('modal-wecom')">✕</button>
+          <button class="px-btn" id="btn-skip-chat" onclick="skipWecomStream()">显示全部消息</button>
+          <button class="px-btn" aria-label="关闭任务" onclick="closeModal('modal-wecom')">×</button>
         </div>
       </div>
       <section class="wecom-task-card" id="wecom-task-card" style="display:none;" aria-label="本轮任务卡">
@@ -1848,13 +1848,32 @@
     el._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  let taskTrigger;
+  function setTaskBackground(inert) {
+    document.querySelectorAll(".top-hud, #npc-layer, #dock-lantern, #npc-callout-layer, .island-footer-stack")
+      .forEach(node => { node.inert = inert; });
+  }
   function openModal(id) {
     if (id === "modal-wecom" || id === "modal-rag") stopNpcStateMachine();
-    document.getElementById(id).classList.add("open");
+    const modal = document.getElementById(id);
+    modal.classList.add("open");
+    if (id === "modal-wecom") {
+      taskTrigger = document.activeElement;
+      setTaskBackground(true);
+      modal.querySelector('[aria-label="关闭任务"]').focus({ preventScroll: true });
+    }
   }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && document.querySelector("#modal-wecom.open")) {
+      event.preventDefault();
+      closeModal("modal-wecom");
+    }
+  });
   function closeModal(id) {
     document.getElementById(id).classList.remove("open");
     if (id === "modal-wecom") {
+      setTaskBackground(false);
+      taskTrigger?.focus({ preventScroll: true });
       clearWecomTimers();
       activeWecomNpc = null;
       activeWecomStream = [];
@@ -2614,8 +2633,8 @@
     }
 
     body.appendChild(box);
+    document.getElementById("wecom-footer").innerHTML = '<div class="task-step" role="status">第 1 步 · 完成操作后，选择你给同事的答复</div>';
     scrollWecom();
-    document.getElementById("wecom-footer").innerHTML = `<div style="font-size:14px; color:var(--ink-soft);">👆 请先完成上方动手微剧场操作，即可解锁职场决策</div>`;
   }
 
   function runAiEval() {
@@ -2709,15 +2728,17 @@ function removeWfBtn(btn) {
     const footer = document.getElementById("wecom-footer");
     footer.replaceChildren();
     const heading = document.createElement("div");
-    heading.textContent = "⚡ 现在轮到你拍板了：";
-    heading.style.cssText = "font-size:14px;font-weight:800;color:var(--forest-dark);";
+    heading.textContent = "第 2 步 · 你会怎么回复？";
+    heading.className = "task-step";
+    heading.setAttribute("role", "status");
     footer.append(heading);
     w.choices.forEach((choice, index) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "px-btn";
-      button.style.cssText = "justify-content:flex-start;text-align:left;";
-      button.textContent = "▸ " + choice.label;
+      button.className = "px-btn task-choice";
+      const marker = document.createElement("span");
+      marker.textContent = String.fromCharCode(65 + index);
+      button.append(marker, choice.label);
       button.onclick = () => chooseWecomOption(index);
       footer.append(button);
     });
@@ -2729,6 +2750,7 @@ function removeWfBtn(btn) {
     const chosen = npc?.wecom?.choices?.[idx];
     if (!chosen || !theaterDone || wecomChoiceMade || !document.getElementById("modal-wecom").classList.contains("open")) return;
     wecomChoiceMade = true;
+    document.querySelector("#wecom-body .micro-theater")?.setAttribute("inert", "");
     if (chosen.posterStyle) {
       try { localStorage.setItem("fullstack-poster-style", chosen.posterStyle); } catch {}
     }
@@ -2741,7 +2763,7 @@ function removeWfBtn(btn) {
       const card = document.createElement("div");
       card.className = "wecom-truth-card";
       const title = document.createElement("strong");
-      title.textContent = "📖 职业真相手账卡";
+      title.textContent = "工作手记";
       title.style.color = "var(--forest-dark)";
       const truth = document.createElement("div");
       truth.style.marginTop = "4px";

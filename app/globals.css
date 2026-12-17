@@ -364,6 +364,14 @@ canvas.pixel-canvas {
 .port-target{position:absolute;display:flex;align-items:flex-end;justify-content:center;background:none;border:none;cursor:pointer;padding:0}
 .port-target span{background:#fff2cf;color:#293e37;border:2px solid #496256;box-shadow:2px 2px #354e5666;padding:2px 6px;line-height:1.4;font-size:clamp(10px,1vw,15px);font-weight:700;white-space:nowrap}
 .port-target:hover span,.port-target:focus-visible span{background:#ffdc96}
+.port-target:disabled{cursor:progress}
+.sail-status:not(:empty){position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:7px 16px;border:1px solid #e2b461;border-radius:20px;background:#193e50ed;color:#fff3d6;font-size:14px;font-weight:700;pointer-events:none}
+html body .port-target:is([data-sailing],[data-docked]) span{background:#ffdc88;border-color:#815318;box-shadow:0 0 0 2px #fff5cf,0 4px 8px #13384955}
+@media(min-width:960px){
+  .ports-page aside.shore-letter{max-width:42%}
+  .ports-page aside.shore-letter[data-side="left"]{left:16px;right:auto}
+  .port-target[data-docked] span{transform:translateY(max(-5.6cqw,-11.2cqh))}
+}
 .port-boat{position:absolute;left:14%;top:76%;width:clamp(58px,9%,147px);pointer-events:none;transform:translate(-50%,-75%)}
 .port-boat img{display:block;width:100%;image-rendering:auto}
 .ports-page .island-scene + div{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:6px 12px;background:#f7f3e8;font-size:13px;text-align:center;pointer-events:none}

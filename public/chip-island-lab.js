@@ -106,18 +106,35 @@ function renderChipLab(box, config, unlock, scheduleTimeout, cancelTimeout) {
     }
     case "trend": {
       const heights = [98,99,98,100,99,100,102];
+      const threshold = 101;
+      controls.className = "film-trend";
+      controls.removeAttribute("style");
       const graph = document.createElementNS("http://www.w3.org/2000/svg","svg");
-      graph.setAttribute("viewBox","0 0 260 70");
-      graph.style.cssText = "width:100%;height:70px";
-      const points = heights.map((v,i) => (20+36*i)+","+(56-(v-98)*10));
-      graph.innerHTML = '<path d="M10 26 H250" stroke="#bb693a" stroke-dasharray="4 3"/><polyline fill="none" stroke="#476e50" points="'+points.join(" ")+'"/>';
+      graph.setAttribute("viewBox","0 0 700 102");
+      graph.setAttribute("aria-hidden","true");
+      const y = v => 88 - (v - 98) * 18;
+      const points = heights.map((v,i) => (50+100*i)+","+y(v));
+      graph.innerHTML = '<path d="M0 '+y(threshold)+' H700" stroke="#ae4e32" stroke-width="2" stroke-dasharray="6 5"/>' +
+        '<text x="8" y="23" fill="#953e29" font-size="14" font-weight="700">提醒线 '+threshold+' 纳米</text>' +
+        '<polyline fill="none" stroke="#24645e" stroke-width="3" points="'+points.join(" ")+'"/>';
       controls.append(graph);
+      result.textContent = "膜厚单位为纳米，圆点和批次按钮均可点选。";
       heights.forEach((v,i) => {
-        const inspect = () => v > 101 ? complete("第七批 · 09:40 · 薄膜设备 2 号 · 102 纳米。") : result.textContent = "第 "+(i+1)+" 批："+v+" 纳米，在提醒线下方。";
-        button((i+1)+"批 · "+v, inspect);
+        const b = button("第"+(i+1)+"批 · "+v, () => {
+          controls.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+          graph.querySelector(".selected")?.classList.remove("selected");
+          b.setAttribute("aria-pressed","true");
+          dot.classList.add("selected");
+          if (v > threshold) complete("第七批 · 09:40 · 薄膜设备 2 号 · 102 纳米。");
+          else result.textContent = "第 "+(i+1)+" 批测得 "+v+" 纳米，低于提醒线 "+(threshold-v)+" 纳米。再找找越线的批次。";
+        });
+        b.setAttribute("aria-pressed","false");
+        b.setAttribute("aria-label","第"+(i+1)+"批，"+v+" 纳米");
         const dot = document.createElementNS(graph.namespaceURI,"circle");
         const [x,y] = points[i].split(",");
-        dot.setAttribute("cx",x); dot.setAttribute("cy",y); dot.setAttribute("r","5"); dot.onclick = inspect; graph.append(dot);
+        dot.setAttribute("cx",x); dot.setAttribute("cy",y); dot.setAttribute("r","7");
+        dot.onclick = () => b.click();
+        graph.append(dot);
       }); break;
     }
     case "timeline": {

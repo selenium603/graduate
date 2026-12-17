@@ -189,9 +189,9 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
               <aside className={styles.side + " " + styles.rightRail}>
                 {r.routes?.length > 0 && <details className="space-y-3">
                   <summary className="px-btn cursor-pointer">
-                    📌 查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
+                    查看通往这座岛的 3 条真实航线与咖啡店便利贴墙
                   </summary>
-                  <h3 className="font-bold">🧭 通往这座岛的 3 条真实航线</h3>
+                  <h3 className="font-bold">通往这座岛的 3 条真实航线</h3>
                   <div className="grid sm:grid-cols-3 gap-3">
                     {r.routes.map((rt) => (
                       <div key={rt.title} className="bg-white border-2 p-3">
@@ -201,7 +201,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
                       </div>
                     ))}
                   </div>
-                  <h3 className="font-bold">📝 咖啡店便利贴墙</h3>
+                  <h3 className="font-bold">咖啡店便利贴墙</h3>
                   <div className="grid sm:grid-cols-3 gap-3">
                     {r.notes.map((n) => (
                       <p key={n} className="bg-[#FEF3E2] border-2 p-3 text-sm">
@@ -260,7 +260,7 @@ export default function Report({ sea, occ, close, sceneCompletedCount, returnHre
             </div>
             <footer className={styles.reportFooter}>
               <Link className="px-btn" href={returnHref}>{returnLabel}</Link>
-              <button className="px-btn px-btn-brass" onClick={copy}>📋 保存 / 复制报告摘要</button>
+              <button className="px-btn px-btn-brass" onClick={copy}>复制报告摘要</button>
               {design && <button className={styles.reportButton + " px-btn"} type="button"
                 aria-haspopup="dialog" onClick={() => setPreviewOpen(true)}>生成一页纸报告</button>}
             </footer>

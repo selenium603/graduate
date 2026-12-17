@@ -126,7 +126,7 @@
   padding-inline: var(--report-gutter);
 }
 .barPath { border-left: 1px solid #e2c99966; padding-left: 13px; margin-right: auto; }
-.shell { max-width: var(--report-width); padding: 23px var(--report-gutter) calc(78px + env(safe-area-inset-bottom, 0px)); }
+.shell { max-width: var(--report-width); padding: 23px var(--report-gutter) 36px; }
 .reportHeading { margin: 0 0 10px; }
 .reportHeading .eyebrow { color: #213c42; margin: 0; font-size: .72rem; }
 .reportHeading .eyebrow::before {
@@ -311,14 +311,17 @@
   border-radius: 50%;
 }
 .wishDots i:first-child { background: #879b80; }
-.reportDock {
-  position: fixed;
-  z-index: 12;
-  inset-inline: 0;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: max-content;
-  max-width: calc(100% - 24px);
-  margin-inline: auto;
+@media (max-width: 760px) {
+  .reportDock {
+    position: fixed;
+    z-index: 12;
+    inset-inline: 0;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+  }
+  .page:has(.reportDock) .shell { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 }
 .reportDock .reportButton {
   min-height: 44px;

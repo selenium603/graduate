@@ -12,24 +12,39 @@ const ShoreLetter = dynamic(() => import("./ShoreLetter"));
 export default function Sea({ sea, chart }) {
   const stage = useRef(null),
     boat = useRef({ x: 0.14, y: 0.76, facing: 1 });
-  const [selected, setSelected] = useState(null),
+  const [ready, setReady] = useState(false),
+    [docked, setDocked] = useState(null),
+    [destination, setDestination] = useState(null),
+    [collapsed, setCollapsed] = useState(false),
     [gear, setGear] = useState(null);
   const { log, voyageComplete, reviewVoyage } = useVoyage();
-  const occ = sea.occupations.find((o) => o.id === selected);
+  const index = sea.occupations.findIndex(o => o.id === docked);
+  const occ = !collapsed && sea.occupations[index];
   useLayoutEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const element = stage.current;
     const sprite = element.querySelector(".port-boat");
     const water = element.querySelector("canvas").getContext("2d");
+    setReady(true);
+    function arrive(id) {
+      setDestination(null);
+      setDocked(id);
+    }
     return animate(
-      (now) => drawPorts(sprite, water, boat.current, chart.ports, now, motion.matches, setSelected),
+      (now) => drawPorts(sprite, water, boat.current, chart.ports, now, motion.matches, arrive),
       1000 / 30,
     );
   }, [chart]);
+  function closeLetter() {
+    setCollapsed(true);
+    stage.current.querySelector('[data-docked]')?.focus({ preventScroll: true });
+  }
   function sail(index) {
     const vessel = boat.current,
       id = sea.occupations[index].id;
     if (vessel.destination === id) return;
+    setCollapsed(false);
+    if (docked === id) return;
     const [x, y] = chart.ports[index].dock;
     const approach = index === 2 ? 0.88 : x;
     vessel.route = [
@@ -39,8 +54,9 @@ export default function Sea({ sea, chart }) {
       [x, y],
     ];
     vessel.destination = id;
+    setDestination(sea.occupations[index]);
     vessel.lastTime = performance.now();
-    setSelected(null);
+    setDocked(null);
   }
   return (
     <main className="flex flex-col h-screen overflow-hidden relative ports-page">
@@ -79,6 +95,11 @@ export default function Sea({ sea, chart }) {
                 <button
                   className="port-target"
                   key={o.id}
+                  disabled={!ready}
+                  aria-expanded={occ?.id === o.id}
+                  data-docked={docked === o.id || undefined}
+                  data-sailing={destination?.id === o.id || undefined}
+                  onFocus={() => { if (occ && docked !== o.id) setCollapsed(true); }}
                   aria-label={explored ? o.name + "，已探索" : undefined}
                   onClick={() => sail(i)}
                   style={{
@@ -89,7 +110,7 @@ export default function Sea({ sea, chart }) {
                   }}
                 >
                   <span>
-                    {explored ? "✓ " : ""}
+                    {destination?.id === o.id ? "⚑ " : explored ? "✓ " : ""}
                     {o.name}
                   </span>
                 </button>
@@ -100,12 +121,16 @@ export default function Sea({ sea, chart }) {
             </div>
           </div>
         </div>
+        <p className="sail-status" role="status">
+          {destination ? "正在前往 " + destination.name + "岛" : null}
+        </p>
         {occ && (
           <ShoreLetter
             key={occ.id}
             sea={sea}
             occ={occ}
-            close={() => setSelected(null)}
+            side={chart.ports[index].dock[0] > 0.5 ? "left" : "right"}
+            close={closeLetter}
           />
         )}
       </div>

@@ -33,10 +33,25 @@ export function drawPorts(sprite, ctx, boat, ports, now, reduced, arrive) {
   if (sprite.firstElementChild.style.transform !== transform) {
     sprite.firstElementChild.style.transform = transform;
   }
-  if (now - (boat.waveTime || 0) < 80) return;
+  if (!sailing && now - (boat.waveTime || 0) < 80) return;
   boat.waveTime = now;
   ctx.clearRect(0, 0, 384, 192);
   if (still) return;
+  // Follow only the remaining waypoints so a change of course clears the old line.
+  if (boat.route?.length) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(boat.x * 384, boat.y * 192);
+    for (const [x, y] of boat.route) ctx.lineTo(x * 384, y * 192);
+    ctx.setLineDash([2, 2]);
+    ctx.strokeStyle = "#26576d";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff2b8";
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+  }
   // Small rolling crests stay in navigable water outside the three shorelines.
   for (let i = 0; i < 80; i++) {
     const x = (i * 67) % 380,
